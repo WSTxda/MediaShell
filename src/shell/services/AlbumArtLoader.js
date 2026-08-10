@@ -264,15 +264,6 @@ export default class AlbumArtLoader {
     this.#cacheTouchPromises.set(cacheKey, touchPromise);
   }
 
-  #writeAlbumArtCacheBytes(cacheFile, responseBytes) {
-    if (!cacheFile || !this.#cacheWriteCancellable) return;
-
-    // Cache persistence and pruning must not delay the first popup paint. A
-    // missing parent directory can occur when the user or the system clears
-    // XDG_CACHE_HOME while the extension remains enabled, so recover once.
-    void this.#persistAlbumArtCacheBytes(cacheFile, responseBytes);
-  }
-
   async #persistAlbumArtCacheBytes(cacheFile, responseBytes) {
     let recoveredMissingDirectory = false;
 
@@ -504,62 +495,126 @@ export default class AlbumArtLoader {
     }
   }
 
-  #getRemoteAlbumArtRequest(albumArtUri, uri, cacheKey, cacheFile) {
+  #maybeReleaseRemoteAlbumArtRequest(request) {
+    if (
+      !request.downloadSettled ||
+      request.consumerCount > 0 ||
+      (request.cacheWritePromise && !request.cacheWriteSettled)
+    )
+      return;
+
+    if (this.#remoteAlbumArtRequests.get(request.albumArtUri) === request)
+      this.#remoteAlbumArtRequests.delete(request.albumArtUri);
+  }
+
+  #ensureRemoteAlbumArtCacheWrite(request, cacheFile) {
+    if (!cacheFile || !this.#cacheWriteCancellable) return;
+
+    request.cacheFile ??= cacheFile;
+    if (!request.responseBytes || request.cacheWritePromise) return;
+
+    request.cacheWriteSettled = false;
+    const cacheWritePromise = this.#persistAlbumArtCacheBytes(
+      request.cacheFile,
+      request.responseBytes,
+    ).finally(() => {
+      request.cacheWriteSettled = true;
+      this.#maybeReleaseRemoteAlbumArtRequest(request);
+    });
+    request.cacheWritePromise = cacheWritePromise;
+  }
+
+  #getRemoteAlbumArtRequest(albumArtUri, uri, cacheFile) {
     const existingRequest = this.#remoteAlbumArtRequests.get(albumArtUri);
-    if (existingRequest) {
-      if (cacheKey && cacheFile)
-        existingRequest.cacheTargets.set(cacheKey, cacheFile);
+    if (existingRequest && !existingRequest.cancellable.is_cancelled()) {
+      this.#ensureRemoteAlbumArtCacheWrite(existingRequest, cacheFile);
       return existingRequest;
     }
+    if (existingRequest) this.#remoteAlbumArtRequests.delete(albumArtUri);
 
     const request = {
+      albumArtUri,
       cancellable: new Gio.Cancellable(),
-      cacheTargets: new Map(),
+      consumerCount: 0,
+      downloadSettled: false,
+      responseBytes: null,
+      cacheFile: cacheFile ?? null,
+      cacheWritePromise: null,
+      cacheWriteSettled: true,
       promise: null,
     };
-    if (cacheKey && cacheFile) request.cacheTargets.set(cacheKey, cacheFile);
     request.promise = this.#readRemoteAlbumArtBytes(
       new Soup.Message({ method: "GET", uri }),
       request.cancellable,
-    )
-      .then((responseBytes) => {
+    );
+    request.promise.then(
+      (responseBytes) => {
+        request.responseBytes = responseBytes;
+        request.downloadSettled = true;
         if (responseBytes)
-          for (const targetFile of request.cacheTargets.values())
-            this.#writeAlbumArtCacheBytes(targetFile, responseBytes);
-        return responseBytes;
-      })
-      .finally(() => {
-        if (this.#remoteAlbumArtRequests.get(albumArtUri) === request)
-          this.#remoteAlbumArtRequests.delete(albumArtUri);
-      });
+          this.#ensureRemoteAlbumArtCacheWrite(request, request.cacheFile);
+        this.#maybeReleaseRemoteAlbumArtRequest(request);
+      },
+      () => {
+        request.downloadSettled = true;
+        this.#maybeReleaseRemoteAlbumArtRequest(request);
+      },
+    );
+
     this.#remoteAlbumArtRequests.set(albumArtUri, request);
     return request;
   }
 
   #waitForRemoteAlbumArtRequest(request, loadCancellable) {
+    request.consumerCount += 1;
+
     return new Promise((resolve, reject) => {
       let settled = false;
+      let released = false;
       let cancellationSignalId = null;
-      // A consumer may become stale while a metadata burst is still settling.
-      // Its cancellation only stops this wait: the shared, bounded download
-      // remains available to any later top-bar or popup consumer.
+
+      const releaseConsumer = () => {
+        if (released) return;
+        released = true;
+        request.consumerCount = Math.max(0, request.consumerCount - 1);
+        if (
+          request.consumerCount === 0 &&
+          !request.downloadSettled &&
+          !request.cancellable.is_cancelled()
+        )
+          request.cancellable.cancel();
+        this.#maybeReleaseRemoteAlbumArtRequest(request);
+      };
+
       const settle = (callback, value) => {
         if (settled) return;
         settled = true;
-        if (cancellationSignalId !== null)
-          loadCancellable.disconnect(cancellationSignalId);
+        releaseConsumer();
         callback(value);
+      };
+
+      const disconnectCancellationSignal = () => {
+        if (cancellationSignalId === null || !loadCancellable) return;
+        loadCancellable.disconnect(cancellationSignalId);
+        cancellationSignalId = null;
       };
 
       if (loadCancellable?.is_cancelled()) {
         settle(resolve, null);
         return;
       }
+
       cancellationSignalId =
         loadCancellable?.connect(() => settle(resolve, null)) ?? null;
       request.promise.then(
-        (responseBytes) => settle(resolve, responseBytes),
-        (error) => settle(reject, error),
+        (responseBytes) => {
+          disconnectCancellationSignal();
+          settle(resolve, responseBytes);
+        },
+        (error) => {
+          disconnectCancellationSignal();
+          settle(reject, error);
+        },
       );
     });
   }
@@ -625,7 +680,6 @@ export default class AlbumArtLoader {
     const remoteRequest = this.#getRemoteAlbumArtRequest(
       albumArtUri,
       uri,
-      cacheKey,
       cacheFile,
     );
     const responseBytes = await this.#waitForRemoteAlbumArtRequest(

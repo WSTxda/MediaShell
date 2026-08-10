@@ -2,11 +2,17 @@
  * @file albumArt.js
  * @module shell.constants.albumArt
  *
- * Defines Shell-owned album-art cache, payload, and request limits.
+ * Defines Shell-owned album-art presentation and bounded I/O constants.
  *
- * AlbumArtLoader applies these values to local files, remote responses, and its
- * persistent cache so untrusted media metadata cannot cause unbounded I/O.
+ * Renderers share the presentation values; AlbumArtLoader applies the I/O bounds
+ * so untrusted media metadata cannot cause unbounded work.
  */
+
+/** Outline width shared by album-art frames on every Shell surface. */
+export const ALBUM_ART_OUTLINE_WIDTH = 1;
+
+/** Internal render scale used for decoded and transformed artwork. */
+export const ALBUM_ART_RENDER_SCALE = 2;
 
 /** Maximum total size of persistent album-art cache files; currently 128 MiB. */
 export const ALBUM_ART_CACHE_MAX_BYTES = 128 * 1024 * 1024;

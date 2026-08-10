@@ -11,6 +11,8 @@
 import GdkPixbuf from "gi://GdkPixbuf";
 import GLib from "gi://GLib";
 
+import { ALBUM_ART_RENDER_SCALE } from "../constants/albumArt.js";
+
 /**
  * Scales and center-crops a pixbuf to a square, matching CSS cover behavior.
  *
@@ -132,4 +134,24 @@ export function roundPixbufCorners(pixbuf, radius) {
     height,
     rowstride,
   );
+}
+
+/**
+ * Orients, center-crops, and rounds artwork for a square Shell icon.
+ *
+ * @param {GdkPixbuf.Pixbuf} pixbuf - Decoded artwork source.
+ * @param {number} size - Display size of the image actor.
+ * @param {number} radius - Display corner radius.
+ * @returns {GdkPixbuf.Pixbuf} Prepared square pixbuf at render scale.
+ */
+export function prepareAlbumArtPixbuf(pixbuf, size, radius) {
+  const imageSize = Math.max(1, Math.round(size));
+  const imageRadius = Math.max(0, Math.round(radius));
+  const renderSize = imageSize * ALBUM_ART_RENDER_SCALE;
+  const orientedPixbuf = pixbuf.apply_embedded_orientation?.() ?? pixbuf;
+  const squarePixbuf = cropPixbufToSquare(orientedPixbuf, renderSize);
+
+  return imageRadius > 0
+    ? roundPixbufCorners(squarePixbuf, imageRadius * ALBUM_ART_RENDER_SCALE)
+    : squarePixbuf;
 }

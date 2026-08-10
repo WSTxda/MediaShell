@@ -62,7 +62,8 @@
 }
 
 .mediashell-top-bar-album-art {
-  margin: 0;
+  margin-left: 6px;
+  margin-right: 6px;
 }
 
 .mediashell-top-bar-visualizer {
@@ -287,22 +288,20 @@
   icon-size: 14px;
 }
 
-/* Popup — Album art --------------------------------------------------
- * Full-width component: the actor code sizes album art to the parent content
- * width. It responds to popup-width independently from the fixed controls row.
+/* Album art ----------------------------------------------------------
+ * Shared visual treatment; each surface owns its layout and geometry.
  */
-.mediashell-popup-album-art-frame {
+.mediashell-album-art-frame {
   background-color: rgba(128, 128, 128, 0.38);
 }
 
-.mediashell-popup-album-art {
-  margin-top: 0;
-  margin-bottom: 0;
+.mediashell-album-art-image {
+  margin: 0;
   padding: 0;
 }
 
 /* The native .button class supplies the theme-aware fallback surface. */
-.mediashell-popup-album-art-fallback {
+.mediashell-album-art-fallback {
   padding: 0;
 }
 

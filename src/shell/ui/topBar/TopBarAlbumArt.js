@@ -5,40 +5,47 @@
  * Displays MPRIS album art as an independent top-bar metadata element.
  */
 
+import Clutter from "gi://Clutter";
 import Gio from "gi://Gio";
+import St from "gi://St";
+import * as Main from "resource:///org/gnome/shell/ui/main.js";
 
 import { IconNames } from "../../../shared/constants/icons.js";
+import { ALBUM_ART_CORNER_RADIUS_CONSTRAINTS } from "../../../shared/constants/settings.js";
 import {
   calculateAlbumArtCornerRadius,
-  calculateAlbumArtDisplaySize,
   createAlbumArtRequest,
 } from "../../../shared/utils/albumArt.js";
 import { createLogger } from "../../../shared/utils/log.js";
+import { ALBUM_ART_OUTLINE_WIDTH } from "../../constants/albumArt.js";
 import { StyleClasses } from "../../constants/styleClasses.js";
 import AlbumArtLoader from "../../services/AlbumArtLoader.js";
 import { decodeAlbumArtSource } from "../../utils/albumArtDecode.js";
-import {
-  cropPixbufToSquare,
-  roundPixbufCorners,
-} from "../../utils/albumArtPixbuf.js";
+import { prepareAlbumArtPixbuf } from "../../utils/albumArtPixbuf.js";
+import { getAlbumArtPresentationGeometry } from "../../utils/albumArtPresentation.js";
+import { resolveAlbumArtSource } from "../../utils/albumArtSource.js";
 import { placeActorAtIndex } from "../../utils/actors.js";
 import { isCancellationError } from "../../utils/errors.js";
 import { createIcon, setGIcon } from "../../utils/icons.js";
-import { resolveAlbumArtSource } from "../../utils/albumArtSource.js";
+import { styleClassNames } from "../../utils/styleClasses.js";
 
-const RENDER_SCALE = 2;
 const DEFAULT_PANEL_HEIGHT = 32;
+const PANEL_HEIGHT_RATIO = 0.65;
 const logger = createLogger("TopBarAlbumArt");
 
 /** Displays configurable album art in the GNOME top bar. */
 export default class TopBarAlbumArt {
   constructor(topBarContent) {
     this.topBarContent = topBarContent;
-    this.actor = null;
+    this.albumArtFrame = null;
+    this.albumArtImage = null;
     this.loadedAlbumArtKey = null;
     this.loadingAlbumArtKey = null;
+    this.loadedAlbumArtPixbuf = null;
+    this.loadedFallbackIcon = null;
     this.albumArtLoadGeneration = 0;
     this.albumArtLoadCancellable = null;
+    this.panelHeightSignalId = null;
     this.albumArtLoader = AlbumArtLoader.getInstance();
     this.fallbackAlbumArtIcon = Gio.ThemedIcon.new_from_names([
       IconNames.MEDIA,
@@ -54,72 +61,118 @@ export default class TopBarAlbumArt {
     return this.topBarContent.mediaApp;
   }
 
+  get actor() {
+    return this.albumArtFrame;
+  }
+
   render(index, parentBox) {
-    const size = this.getAlbumArtSize();
-    const radius = calculateAlbumArtCornerRadius(
-      size,
-      this.extensionController.topBarAlbumArtCornerRadiusPercent,
-    );
+    this.ensureActor();
+    this.ensurePanelHeightSignal();
+
+    const geometry = this.getAlbumArtGeometry();
     const request = createAlbumArtRequest({
       busName: this.mediaApp.busName,
       metadata: this.mediaApp.metadata,
-      width: size,
-      radius,
+      ...geometry,
       cacheEnabled: this.extensionController.albumArtCacheEnabled,
     });
 
-    this.ensureActor(request.width, request.radius);
-    placeActorAtIndex(this.actor, parentBox, index);
-    if (
-      this.loadedAlbumArtKey === request.key ||
-      this.loadingAlbumArtKey === request.key
-    )
+    this.syncAlbumArtGeometry(geometry.width, geometry.radius);
+    placeActorAtIndex(this.albumArtFrame, parentBox, index);
+
+    if (this.loadedAlbumArtKey === request.key) {
+      this.syncLoadedAlbumArt(geometry.width, geometry.radius);
       return;
+    }
+    if (this.loadingAlbumArtKey === request.key) {
+      this.syncLoadedAlbumArt(geometry.width, geometry.radius);
+      return;
+    }
 
     this.cancelAlbumArtLoad();
-    this.setFallback(request.width, request.radius);
+    this.syncLoadedAlbumArt(geometry.width, geometry.radius);
     this.loadAlbumArt(request);
   }
 
+  getAlbumArtGeometry() {
+    const width = this.getAlbumArtSize();
+    const configuredRadius = Number.isFinite(
+      this.extensionController.topBarAlbumArtCornerRadius,
+    )
+      ? this.extensionController.topBarAlbumArtCornerRadius
+      : ALBUM_ART_CORNER_RADIUS_CONSTRAINTS.DEFAULT;
+
+    return {
+      width,
+      radius: calculateAlbumArtCornerRadius(width, configuredRadius),
+    };
+  }
+
   getAlbumArtSize() {
-    const indicator = this.topBarContent.indicator;
-    const measuredHeight = Number(indicator?.height);
+    const measuredHeight = Number(Main.panel?.height);
     const panelHeight =
       Number.isFinite(measuredHeight) && measuredHeight > 0
         ? Math.round(measuredHeight)
         : DEFAULT_PANEL_HEIGHT;
-    let availableHeight = panelHeight;
-    if (indicator?.get_stage?.()) {
-      try {
-        availableHeight = Math.max(
-          1,
-          Math.round(
-            panelHeight - indicator.get_theme_node().get_vertical_padding(),
-          ),
-        );
-      } catch {
-        // A Shell theme can be replaced while the indicator is being mapped.
-      }
-    }
-    return calculateAlbumArtDisplaySize(
-      availableHeight,
-      this.extensionController.topBarAlbumArtSizePercent,
+
+    return Math.max(1, Math.round(panelHeight * PANEL_HEIGHT_RATIO));
+  }
+
+  ensureActor() {
+    if (this.albumArtFrame) return;
+
+    this.albumArtImage = createIcon(
+      {
+        styleClass: StyleClasses.ALBUM_ART_IMAGE,
+        xExpand: false,
+        yExpand: false,
+        xAlign: Clutter.ActorAlign.CENTER,
+        yAlign: Clutter.ActorAlign.CENTER,
+      },
+      IconNames.MEDIA,
+    );
+    this.albumArtFrame = new St.Bin({
+      styleClass: styleClassNames(
+        StyleClasses.ALBUM_ART_FRAME,
+        StyleClasses.TOP_BAR_ALBUM_ART,
+      ),
+      xExpand: false,
+      yExpand: false,
+      xAlign: Clutter.ActorAlign.CENTER,
+      yAlign: Clutter.ActorAlign.CENTER,
+      opacity: 0,
+    });
+    this.albumArtFrame.set_child(this.albumArtImage);
+  }
+
+  ensurePanelHeightSignal() {
+    if (this.panelHeightSignalId !== null || !Main.panel) return;
+    this.panelHeightSignalId = Main.panel.connect("notify::height", () =>
+      this.syncCurrentGeometry(),
     );
   }
 
-  ensureActor(size, radius) {
-    if (!this.actor)
-      this.actor = createIcon(
-        { styleClass: StyleClasses.TOP_BAR_ALBUM_ART },
-        IconNames.MEDIA,
-      );
-    this.syncGeometry(size, radius);
+  disconnectPanelHeightSignal() {
+    if (this.panelHeightSignalId === null || !Main.panel) return;
+    Main.panel.disconnect(this.panelHeightSignalId);
+    this.panelHeightSignalId = null;
   }
 
-  syncGeometry(size, radius) {
-    this.actor.width = size;
-    this.actor.height = size;
-    this.actor.style = `border-radius: ${radius}px;`;
+  syncCurrentGeometry() {
+    if (!this.albumArtFrame) return;
+    const geometry = this.getAlbumArtGeometry();
+    this.syncAlbumArtGeometry(geometry.width, geometry.radius);
+    this.syncLoadedAlbumArt(geometry.width, geometry.radius);
+  }
+
+  syncAlbumArtGeometry(width, radius) {
+    const { frameSize, frameRadius, imageSize, imageRadius } =
+      getAlbumArtPresentationGeometry(width, radius);
+
+    this.albumArtFrame.style = `border-radius: ${frameRadius}px; padding: ${ALBUM_ART_OUTLINE_WIDTH}px;`;
+    this.albumArtFrame.set_size(frameSize, frameSize);
+    this.albumArtImage.style = `border-radius: ${imageRadius}px;`;
+    this.albumArtImage.set_size(imageSize, imageSize);
   }
 
   async loadAlbumArt(request) {
@@ -134,15 +187,6 @@ export default class TopBarAlbumArt {
         ...request,
         loadCancellable,
       });
-      if (!this.isCurrentLoad(loadGeneration, loadCancellable, request)) {
-        try {
-          albumArtSource?.stream?.close(null);
-        } catch {
-          // Cancellation may close a stale stream before this continuation.
-        }
-        return;
-      }
-
       const pixbuf = await decodeAlbumArtSource({
         albumArtLoader: this.albumArtLoader,
         albumArtSource,
@@ -151,8 +195,7 @@ export default class TopBarAlbumArt {
       });
       if (!this.isCurrentLoad(loadGeneration, loadCancellable, request)) return;
 
-      if (pixbuf) this.setPixbuf(request, pixbuf);
-      else this.setFallback(request.width, request.radius, fallbackIcon);
+      this.commitAlbumArtResult(request, pixbuf, fallbackIcon);
     } catch (error) {
       if (
         !isCancellationError(error) &&
@@ -163,40 +206,68 @@ export default class TopBarAlbumArt {
           "Top-bar album art could not be processed; using the fallback icon",
           error,
         );
-        this.setFallback(request.width, request.radius);
+        this.commitAlbumArtResult(request, null, null);
       }
     } finally {
       if (this.isCurrentLoad(loadGeneration, loadCancellable, request)) {
-        // Cache unavailable results too, avoiding repeated requests on unrelated
-        // MPRIS metadata changes.
-        this.loadedAlbumArtKey = request.key;
         this.loadingAlbumArtKey = null;
         this.albumArtLoadCancellable = null;
       }
     }
   }
 
-  setPixbuf(request, pixbuf) {
-    const renderSize = request.width * RENDER_SCALE;
-    const orientedPixbuf = pixbuf.apply_embedded_orientation?.() ?? pixbuf;
-    const squarePixbuf = cropPixbufToSquare(orientedPixbuf, renderSize);
-    const renderPixbuf =
-      request.radius > 0
-        ? roundPixbufCorners(squarePixbuf, request.radius * RENDER_SCALE)
-        : squarePixbuf;
-    setGIcon(this.actor, renderPixbuf, IconNames.MEDIA);
-    this.actor.set_icon_size(request.width);
+  commitAlbumArtResult(request, pixbuf, fallbackIcon) {
+    this.loadedAlbumArtKey = request.key;
+    this.loadedAlbumArtPixbuf = pixbuf ?? null;
+    this.loadedFallbackIcon = pixbuf ? null : (fallbackIcon ?? null);
+    this.syncCurrentGeometry();
   }
 
-  setFallback(size, radius, icon = this.fallbackAlbumArtIcon) {
-    this.syncGeometry(size, radius);
-    setGIcon(this.actor, icon ?? this.fallbackAlbumArtIcon, IconNames.MEDIA);
-    this.actor.set_icon_size(size);
+  syncLoadedAlbumArt(width, radius) {
+    if (!this.albumArtFrame || !this.loadedAlbumArtKey) return;
+
+    if (this.loadedAlbumArtPixbuf)
+      this.setAlbumArtPixbuf(width, radius, this.loadedAlbumArtPixbuf);
+    else this.setAlbumArtFallback(width, radius, this.loadedFallbackIcon);
+  }
+
+  setAlbumArtPixbuf(width, radius, pixbuf) {
+    const { imageSize, imageRadius } = getAlbumArtPresentationGeometry(
+      width,
+      radius,
+    );
+    const renderPixbuf = prepareAlbumArtPixbuf(pixbuf, imageSize, imageRadius);
+
+    this.albumArtImage.content = null;
+    this.albumArtImage.remove_style_class_name(StyleClasses.BUTTON);
+    this.albumArtImage.remove_style_class_name(StyleClasses.ALBUM_ART_FALLBACK);
+    setGIcon(this.albumArtImage, renderPixbuf, IconNames.MEDIA);
+    this.albumArtImage.set_icon_size(imageSize);
+    this.albumArtFrame.opacity = 255;
+  }
+
+  setAlbumArtFallback(width, radius, icon) {
+    const { imageSize, fallbackIconSize } = getAlbumArtPresentationGeometry(
+      width,
+      radius,
+    );
+    this.syncAlbumArtGeometry(width, radius);
+    this.albumArtImage.content = null;
+    this.albumArtImage.add_style_class_name(StyleClasses.BUTTON);
+    this.albumArtImage.add_style_class_name(StyleClasses.ALBUM_ART_FALLBACK);
+    setGIcon(
+      this.albumArtImage,
+      icon ?? this.fallbackAlbumArtIcon,
+      IconNames.MEDIA,
+    );
+    this.albumArtImage.set_icon_size(fallbackIconSize);
+    this.albumArtImage.set_size(imageSize, imageSize);
+    this.albumArtFrame.opacity = 255;
   }
 
   isCurrentLoad(loadGeneration, loadCancellable, request) {
     return (
-      this.actor &&
+      this.albumArtFrame &&
       loadGeneration === this.albumArtLoadGeneration &&
       !loadCancellable.is_cancelled() &&
       this.loadingAlbumArtKey === request.key &&
@@ -214,10 +285,16 @@ export default class TopBarAlbumArt {
 
   remove() {
     this.cancelAlbumArtLoad();
+    this.disconnectPanelHeightSignal();
     this.loadedAlbumArtKey = null;
-    this.actor?.get_parent()?.remove_child(this.actor);
-    this.actor?.destroy();
-    this.actor = null;
+    this.loadedAlbumArtPixbuf = null;
+    this.loadedFallbackIcon = null;
+    if (!this.albumArtFrame) return;
+
+    this.albumArtFrame.get_parent()?.remove_child(this.albumArtFrame);
+    this.albumArtFrame.destroy();
+    this.albumArtFrame = null;
+    this.albumArtImage = null;
   }
 
   destroy() {

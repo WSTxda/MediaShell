@@ -22,9 +22,9 @@ export const StyleClasses = Object.freeze({
 
   SCROLLING_LABEL: "mediashell-scrolling-label",
 
-  POPUP_ALBUM_ART: "mediashell-popup-album-art",
-  POPUP_ALBUM_ART_FALLBACK: "mediashell-popup-album-art-fallback",
-  POPUP_ALBUM_ART_FRAME: "mediashell-popup-album-art-frame",
+  ALBUM_ART_FRAME: "mediashell-album-art-frame",
+  ALBUM_ART_IMAGE: "mediashell-album-art-image",
+  ALBUM_ART_FALLBACK: "mediashell-album-art-fallback",
   POPUP_MEDIA_APP_SELECTOR: "mediashell-popup-media-app-selector",
   POPUP_MEDIA_APP_SELECTOR_BUTTON: "mediashell-popup-media-app-selector-button",
   POPUP_MEDIA_APP_SELECTOR_BUTTON_EXPAND_ICON:
