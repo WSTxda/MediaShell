@@ -96,6 +96,16 @@
                 </child>
               </object>
             </child>
+            <child>
+              <object class="AdwSwitchRow" id="sr-popup-playback-controls-speed-show">
+                <property name="title" translatable="yes">Playback speed</property>
+                <child type="prefix">
+                  <object class="GtkImage">
+                    <property name="icon-name">power-profile-performance-symbolic</property>
+                  </object>
+                </child>
+              </object>
+            </child>
           </object>
         </child>
         <child>
@@ -105,9 +115,9 @@
           </object>
         </child>
         <child>
-          <object class="AdwSwitchRow" id="sr-popup-playback-controls-speed-show">
-            <property name="title" translatable="yes">Playback speed</property>
-            <property name="subtitle" translatable="yes">Show the playback speed switch</property>
+          <object class="AdwSwitchRow" id="sr-popup-volume-control-show">
+            <property name="title" translatable="yes">Volume</property>
+            <property name="subtitle" translatable="yes">Display the volume control</property>
           </object>
         </child>
       </object>

@@ -343,6 +343,22 @@
   font-feature-settings: "tnum";
 }
 
+/* Popup — Volume control -------------------------------------------
+ * Compact MPRIS volume row with endpoint buttons flanking the expanding slider.
+ */
+.mediashell-popup-volume-control {
+  spacing: 8px;
+}
+
+.mediashell-popup-volume-icon-button {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 100px;
+}
+
 /* Popup — Playback controls -----------------------------------------
  * Fixed stock controls row. Popup width changes should not stretch the gaps
  * between previous/play/next; the row stays centered like secondary controls.
