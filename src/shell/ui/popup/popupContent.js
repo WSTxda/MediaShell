@@ -2,189 +2,264 @@
  * @file popupContent.js
  * @module shell.ui.popup.popupContent
  *
- * Orchestrates every widget inside the MediaShell popup.
+ * Owns and incrementally reconciles the complete MediaShell popup surface.
  *
- * PopupContent owns album art, track information, playback controls, the progress
- * bar, volume control, and media app selector components for the active media app.
- * It applies WidgetFlags immediately while open and accumulates affected regions
- * while closed.
- * MediaShellIndicator owns idle coalescing for bursts of MPRIS changes.
+ * PopupContent owns every popup actor, its surface-local dirty regions, and the
+ * idle source used to coalesce bursts. When the menu is closed it records dirty
+ * regions without rendering, then merges them with the required initial regions
+ * on the next open.
  */
 
+import {
+  MediaShellStyleClasses,
+  NativeStyleClasses,
+  styleClassNames,
+} from "../style.js";
 import Clutter from "gi://Clutter";
 import * as PopupMenu from "resource:///org/gnome/shell/ui/popupMenu.js";
 
-import { PlaybackControlSurfaces } from "../../../shared/constants/playbackControlSurfaces.js";
-import { PlaybackStatus } from "../../../shared/enums/playback.js";
-import { WidgetFlags } from "../../../shared/enums/widgetFlags.js";
-import { createLogger } from "../../../shared/utils/log.js";
-import { resolvePopupWidth } from "../../../shared/utils/popupLayout.js";
-import { isPlaybackControlSurfaceVisible } from "../../../shared/utils/playbackControlSurfaceState.js";
-import { POPUP_CONTAINER_PADDING } from "../../constants/popup.js";
-import { StyleClasses } from "../../constants/styleClasses.js";
-import { styleClassNames } from "../../utils/styleClasses.js";
-import PopupAlbumArt from "./popupAlbumArt.js";
+import { PlaybackControlSurfaces } from "../../../shared/playback/surfaces.js";
+import { PlaybackStatus } from "../../mpris/protocol.js";
+import { createLogger } from "../../../shared/logging/logger.js";
+import { resolvePopupWidth } from "../../../shared/ui/popupLayout.js";
+import { isPlaybackControlSurfaceVisible } from "../../media/playback/surfaceState.js";
+import { POPUP_CONTAINER_PADDING } from "./presentation.js";
+import CoalescedUpdateQueue from "../reconciliation/coalescedUpdateQueue.js";
+import PopupArtwork from "./popupArtwork.js";
 import PopupPlaybackControls from "./popupPlaybackControls.js";
-import PopupMediaAppSelectorController from "./popupMediaAppSelectorController.js";
+import PopupPlayerSelector from "./popupPlayerSelector.js";
 import PopupTrackInformation from "./popupTrackInformation.js";
 import PopupProgressBar from "./popupProgressBar.js";
 import PopupVolumeControl from "./popupVolumeControl.js";
+import { PopupRegions } from "./regions.js";
 
 const logger = createLogger("PopupContent");
 
-/**
- * Orchestrates every widget inside the MediaShell popup menu.
- */
+/** Owns and reconciles every widget inside the MediaShell popup menu. */
 export default class PopupContent {
-  constructor(indicator, { albumArtLoader, desktopAppResolver }) {
+  constructor(
+    indicator,
+    { artworkService, desktopAppResolver, playbackController, popupSettings },
+  ) {
     this.indicator = indicator;
-    this.pendingWidgetFlags = 0;
+    this.settings = popupSettings;
+    this.settingsSubscriptions = [];
+    this.pendingClosedRegions = 0;
     this.appliedPopupOuterWidth = null;
+    this.updateQueue = new CoalescedUpdateQueue(
+      (regions) => this.reconcile(regions),
+      (error) =>
+        logger.errorOnce(
+          "deferred-surface-update",
+          "Deferred popup reconciliation failed",
+          error,
+        ),
+    );
     this.popupItem = new PopupMenu.PopupBaseMenuItem({
       style_class: styleClassNames(
-        StyleClasses.NO_PADDING,
-        StyleClasses.POPUP_BOX,
+        NativeStyleClasses.NO_PADDING,
+        MediaShellStyleClasses.POPUP_BOX,
       ),
       activate: false,
     });
     this.popupItem.set_orientation(Clutter.Orientation.VERTICAL);
-    this.popupItem.remove_style_class_name(StyleClasses.POPUP_MENU_ITEM);
+    this.popupItem.remove_style_class_name(NativeStyleClasses.POPUP_MENU_ITEM);
 
-    this.mediaAppSelectorController = new PopupMediaAppSelectorController(
-      this,
-      desktopAppResolver,
-    );
-    this.albumArt = new PopupAlbumArt(this, albumArtLoader);
+    this.playerSelector = new PopupPlayerSelector(this, desktopAppResolver);
+    this.artwork = new PopupArtwork(this, artworkService);
     this.trackInformation = new PopupTrackInformation(this);
-    this.progressBar = new PopupProgressBar(this);
-    this.playbackControls = new PopupPlaybackControls(this);
-    this.volumeControl = new PopupVolumeControl(this);
+    this.progressBar = new PopupProgressBar(this, playbackController);
+    this.playbackControls = new PopupPlaybackControls(this, playbackController);
+    this.volumeControl = new PopupVolumeControl(this, playbackController);
 
     this.menu.addMenuItem(this.popupItem);
     this.popupItemCapturedEventId = this.popupItem.connect(
       "captured-event",
-      (_actor, event) =>
-        this.mediaAppSelectorController.handleCapturedEvent(event),
+      (_actor, event) => this.playerSelector.handleCapturedEvent(event),
     );
     this.menuOpenSignalId = this.menu.connect(
       "open-state-changed",
-      (_menu, isOpen) => {
-        if (isOpen) {
-          let widgetFlags =
-            this.pendingWidgetFlags |
-            WidgetFlags.POPUP_MEDIA_APP_SELECTOR |
-            WidgetFlags.POPUP_ALBUM_ART |
-            WidgetFlags.POPUP_TRACK_INFORMATION |
-            WidgetFlags.POPUP_PLAYBACK_CONTROLS;
-          if (this.extensionController.popupProgressBarShow)
-            widgetFlags |= WidgetFlags.POPUP_PROGRESS_BAR;
-          if (this.extensionController.popupVolumeControlShow)
-            widgetFlags |= WidgetFlags.POPUP_VOLUME_CONTROL;
-          this.pendingWidgetFlags = 0;
-          this.updateWidgets(widgetFlags, true);
-          this.syncProgressBarPlaybackState();
-        } else {
-          this.mediaAppSelectorController.close();
-          this.albumArt.cancelAlbumArtLoad();
-          this.progressBar.pause();
-        }
-      },
+      (_menu, isOpen) => this.handleOpenStateChanged(isOpen),
     );
+    this.installSettingsSubscriptions();
   }
 
-  get extensionController() {
-    return this.indicator.extensionController;
+  get mediaRuntime() {
+    return this.indicator.mediaRuntime;
   }
-  get mediaApp() {
-    return this.indicator.mediaApp;
+  get player() {
+    return this.indicator.player;
   }
   get menu() {
     return this.indicator.menu;
   }
 
-  isActiveMediaApp(mediaApp) {
-    return this.indicator.isActiveMediaApp(mediaApp);
+  installSettingsSubscriptions() {
+    const subscriptions = [
+      [
+        ["width"],
+        PopupRegions.ARTWORK |
+          PopupRegions.TRACK_INFORMATION |
+          PopupRegions.PROGRESS |
+          PopupRegions.VOLUME,
+      ],
+      [
+        ["artworkShow"],
+        PopupRegions.ARTWORK |
+          PopupRegions.TRACK_INFORMATION |
+          PopupRegions.PROGRESS,
+      ],
+      [["artworkCornerRadius"], PopupRegions.ARTWORK],
+      [
+        [
+          "trackInformationShow",
+          "trackInformationContent",
+          "trackInformationScrollEnabled",
+          "trackInformationScrollSpeed",
+          "trackInformationScrollPauseMilliseconds",
+        ],
+        PopupRegions.TRACK_INFORMATION,
+      ],
+      [["progressBarShow"], PopupRegions.PROGRESS],
+      [["volumeControlShow"], PopupRegions.VOLUME],
+      [["appIconUseColor"], PopupRegions.PLAYER_SELECTOR],
+      [["playbackControlsShow"], PopupRegions.PLAYBACK_CONTROLS],
+      [["playbackControlsShuffleShow"], PopupRegions.PLAYBACK_SHUFFLE],
+      [
+        ["playbackControlsSeekBackwardShow"],
+        PopupRegions.PLAYBACK_SEEK_BACKWARD,
+      ],
+      [["playbackControlsPreviousTrackShow"], PopupRegions.PLAYBACK_PREVIOUS],
+      [["playbackControlsPlayPauseShow"], PopupRegions.PLAYBACK_PLAY_PAUSE],
+      [["playbackControlsNextTrackShow"], PopupRegions.PLAYBACK_NEXT],
+      [["playbackControlsSeekForwardShow"], PopupRegions.PLAYBACK_SEEK_FORWARD],
+      [["playbackControlsRepeatShow"], PopupRegions.PLAYBACK_REPEAT],
+      [["playbackControlsSpeedShow"], PopupRegions.PLAYBACK_SPEED],
+    ];
+
+    for (const [properties, regions] of subscriptions)
+      this.settingsSubscriptions.push(
+        this.settings.subscribe(properties, () => this.requestUpdate(regions)),
+      );
   }
 
-  selectMediaApp(mediaApp) {
-    return this.extensionController.selectMediaApp(mediaApp);
+  requestUpdate(regions) {
+    this.updateQueue?.request(regions & PopupRegions.ALL);
   }
 
-  toggleMediaAppPin(mediaApp) {
-    return this.extensionController.toggleMediaAppPin(mediaApp);
+  resetPendingUpdates() {
+    this.updateQueue?.cancel();
+    this.pendingClosedRegions = 0;
   }
 
-  updateWidgets(widgetFlags, forceRender = false) {
-    const popupFlags = widgetFlags & WidgetFlags.POPUP;
-    if (popupFlags === 0) return;
+  handleOpenStateChanged(isOpen) {
+    if (isOpen) {
+      let regions =
+        this.pendingClosedRegions |
+        PopupRegions.PLAYER_SELECTOR |
+        PopupRegions.ARTWORK |
+        PopupRegions.TRACK_INFORMATION |
+        PopupRegions.PLAYBACK_CONTROLS;
+      if (this.settings.progressBarShow) regions |= PopupRegions.PROGRESS;
+      if (this.settings.volumeControlShow) regions |= PopupRegions.VOLUME;
 
-    this.syncPopupSize();
-    if (!forceRender && !this.menu.isOpen) {
-      this.pendingWidgetFlags |= popupFlags;
+      // Opening is already a synchronous Shell transition. Cancel any queued
+      // idle pass and reconcile the accumulated state once against current data.
+      this.updateQueue.cancel();
+      this.pendingClosedRegions = 0;
+      this.reconcile(regions, true);
+      this.syncProgressBarPlaybackState();
       return;
     }
 
-    if (popupFlags & WidgetFlags.POPUP_MEDIA_APP_SELECTOR) {
-      this.runWidgetUpdate("media app selector", () =>
-        this.mediaAppSelectorController.render(),
+    this.playerSelector.close();
+    this.artwork.cancelArtworkLoad();
+    this.progressBar.pause();
+  }
+
+  isActivePlayer(player) {
+    return this.indicator.isActivePlayer(player);
+  }
+
+  selectPlayer(player) {
+    return this.mediaRuntime?.selectPlayer(player) ?? false;
+  }
+
+  togglePlayerPin(player) {
+    const pinStateChanged = this.mediaRuntime?.togglePlayerPin(player) ?? false;
+    if (pinStateChanged) this.requestUpdate(PopupRegions.PLAYER_SELECTOR);
+    return pinStateChanged;
+  }
+
+  reconcile(regions, forceRender = false) {
+    const popupRegions = regions & PopupRegions.ALL;
+    if (!popupRegions || !this.indicator) return;
+
+    // Preserve the 2.x behavior where popup geometry is kept current even when
+    // rendering is deferred while the menu is closed.
+    this.syncPopupSize();
+    if (!forceRender && !this.menu.isOpen) {
+      this.pendingClosedRegions |= popupRegions;
+      return;
+    }
+
+    if (popupRegions & PopupRegions.PLAYER_SELECTOR) {
+      this.runComponentUpdate("player selector", () =>
+        this.playerSelector.render(),
       );
     }
 
-    if (popupFlags & WidgetFlags.POPUP_ALBUM_ART) {
-      this.runWidgetUpdate("album art", () => {
-        if (this.extensionController.popupAlbumArtShow)
-          return this.albumArt.render();
-        this.albumArt.remove();
+    if (popupRegions & PopupRegions.ARTWORK) {
+      this.runComponentUpdate("artwork", () => {
+        if (this.settings.artworkShow) return this.artwork.render();
+        this.artwork.remove();
         return null;
       });
     }
 
-    if (popupFlags & WidgetFlags.POPUP_TRACK_INFORMATION) {
-      this.runWidgetUpdate("track information", () => {
-        if (this.extensionController.popupTrackInformationShow)
+    if (popupRegions & PopupRegions.TRACK_INFORMATION) {
+      this.runComponentUpdate("track information", () => {
+        if (this.settings.trackInformationShow)
           return this.trackInformation.render();
         this.trackInformation.remove();
         return null;
       });
     }
 
-    if (popupFlags & WidgetFlags.POPUP_PROGRESS_BAR) {
-      this.runWidgetUpdate("progress bar", () => {
-        if (this.extensionController.popupProgressBarShow)
-          return this.progressBar.render();
+    if (popupRegions & PopupRegions.PROGRESS) {
+      this.runComponentUpdate("progress bar", () => {
+        if (this.settings.progressBarShow) return this.progressBar.render();
         this.progressBar.remove();
         return null;
       });
     }
 
-    if (popupFlags & WidgetFlags.POPUP_PLAYBACK_CONTROLS) {
-      this.runWidgetUpdate("playback controls", () => {
+    if (popupRegions & PopupRegions.PLAYBACK_CONTROLS) {
+      this.runComponentUpdate("playback controls", () => {
         if (
           isPlaybackControlSurfaceVisible(
-            this.extensionController,
+            this.settings,
             PlaybackControlSurfaces.POPUP,
           )
         )
-          return this.playbackControls.render(popupFlags);
+          return this.playbackControls.render(popupRegions);
         this.playbackControls.remove();
         return null;
       });
     }
 
-    if (popupFlags & WidgetFlags.POPUP_VOLUME_CONTROL) {
-      this.runWidgetUpdate("volume control", () => {
-        if (this.extensionController.popupVolumeControlShow)
-          return this.volumeControl.render();
+    if (popupRegions & PopupRegions.VOLUME) {
+      this.runComponentUpdate("volume control", () => {
+        if (this.settings.volumeControlShow) return this.volumeControl.render();
         this.volumeControl.remove();
         return null;
       });
     }
 
-    if (this.extensionController.popupVolumeControlShow)
-      this.volumeControl.reconcilePosition();
+    if (this.settings.volumeControlShow) this.volumeControl.reconcilePosition();
   }
 
-  runWidgetUpdate(componentName, update) {
+  runComponentUpdate(componentName, update) {
     try {
       const result = update();
       result?.catch?.((error) =>
@@ -195,8 +270,8 @@ export default class PopupContent {
         ),
       );
     } catch (error) {
-      // A single malformed actor or third-party metadata value must not
-      // prevent the remaining popup sections from reconciling.
+      // A single malformed actor or third-party metadata value must not prevent
+      // the remaining popup sections from reconciling.
       logger.errorOnce(
         `component-update:${componentName}`,
         `Popup ${componentName} update failed`,
@@ -208,7 +283,7 @@ export default class PopupContent {
   syncProgressBarPlaybackState() {
     if (
       !this.menu.isOpen ||
-      this.mediaApp.playbackStatus !== PlaybackStatus.PLAYING
+      this.player.playbackStatus !== PlaybackStatus.PLAYING
     ) {
       this.progressBar.pause();
       return;
@@ -224,10 +299,9 @@ export default class PopupContent {
     this.progressBar.setPlaybackPosition(positionMicroseconds);
   }
 
-  syncAlbumArtPlaybackState() {
-    if (!this.menu.isOpen || !this.extensionController.popupAlbumArtShow)
-      return;
-    this.albumArt.syncPlaybackState(this.mediaApp.playbackStatus);
+  syncArtworkPlaybackState() {
+    if (!this.menu.isOpen || !this.settings.artworkShow) return;
+    this.artwork.syncPlaybackState(this.player.playbackStatus);
   }
 
   buildFixedWidthStyle(width) {
@@ -243,18 +317,13 @@ export default class PopupContent {
   }
 
   getPopupOuterWidth() {
-    const showTransportControls =
-      this.extensionController.popupPlaybackControlsShow;
+    const showTransportControls = this.settings.playbackControlsShow;
     return resolvePopupWidth(
-      this.extensionController.popupWidth,
-      showTransportControls &&
-        this.extensionController.popupPlaybackControlsSeekBackwardShow,
-      showTransportControls &&
-        this.extensionController.popupPlaybackControlsSeekForwardShow,
-      showTransportControls &&
-        this.extensionController.popupPlaybackControlsPreviousTrackShow,
-      showTransportControls &&
-        this.extensionController.popupPlaybackControlsNextTrackShow,
+      this.settings.width,
+      showTransportControls && this.settings.playbackControlsSeekBackwardShow,
+      showTransportControls && this.settings.playbackControlsSeekForwardShow,
+      showTransportControls && this.settings.playbackControlsPreviousTrackShow,
+      showTransportControls && this.settings.playbackControlsNextTrackShow,
     );
   }
 
@@ -262,7 +331,7 @@ export default class PopupContent {
     return this.getPopupOuterWidth() - POPUP_CONTAINER_PADDING * 2;
   }
 
-  getAlbumArtWidth() {
+  getArtworkWidth() {
     return this.getPopupContentWidth();
   }
 
@@ -273,12 +342,18 @@ export default class PopupContent {
     if (width === this.appliedPopupOuterWidth) return;
     this.appliedPopupOuterWidth = width;
     this.popupItem.style = this.buildFixedWidthStyle(width);
-    this.mediaAppSelectorController.syncMediaAppSelectorWidth();
+    this.playerSelector.syncPlayerSelectorWidth();
   }
 
   destroy() {
     const indicator = this.indicator;
     if (!indicator) return;
+
+    this.updateQueue?.destroy();
+    this.updateQueue = null;
+    for (const unsubscribe of this.settingsSubscriptions.splice(0).reverse())
+      unsubscribe();
+    this.settings = null;
     this.indicator = null;
 
     const menu = indicator.menu;
@@ -292,26 +367,26 @@ export default class PopupContent {
     const trackInformation = this.trackInformation;
     const playbackControls = this.playbackControls;
     const volumeControl = this.volumeControl;
-    const albumArt = this.albumArt;
-    const mediaAppSelectorController = this.mediaAppSelectorController;
+    const artwork = this.artwork;
+    const playerSelector = this.playerSelector;
     const popupItem = this.popupItem;
     this.progressBar = null;
     this.trackInformation = null;
     this.playbackControls = null;
     this.volumeControl = null;
-    this.albumArt = null;
-    this.mediaAppSelectorController = null;
+    this.artwork = null;
+    this.playerSelector = null;
     this.popupItem = null;
 
     progressBar?.destroy();
     trackInformation?.destroy();
     playbackControls?.destroy();
     volumeControl?.destroy();
-    albumArt?.destroy();
-    mediaAppSelectorController?.destroy();
+    artwork?.destroy();
+    playerSelector?.destroy();
     popupItem?.destroy();
 
-    this.pendingWidgetFlags = 0;
+    this.pendingClosedRegions = 0;
     this.appliedPopupOuterWidth = null;
   }
 }

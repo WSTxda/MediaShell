@@ -5,7 +5,7 @@
  * Validates cross-file playback data that must agree for the extension to build
  * and render safely.
  *
- * The checker verifies IDs, settings ownership, bit flags, input mappings, and
+ * The checker verifies IDs, settings ownership, local update regions, input mappings, and
  * MPRIS signatures. Product choices such as exact order, defaults, and visual
  * policy are covered by behavior tests instead of being duplicated here.
  */
@@ -15,26 +15,48 @@ import {
   KEYBOARD_SHORTCUT_KEYS,
   MOUSE_ACTION_VALUES,
   PLAYBACK_ACTION_BY_INPUT_ACTION,
-} from "../../src/shared/constants/inputActions.js";
+} from "../../src/shared/input/actions.js";
 import {
   PLAYBACK_CONTROL_DEFINITIONS,
   PlaybackControlActions,
   PlaybackControlContentKinds,
   PlaybackControlGroups,
   PlaybackControlIds,
-} from "../../src/shared/constants/playbackControls.js";
-import { PlaybackControlSurfaceDefinitions } from "../../src/shared/constants/playbackControlSurfaces.js";
+} from "../../src/shared/playback/controls.js";
+import { PlaybackControlSurfaceDefinitions } from "../../src/shared/playback/surfaces.js";
 import {
   MPRIS_PLAYER_IFACE_NAME,
   MprisPlayerMethods,
   MprisPlayerProperties,
   MprisPlayerSignals,
-} from "../../src/shared/constants/mpris.js";
-import { WidgetFlags } from "../../src/shared/enums/widgetFlags.js";
-import { SETTINGS_SPEC } from "../../src/shell/settings/settingsSpec.js";
+} from "../../src/shell/mpris/protocol.js";
+import {
+  PopupPlaybackControlRegions,
+  PopupRegions,
+} from "../../src/shell/ui/popup/regions.js";
+import {
+  TopBarPlaybackControlRegions,
+  TopBarRegions,
+} from "../../src/shell/ui/topbar/regions.js";
+import { RUNTIME_SETTING_CONTRACT } from "../../src/shell/settings/settings.js";
 
 const PREFERENCES_UI_SOURCE = "assets/ui/prefs.ui";
 const INPUT_ACTION_MODEL_ID = "model-input-actions";
+
+const SurfaceRegionDefinitions = Object.freeze({
+  popup: Object.freeze({
+    show: PopupRegions.PLAYBACK_CONTROLS,
+    controls: PopupPlaybackControlRegions,
+    regions: PopupRegions,
+    compoundNames: new Set(["PLAYBACK_CONTROLS", "ALL"]),
+  }),
+  "top-bar": Object.freeze({
+    show: TopBarRegions.PLAYBACK_CONTROLS,
+    controls: TopBarPlaybackControlRegions,
+    regions: TopBarRegions,
+    compoundNames: new Set(["PLAYBACK_CONTROLS", "CONTENT", "ALL"]),
+  }),
+});
 
 function duplicateValues(values) {
   const duplicates = new Set();
@@ -54,10 +76,14 @@ function same(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
-function cloneSurface(definition) {
+function cloneSurface(surface, definition) {
+  const updates = SurfaceRegionDefinitions[surface];
   return {
-    show: { ...definition.show },
-    controls: definition.controls.map((control) => ({ ...control })),
+    show: { ...definition.show, impact: updates.show },
+    controls: definition.controls.map((control) => ({
+      ...control,
+      impact: updates.controls[control.controlId],
+    })),
   };
 }
 
@@ -71,21 +97,26 @@ export function createPlaybackContractSnapshot(manifest) {
     controlIds: { ...PlaybackControlIds },
     surfaces: Object.fromEntries(
       Object.entries(PlaybackControlSurfaceDefinitions).map(
-        ([surface, definition]) => [surface, cloneSurface(definition)],
+        ([surface, definition]) => [surface, cloneSurface(surface, definition)],
       ),
     ),
-    settingsSpec: Object.fromEntries(
-      Object.entries(SETTINGS_SPEC).map(([key, spec]) => [
+    runtimeSettings: Object.fromEntries(
+      Object.entries(RUNTIME_SETTING_CONTRACT).map(([key, spec]) => [
         key,
         {
-          property: spec.property,
+          scope: spec.scope,
+          property: spec.localProperty,
           read: spec.read,
-          impact: spec.impact ?? null,
         },
       ]),
     ),
     schema: manifest.schema,
-    widgetFlags: { ...WidgetFlags },
+    surfaceRegions: Object.fromEntries(
+      Object.entries(SurfaceRegionDefinitions).map(([surface, definition]) => [
+        surface,
+        { ...definition.regions },
+      ]),
+    ),
     inputDefinitions: INPUT_ACTION_DEFINITIONS.map((definition) => ({
       ...definition,
     })),
@@ -158,17 +189,20 @@ function validateSettingOwner(snapshot, errors, surface, item, label) {
       `${item.settingKey}: playback visibility setting must be boolean`,
     );
 
-  const spec = snapshot.settingsSpec[item.settingKey];
+  const spec = snapshot.runtimeSettings[item.settingKey];
   if (!spec) {
     errors.push(`${item.settingKey}: missing runtime settings owner`);
     return;
   }
+  const expectedScope = surface === "popup" ? "popup" : "topBar";
   if (
+    spec.scope !== expectedScope ||
     spec.property !== item.property ||
-    spec.impact !== item.impact ||
     spec.read !== "get_boolean"
   )
-    errors.push(`${item.settingKey}: surface policy and SETTINGS_SPEC differ`);
+    errors.push(
+      `${item.settingKey}: surface policy and runtime settings differ`,
+    );
 }
 
 function validateSurfaces(snapshot, errors) {
@@ -190,12 +224,13 @@ function validateSurfaces(snapshot, errors) {
         errors.push(`${surface}: unknown control policy ${controlId}`);
       validateSettingOwner(snapshot, errors, surface, control, controlId);
 
-      const previousOwner = ownedProperties.get(control.property);
+      const ownedProperty = `${surface}:${control.property}`;
+      const previousOwner = ownedProperties.get(ownedProperty);
       if (previousOwner)
         errors.push(
           `${surface}/${controlId}: runtime property ${control.property} is already owned by ${previousOwner}`,
         );
-      else ownedProperties.set(control.property, `${surface}/${controlId}`);
+      else ownedProperties.set(ownedProperty, `${surface}/${controlId}`);
     }
   }
 
@@ -247,31 +282,38 @@ function validateInputs(snapshot, errors) {
 }
 
 function validateFlags(snapshot, errors) {
-  const compound = new Set([
-    "TOP_BAR_PLAYBACK_CONTROLS",
-    "TOP_BAR",
-    "POPUP_PLAYBACK_CONTROLS",
-    "POPUP",
-    "ALL",
-  ]);
-  const individual = Object.entries(snapshot.widgetFlags).filter(
-    ([name]) => !compound.has(name),
-  );
-  for (const [name, value] of individual) {
-    if (!isSingleBit(value))
-      errors.push(`${name}: widget flag must be one bit`);
-  }
-  for (const duplicate of duplicateValues(individual.map(([, value]) => value)))
-    errors.push(`widget flags: duplicate individual bit ${duplicate}`);
+  for (const [surface, regions] of Object.entries(snapshot.surfaceRegions)) {
+    const definition = SurfaceRegionDefinitions[surface];
+    if (!definition) {
+      errors.push(`${surface}: unknown surface-region definition`);
+      continue;
+    }
 
-  const knownFlags = new Set(Object.values(snapshot.widgetFlags));
-  for (const [surface, definition] of Object.entries(snapshot.surfaces)) {
+    const individual = Object.entries(regions).filter(
+      ([name]) => !definition.compoundNames.has(name),
+    );
+    for (const [name, value] of individual) {
+      if (!isSingleBit(value))
+        errors.push(`${surface}/${name}: update region must be one bit`);
+    }
+    for (const duplicate of duplicateValues(
+      individual.map(([, value]) => value),
+    ))
+      errors.push(`${surface}: duplicate individual region ${duplicate}`);
+
+    const knownRegions = new Set(Object.values(regions));
+    const surfaceDefinition = snapshot.surfaces[surface];
     for (const [label, item] of [
-      ["show", definition.show],
-      ...definition.controls.map((control) => [control.controlId, control]),
+      ["show", surfaceDefinition.show],
+      ...surfaceDefinition.controls.map((control) => [
+        control.controlId,
+        control,
+      ]),
     ]) {
-      if (!knownFlags.has(item.impact))
-        errors.push(`${surface}/${label}: unknown update flag ${item.impact}`);
+      if (!knownRegions.has(item.impact))
+        errors.push(
+          `${surface}/${label}: unknown update region ${item.impact}`,
+        );
     }
   }
 }

@@ -2,70 +2,139 @@
  * @file topBarContent.js
  * @module shell.ui.topbar.topBarContent
  *
- * Owns the MediaShell content rendered inside the GNOME top bar indicator.
+ * Owns and incrementally reconciles the MediaShell top-bar surface.
  *
- * MediaShellIndicator owns the panel actor and popup. This component owns the
- * top bar layout, element order, visibility, renderers, and their teardown.
+ * TopBarContent owns its actor tree, surface-local dirty regions, and the idle
+ * source used to coalesce MPRIS/settings bursts. Popup state is intentionally
+ * absent from this module.
  */
 
+import { MediaShellStyleClasses } from "../style.js";
 import Clutter from "gi://Clutter";
 import St from "gi://St";
 
-import { PlaybackControlSurfaces } from "../../../shared/constants/playbackControlSurfaces.js";
-import { TopBarElementIds } from "../../../shared/enums/topBar.js";
-import { WidgetFlags } from "../../../shared/enums/widgetFlags.js";
-import { createLogger } from "../../../shared/utils/log.js";
-import { isPlaybackControlSurfaceVisible } from "../../../shared/utils/playbackControlSurfaceState.js";
-import { StyleClasses } from "../../constants/styleClasses.js";
-import TopBarAlbumArt from "./topBarAlbumArt.js";
-import TopBarMediaAppIcon from "./topBarMediaAppIcon.js";
+import { PlaybackControlSurfaces } from "../../../shared/playback/surfaces.js";
+import { TopBarElementIds } from "../../../shared/ui/topBar.js";
+import { createLogger } from "../../../shared/logging/logger.js";
+import { isPlaybackControlSurfaceVisible } from "../../media/playback/surfaceState.js";
+import CoalescedUpdateQueue from "../reconciliation/coalescedUpdateQueue.js";
+import TopBarArtwork from "./topBarArtwork.js";
+import TopBarAppIcon from "./topBarAppIcon.js";
 import TopBarPlaybackControls from "./topBarPlaybackControls.js";
 import TopBarTrackInformation from "./topBarTrackInformation.js";
 import TopBarVisualizer from "./topBarVisualizer.js";
+import { TopBarRegions } from "./regions.js";
 
 const logger = createLogger("TopBarContent");
 
 /** Owns and reconciles every component rendered in the top bar. */
 export default class TopBarContent {
-  constructor(indicator, { albumArtLoader, desktopAppResolver }) {
+  constructor(
+    indicator,
+    { artworkService, desktopAppResolver, playbackController, topBarSettings },
+  ) {
     this.indicator = indicator;
+    this.settings = topBarSettings;
+    this.settingsSubscriptions = [];
     this.topBarBox = null;
     this.topBarActionBoxBefore = null;
     this.topBarActionBoxAfter = null;
-    this.mediaAppIcon = new TopBarMediaAppIcon(this, desktopAppResolver);
-    this.albumArt = new TopBarAlbumArt(this, albumArtLoader);
+    this.updateQueue = new CoalescedUpdateQueue(
+      (regions) => this.reconcile(regions),
+      (error) =>
+        logger.errorOnce(
+          "deferred-surface-update",
+          "Deferred top-bar reconciliation failed",
+          error,
+        ),
+    );
+    this.appIcon = new TopBarAppIcon(this, desktopAppResolver);
+    this.artwork = new TopBarArtwork(this, artworkService);
     this.trackInformation = new TopBarTrackInformation(this);
     // The visualizer is created lazily so the disabled default owns no actor or timer.
     this.visualizer = null;
-    this.playbackControls = new TopBarPlaybackControls(this);
+    this.playbackControls = new TopBarPlaybackControls(
+      this,
+      playbackController,
+    );
+    this.installSettingsSubscriptions();
   }
 
-  get extensionController() {
-    return this.indicator.extensionController;
+  get player() {
+    return this.indicator.player;
   }
 
-  get mediaApp() {
-    return this.indicator.mediaApp;
+  installSettingsSubscriptions() {
+    const subscriptions = [
+      [
+        ["trackInformationWidth", "trackInformationWidthLock"],
+        TopBarRegions.LAYOUT,
+      ],
+      [
+        [
+          "trackInformationShow",
+          "trackInformationContent",
+          "trackInformationScrollEnabled",
+          "trackInformationScrollSpeed",
+          "trackInformationScrollPauseMilliseconds",
+        ],
+        TopBarRegions.TRACK_INFORMATION,
+      ],
+      [["appIconShow", "appIconUseColor"], TopBarRegions.APP_ICON],
+      [["artworkShow", "artworkCornerRadius"], TopBarRegions.ARTWORK],
+      [
+        ["visualizerShow", "visualizerStyle", "visualizerSpeed"],
+        TopBarRegions.VISUALIZER,
+      ],
+      [["playbackControlsShow"], TopBarRegions.PLAYBACK_CONTROLS],
+      [["playbackControlsShuffleShow"], TopBarRegions.PLAYBACK_SHUFFLE],
+      [
+        ["playbackControlsSeekBackwardShow"],
+        TopBarRegions.PLAYBACK_SEEK_BACKWARD,
+      ],
+      [["playbackControlsPreviousTrackShow"], TopBarRegions.PLAYBACK_PREVIOUS],
+      [["playbackControlsPlayPauseShow"], TopBarRegions.PLAYBACK_PLAY_PAUSE],
+      [["playbackControlsNextTrackShow"], TopBarRegions.PLAYBACK_NEXT],
+      [
+        ["playbackControlsSeekForwardShow"],
+        TopBarRegions.PLAYBACK_SEEK_FORWARD,
+      ],
+      [["playbackControlsRepeatShow"], TopBarRegions.PLAYBACK_REPEAT],
+      [["elementOrder"], TopBarRegions.ELEMENT_ORDER],
+    ];
+
+    for (const [properties, regions] of subscriptions)
+      this.settingsSubscriptions.push(
+        this.settings.subscribe(properties, () => this.requestUpdate(regions)),
+      );
   }
 
-  updateWidgets(widgetFlags) {
-    if (!this.indicator) return;
+  requestUpdate(regions) {
+    this.updateQueue?.request(regions & TopBarRegions.ALL);
+  }
+
+  resetPendingUpdates() {
+    this.updateQueue?.cancel();
+  }
+
+  reconcile(regions) {
+    const topBarRegions = regions & TopBarRegions.ALL;
+    if (!this.indicator || !topBarRegions) return;
 
     this.ensureLayout();
 
-    const playbackOrderIndex =
-      this.extensionController.topBarElementOrder.indexOf(
-        TopBarElementIds.PLAYBACK_CONTROLS,
-      );
+    const playbackOrderIndex = this.settings.elementOrder.indexOf(
+      TopBarElementIds.PLAYBACK_CONTROLS,
+    );
     let beforePlaybackIndex = 0;
     let afterPlaybackIndex = 0;
 
     for (
       let orderIndex = 0;
-      orderIndex < this.extensionController.topBarElementOrder.length;
+      orderIndex < this.settings.elementOrder.length;
       orderIndex++
     ) {
-      const elementId = this.extensionController.topBarElementOrder[orderIndex];
+      const elementId = this.settings.elementOrder[orderIndex];
       const isVisible = this.isElementVisible(elementId);
       const isBeforePlayback =
         playbackOrderIndex < 0 || orderIndex < playbackOrderIndex;
@@ -77,33 +146,33 @@ export default class TopBarContent {
         : afterPlaybackIndex;
 
       if (
-        elementId === TopBarElementIds.MEDIA_APP_ICON &&
-        (widgetFlags & WidgetFlags.TOP_BAR_MEDIA_APP_ICON ||
-          widgetFlags & WidgetFlags.TOP_BAR_ELEMENT_ORDER)
+        elementId === TopBarElementIds.APP_ICON &&
+        (topBarRegions & TopBarRegions.APP_ICON ||
+          topBarRegions & TopBarRegions.ELEMENT_ORDER)
       ) {
-        this.runWidgetUpdate("top bar media app icon", () => {
-          if (isVisible) this.mediaAppIcon.render(targetIndex, targetBox);
-          else this.mediaAppIcon.remove();
+        this.runComponentUpdate("top bar player icon", () => {
+          if (isVisible) this.appIcon.render(targetIndex, targetBox);
+          else this.appIcon.remove();
         });
       }
 
       if (
-        elementId === TopBarElementIds.ALBUM_ART &&
-        (widgetFlags & WidgetFlags.TOP_BAR_ALBUM_ART ||
-          widgetFlags & WidgetFlags.TOP_BAR_ELEMENT_ORDER)
+        elementId === TopBarElementIds.ARTWORK &&
+        (topBarRegions & TopBarRegions.ARTWORK ||
+          topBarRegions & TopBarRegions.ELEMENT_ORDER)
       ) {
-        this.runWidgetUpdate("top bar album art", () => {
-          if (isVisible) this.albumArt.render(targetIndex, targetBox);
-          else this.albumArt.remove();
+        this.runComponentUpdate("top bar artwork", () => {
+          if (isVisible) this.artwork.render(targetIndex, targetBox);
+          else this.artwork.remove();
         });
       }
 
       if (
         elementId === TopBarElementIds.TRACK_INFORMATION &&
-        (widgetFlags & WidgetFlags.TOP_BAR_TRACK_INFORMATION ||
-          widgetFlags & WidgetFlags.TOP_BAR_ELEMENT_ORDER)
+        (topBarRegions & TopBarRegions.TRACK_INFORMATION ||
+          topBarRegions & TopBarRegions.ELEMENT_ORDER)
       ) {
-        this.runWidgetUpdate("top bar track information", () => {
+        this.runComponentUpdate("top bar track information", () => {
           if (isVisible) this.trackInformation.render(targetIndex, targetBox);
           else this.trackInformation.remove();
         });
@@ -111,21 +180,21 @@ export default class TopBarContent {
 
       if (
         elementId === TopBarElementIds.VISUALIZER &&
-        (widgetFlags & WidgetFlags.TOP_BAR_VISUALIZER ||
-          widgetFlags & WidgetFlags.TOP_BAR_ELEMENT_ORDER)
+        (topBarRegions & TopBarRegions.VISUALIZER ||
+          topBarRegions & TopBarRegions.ELEMENT_ORDER)
       ) {
-        this.runWidgetUpdate("top bar visualizer", () =>
+        this.runComponentUpdate("top bar visualizer", () =>
           this.reconcileVisualizer(targetIndex, targetBox),
         );
       }
 
       if (
         elementId === TopBarElementIds.PLAYBACK_CONTROLS &&
-        (widgetFlags & WidgetFlags.TOP_BAR_PLAYBACK_CONTROLS ||
-          widgetFlags & WidgetFlags.TOP_BAR_ELEMENT_ORDER)
+        (topBarRegions & TopBarRegions.PLAYBACK_CONTROLS ||
+          topBarRegions & TopBarRegions.ELEMENT_ORDER)
       ) {
-        this.runWidgetUpdate("top bar playback controls", () => {
-          if (isVisible) this.playbackControls.render(widgetFlags);
+        this.runComponentUpdate("top bar playback controls", () => {
+          if (isVisible) this.playbackControls.render(topBarRegions);
           else this.playbackControls.remove();
         });
       }
@@ -139,8 +208,9 @@ export default class TopBarContent {
     if (!this.topBarBox.get_parent()) this.indicator.add_child(this.topBarBox);
 
     if (
-      widgetFlags & WidgetFlags.TOP_BAR ||
-      widgetFlags & WidgetFlags.TOP_BAR_ELEMENT_ORDER
+      topBarRegions & TopBarRegions.CONTENT ||
+      topBarRegions & TopBarRegions.LAYOUT ||
+      topBarRegions & TopBarRegions.ELEMENT_ORDER
     )
       this.syncLayout();
   }
@@ -149,7 +219,7 @@ export default class TopBarContent {
     if (this.topBarBox) return;
 
     this.topBarBox = new St.BoxLayout({
-      styleClass: StyleClasses.TOP_BAR_BOX,
+      styleClass: MediaShellStyleClasses.TOP_BAR_BOX,
     });
     this.topBarActionBoxBefore = this.createActionBox();
     this.topBarActionBoxAfter = this.createActionBox();
@@ -174,15 +244,15 @@ export default class TopBarContent {
 
     // Width belongs to track information, not to the complete top-bar row.
     this.trackInformation.setWidth(
-      this.extensionController.topBarTrackInformationWidth,
-      this.extensionController.topBarTrackInformationWidthLock,
+      this.settings.trackInformationWidth,
+      this.settings.trackInformationWidthLock,
     );
     this.topBarBox.set_style(null);
   }
 
   createActionBox() {
     return new St.BoxLayout({
-      styleClass: StyleClasses.TOP_BAR_ACTION_BOX,
+      styleClass: MediaShellStyleClasses.TOP_BAR_ACTION_BOX,
       reactive: true,
       trackHover: false,
       xExpand: false,
@@ -191,24 +261,24 @@ export default class TopBarContent {
   }
 
   isElementVisible(elementId) {
-    if (elementId === TopBarElementIds.MEDIA_APP_ICON)
-      return this.extensionController.topBarMediaAppIconShow;
-    if (elementId === TopBarElementIds.ALBUM_ART)
-      return this.extensionController.topBarAlbumArtShow;
+    if (elementId === TopBarElementIds.APP_ICON)
+      return this.settings.appIconShow;
+    if (elementId === TopBarElementIds.ARTWORK)
+      return this.settings.artworkShow;
     if (elementId === TopBarElementIds.TRACK_INFORMATION)
-      return this.extensionController.topBarTrackInformationShow;
+      return this.settings.trackInformationShow;
     if (elementId === TopBarElementIds.VISUALIZER)
-      return this.extensionController.topBarVisualizerShow;
+      return this.settings.visualizerShow;
     if (elementId === TopBarElementIds.PLAYBACK_CONTROLS)
       return isPlaybackControlSurfaceVisible(
-        this.extensionController,
+        this.settings,
         PlaybackControlSurfaces.TOP_BAR,
       );
     return false;
   }
 
   reconcileVisualizer(index, targetBox) {
-    if (!this.extensionController.topBarVisualizerShow) {
+    if (!this.settings.visualizerShow) {
       this.visualizer?.destroy();
       this.visualizer = null;
       return;
@@ -218,7 +288,7 @@ export default class TopBarContent {
     this.visualizer.render(index, targetBox);
   }
 
-  runWidgetUpdate(componentName, update) {
+  runComponentUpdate(componentName, update) {
     try {
       update();
     } catch (error) {
@@ -232,24 +302,30 @@ export default class TopBarContent {
 
   destroy() {
     if (!this.indicator) return;
+
+    this.updateQueue?.destroy();
+    this.updateQueue = null;
+    for (const unsubscribe of this.settingsSubscriptions.splice(0).reverse())
+      unsubscribe();
+    this.settings = null;
     this.indicator = null;
 
     const playbackControls = this.playbackControls;
     const visualizer = this.visualizer;
     const trackInformation = this.trackInformation;
-    const mediaAppIcon = this.mediaAppIcon;
-    const albumArt = this.albumArt;
+    const appIcon = this.appIcon;
+    const artwork = this.artwork;
     this.playbackControls = null;
     this.visualizer = null;
     this.trackInformation = null;
-    this.mediaAppIcon = null;
-    this.albumArt = null;
+    this.appIcon = null;
+    this.artwork = null;
 
     playbackControls?.destroy();
     visualizer?.destroy();
     trackInformation?.destroy();
-    mediaAppIcon?.destroy();
-    albumArt?.destroy();
+    appIcon?.destroy();
+    artwork?.destroy();
 
     this.topBarBox?.get_parent()?.remove_child(this.topBarBox);
     this.topBarBox?.destroy();

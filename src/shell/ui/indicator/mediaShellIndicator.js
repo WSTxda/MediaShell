@@ -2,13 +2,14 @@
  * @file mediaShellIndicator.js
  * @module shell.ui.indicator.mediaShellIndicator
  *
- * Owns the MediaShell panel indicator, popup, and surface orchestration.
+ * Owns the MediaShell panel indicator and routes player state to its surfaces.
  *
- * ExtensionController mounts this actor into Main.panel and supplies active
- * media-app state from MediaAppRegistry. The class coalesces WidgetFlags into
- * idle updates and delegates pointer gestures to IndicatorPointerHandler.
+ * PopupContent and TopBarContent own their actor trees, dirty-region masks, and
+ * idle coalescing. The indicator only translates MPRIS changes into independent
+ * surface updates and owns listeners tied to the currently active player.
  */
 
+import { MediaShellStyleClasses } from "../style.js";
 import Clutter from "gi://Clutter";
 import GLib from "gi://GLib";
 import GObject from "gi://GObject";
@@ -17,273 +18,181 @@ import * as PanelMenu from "resource:///org/gnome/shell/ui/panelMenu.js";
 import {
   MprisPlayerProperties,
   MprisRootProperties,
-} from "../../../shared/constants/mpris.js";
-import { GTypeNames } from "../../../shared/constants/gtypes.js";
-import { MediaAppStateProperties } from "../../constants/mediaApp.js";
+} from "../../mpris/protocol.js";
+import { GTypeNames } from "../../../shared/gobject.js";
+import { MprisPlayerStateProperties } from "../../mpris/clientPolicy.js";
 import {
   DESKTOP_APP_RESOLUTION_RETRY_DELAY_MS,
   DESKTOP_APP_RESOLUTION_RETRY_MAX_ATTEMPTS,
-} from "../../constants/desktopApp.js";
-import { WidgetFlags } from "../../../shared/enums/widgetFlags.js";
-import { createLogger } from "../../../shared/utils/log.js";
-import { StyleClasses } from "../../constants/styleClasses.js";
+} from "../../media/identity/constants.js";
+import { createLogger } from "../../../shared/logging/logger.js";
 import PopupContent from "../popup/popupContent.js";
 import TopBarContent from "../topbar/topBarContent.js";
 import IndicatorPointerHandler from "./indicatorPointerHandler.js";
+import {
+  PlayerSurfaceUpdates,
+  createMetadataSurfaceUpdate,
+} from "./surfaceUpdates.js";
 
 const logger = createLogger("MediaShellIndicator");
 
-/**
- * Owns the MediaShell panel indicator and coordinates its top bar and popup
- * surfaces.
- */
+/** Owns the panel indicator and the active-player listener lifecycle. */
 class MediaShellIndicator extends PanelMenu.Button {
-  constructor(
-    mediaApp,
-    extensionController,
-    { albumArtLoader, desktopAppResolver },
-  ) {
+  constructor(player, { mediaRuntime, settings, inputActions }) {
     super(0.5, "MediaShell", false);
-    this.mediaApp = mediaApp;
-    this.extensionController = extensionController;
-    this.mediaAppPropertyListenerIds = new Map();
+    this.player = player;
+    this.destroyed = false;
+    this.inputActions = inputActions;
+    this.mediaRuntime = mediaRuntime;
+    this.settings = settings;
+    this.playerPropertyListenerIds = new Map();
     this.desktopAppResolutionRetrySourceId = null;
     this.desktopAppResolutionRetryAttemptsRemaining = 0;
-    this.widgetUpdateSourceId = null;
-    this.pendingWidgetFlags = 0;
     this.disconnectPositionChangeListener = null;
-    const surfaceDependencies = { albumArtLoader, desktopAppResolver };
+    const surfaceDependencies = {
+      artworkService: mediaRuntime.artwork,
+      desktopAppResolver: mediaRuntime.identity,
+      playbackController: mediaRuntime.playback,
+      popupSettings: settings.popup,
+      topBarSettings: settings.topBar,
+    };
     this.topBarContent = new TopBarContent(this, surfaceDependencies);
     this.popupContent = new PopupContent(this, surfaceDependencies);
-    this.pointerHandler = new IndicatorPointerHandler(this);
-    this.addMediaAppPropertyListeners();
-    this.updateWidgets(WidgetFlags.ALL);
+    this.pointerHandler = new IndicatorPointerHandler(this, inputActions);
+    this.addPlayerPropertyListeners();
+    this.reconcileSurfacesNow(PlayerSurfaceUpdates.ALL);
     this.scheduleDesktopAppResolutionRetry();
     this.pointerHandler.install();
-    this.menu.box.add_style_class_name(StyleClasses.POPUP_CONTAINER);
+    this.menu.box.add_style_class_name(MediaShellStyleClasses.POPUP_CONTAINER);
   }
 
   vfunc_event() {
     return Clutter.EVENT_PROPAGATE;
   }
 
-  setMediaApp(mediaApp) {
-    if (
-      !this.extensionController ||
-      !mediaApp ||
-      this.isActiveMediaApp(mediaApp)
-    )
-      return;
-    this.removeMediaAppPropertyListeners();
-    this.cancelPendingWidgetUpdate();
+  setPlayer(player) {
+    if (this.destroyed || !player || this.isActivePlayer(player)) return;
+
+    this.removePlayerPropertyListeners();
+    this.resetPendingSurfaceUpdates();
     this.cancelDesktopAppResolutionRetry();
-    this.mediaApp = mediaApp;
-    this.addMediaAppPropertyListeners();
-    // The configured element order has not changed. Reconcile the new
-    // app in place so feed hand-offs do not unparent and reinsert every
-    // top bar actor.
-    this.updateWidgets(WidgetFlags.ALL);
+    this.player = player;
+    this.addPlayerPropertyListeners();
+    // Preserve existing actors during feed/player hand-offs. Each surface
+    // reconciles the new player into its current actor tree instead of remounting.
+    this.reconcileSurfacesNow(PlayerSurfaceUpdates.ALL);
     this.scheduleDesktopAppResolutionRetry();
   }
 
-  isActiveMediaApp(mediaApp) {
+  isActivePlayer(player) {
     return Boolean(
-      this.mediaApp && mediaApp && this.mediaApp.busName === mediaApp.busName,
+      this.player && player && this.player.busName === player.busName,
     );
   }
 
-  // Update coalescing:
-  // MPRIS endpoints emit related properties in bursts (e.g. Metadata +
-  // PlaybackStatus on track change). Accumulate WidgetFlags and schedule one
-  // GLib.idle_add callback so the UI renders once after the main-loop turn.
-  requestWidgetUpdate(widgetFlags) {
-    if (!this.extensionController || !widgetFlags) return;
-    this.pendingWidgetFlags |= widgetFlags;
-    if (this.widgetUpdateSourceId !== null) return;
-
-    this.widgetUpdateSourceId = GLib.idle_add(
-      GLib.PRIORITY_DEFAULT_IDLE,
-      () => {
-        this.widgetUpdateSourceId = null;
-        const pendingWidgetFlags = this.pendingWidgetFlags;
-        this.pendingWidgetFlags = 0;
-        if (this.extensionController && pendingWidgetFlags) {
-          try {
-            this.updateWidgets(pendingWidgetFlags);
-          } catch (error) {
-            logger.errorOnce(
-              "deferred-widget-update",
-              "Deferred widget update failed",
-              error,
-            );
-          }
-        }
-        return GLib.SOURCE_REMOVE;
-      },
-    );
+  requestSurfaceUpdate({ popup = 0, topBar = 0 } = {}) {
+    if (this.destroyed) return;
+    if (topBar) this.topBarContent?.requestUpdate(topBar);
+    if (popup) this.popupContent?.requestUpdate(popup);
   }
 
-  cancelPendingWidgetUpdate() {
-    if (this.widgetUpdateSourceId !== null) {
-      GLib.Source.remove(this.widgetUpdateSourceId);
-      this.widgetUpdateSourceId = null;
-    }
-    this.pendingWidgetFlags = 0;
+  reconcileSurfacesNow({ popup = 0, topBar = 0 } = {}) {
+    if (this.destroyed) return;
+    if (topBar) this.topBarContent?.reconcile(topBar);
+    if (popup) this.popupContent?.reconcile(popup);
   }
 
-  updateWidgets(widgetFlags) {
-    if (!this.extensionController) return;
-
-    this.runWidgetUpdate("top bar", () =>
-      this.topBarContent.updateWidgets(widgetFlags),
-    );
-    this.runWidgetUpdate("popup", () =>
-      this.popupContent.updateWidgets(widgetFlags),
-    );
+  resetPendingSurfaceUpdates() {
+    this.topBarContent?.resetPendingUpdates();
+    this.popupContent?.resetPendingUpdates();
   }
 
-  runWidgetUpdate(componentName, update) {
-    try {
-      update();
-    } catch (error) {
-      // Keep later components and MPRIS listeners alive even when a
-      // single actor fails to render.
-      logger.errorOnce(
-        `component-update:${componentName}`,
-        `${componentName} update failed`,
-        error,
-      );
-    }
-  }
-
-  addMediaAppPropertyListeners() {
-    this.addMediaAppPropertyListener(MprisPlayerProperties.METADATA, () => {
-      this.requestMetadataWidgetUpdate();
+  addPlayerPropertyListeners() {
+    this.addPlayerPropertyListener(MprisPlayerProperties.METADATA, () => {
+      this.requestMetadataSurfaceUpdate();
     });
-    const updateMediaAppIdentity = () => {
-      this.requestWidgetUpdate(
-        WidgetFlags.TOP_BAR_MEDIA_APP_ICON |
-          WidgetFlags.POPUP_MEDIA_APP_SELECTOR,
-      );
+    const updatePlayerIdentity = () => {
+      this.requestSurfaceUpdate(PlayerSurfaceUpdates.IDENTITY);
       this.scheduleDesktopAppResolutionRetry();
     };
-    this.addMediaAppPropertyListener(
+    this.addPlayerPropertyListener(
       MprisRootProperties.IDENTITY,
-      updateMediaAppIdentity,
+      updatePlayerIdentity,
     );
-    this.addMediaAppPropertyListener(
+    this.addPlayerPropertyListener(
       MprisRootProperties.DESKTOP_ENTRY,
-      updateMediaAppIdentity,
+      updatePlayerIdentity,
     );
-    this.addMediaAppPropertyListener(
+    this.addPlayerPropertyListener(
       MprisPlayerProperties.PLAYBACK_STATUS,
       () => {
-        this.requestWidgetUpdate(
-          WidgetFlags.TOP_BAR_PLAYBACK_PLAY_PAUSE |
-            WidgetFlags.TOP_BAR_VISUALIZER |
-            WidgetFlags.POPUP_PLAYBACK_PLAY_PAUSE |
-            WidgetFlags.POPUP_PROGRESS_BAR,
-        );
-        this.popupContent.syncAlbumArtPlaybackState();
+        this.requestSurfaceUpdate(PlayerSurfaceUpdates.PLAYBACK_STATUS);
+        this.popupContent.syncArtworkPlaybackState();
         this.popupContent.syncProgressBarPlaybackState();
       },
     );
-    this.addMediaAppPropertyListener(MprisPlayerProperties.CAN_PLAY, () => {
-      this.requestWidgetUpdate(
-        WidgetFlags.TOP_BAR_PLAYBACK_PLAY_PAUSE |
-          WidgetFlags.POPUP_PLAYBACK_PLAY_PAUSE,
-      );
+    this.addPlayerPropertyListener(MprisPlayerProperties.CAN_PLAY, () => {
+      this.requestSurfaceUpdate(PlayerSurfaceUpdates.PLAY_PAUSE_CAPABILITY);
     });
-    this.addMediaAppPropertyListener(MprisPlayerProperties.CAN_PAUSE, () => {
-      this.requestWidgetUpdate(
-        WidgetFlags.TOP_BAR_PLAYBACK_PLAY_PAUSE |
-          WidgetFlags.POPUP_PLAYBACK_PLAY_PAUSE,
-      );
+    this.addPlayerPropertyListener(MprisPlayerProperties.CAN_PAUSE, () => {
+      this.requestSurfaceUpdate(PlayerSurfaceUpdates.PLAY_PAUSE_CAPABILITY);
     });
-    this.addMediaAppPropertyListener(MprisPlayerProperties.CAN_SEEK, () => {
-      this.requestWidgetUpdate(
-        WidgetFlags.POPUP_PROGRESS_BAR |
-          WidgetFlags.TOP_BAR_PLAYBACK_SEEK_BACKWARD |
-          WidgetFlags.TOP_BAR_PLAYBACK_SEEK_FORWARD |
-          WidgetFlags.POPUP_PLAYBACK_SEEK_BACKWARD |
-          WidgetFlags.POPUP_PLAYBACK_SEEK_FORWARD,
-      );
+    this.addPlayerPropertyListener(MprisPlayerProperties.CAN_SEEK, () => {
+      this.requestSurfaceUpdate(PlayerSurfaceUpdates.SEEK_CAPABILITY);
     });
-    this.addMediaAppPropertyListener(MprisPlayerProperties.CAN_GO_NEXT, () => {
-      this.requestWidgetUpdate(
-        WidgetFlags.TOP_BAR_PLAYBACK_NEXT | WidgetFlags.POPUP_PLAYBACK_NEXT,
-      );
+    this.addPlayerPropertyListener(MprisPlayerProperties.CAN_GO_NEXT, () => {
+      this.requestSurfaceUpdate(PlayerSurfaceUpdates.NEXT_CAPABILITY);
     });
-    this.addMediaAppPropertyListener(
+    this.addPlayerPropertyListener(
       MprisPlayerProperties.CAN_GO_PREVIOUS,
       () => {
-        this.requestWidgetUpdate(
-          WidgetFlags.TOP_BAR_PLAYBACK_PREVIOUS |
-            WidgetFlags.POPUP_PLAYBACK_PREVIOUS,
-        );
+        this.requestSurfaceUpdate(PlayerSurfaceUpdates.PREVIOUS_CAPABILITY);
       },
     );
-    this.addMediaAppPropertyListener(MprisPlayerProperties.CAN_CONTROL, () => {
-      this.requestWidgetUpdate(
-        WidgetFlags.TOP_BAR_PLAYBACK_CONTROLS |
-          WidgetFlags.POPUP_PLAYBACK_CONTROLS |
-          WidgetFlags.POPUP_PROGRESS_BAR |
-          WidgetFlags.POPUP_VOLUME_CONTROL,
-      );
+    this.addPlayerPropertyListener(MprisPlayerProperties.CAN_CONTROL, () => {
+      this.requestSurfaceUpdate(PlayerSurfaceUpdates.CONTROL_CAPABILITY);
     });
-    this.addMediaAppPropertyListener(MprisPlayerProperties.SHUFFLE, () => {
-      this.requestWidgetUpdate(
-        WidgetFlags.TOP_BAR_PLAYBACK_SHUFFLE |
-          WidgetFlags.POPUP_PLAYBACK_SHUFFLE,
-      );
+    this.addPlayerPropertyListener(MprisPlayerProperties.SHUFFLE, () => {
+      this.requestSurfaceUpdate(PlayerSurfaceUpdates.SHUFFLE);
     });
-    this.addMediaAppPropertyListener(MprisPlayerProperties.LOOP_STATUS, () => {
-      this.requestWidgetUpdate(
-        WidgetFlags.TOP_BAR_PLAYBACK_REPEAT | WidgetFlags.POPUP_PLAYBACK_REPEAT,
-      );
+    this.addPlayerPropertyListener(MprisPlayerProperties.LOOP_STATUS, () => {
+      this.requestSurfaceUpdate(PlayerSurfaceUpdates.LOOP_STATUS);
     });
-    this.addMediaAppPropertyListener(MprisPlayerProperties.VOLUME, () => {
-      this.requestWidgetUpdate(WidgetFlags.POPUP_VOLUME_CONTROL);
+    this.addPlayerPropertyListener(MprisPlayerProperties.VOLUME, () => {
+      this.requestSurfaceUpdate(PlayerSurfaceUpdates.VOLUME);
     });
-    this.addMediaAppPropertyListener(MediaAppStateProperties.IS_PINNED, () => {
-      this.requestWidgetUpdate(WidgetFlags.POPUP_MEDIA_APP_SELECTOR);
+    this.addPlayerPropertyListener(MprisPlayerStateProperties.IS_PINNED, () => {
+      this.requestSurfaceUpdate(PlayerSurfaceUpdates.PIN);
     });
     const updatePlaybackSpeedControl = () =>
-      this.requestWidgetUpdate(WidgetFlags.POPUP_PLAYBACK_SPEED);
-    this.addMediaAppPropertyListener(MprisPlayerProperties.RATE, () => {
-      this.popupContent.setPlaybackRate(this.mediaApp.rate);
+      this.requestSurfaceUpdate(PlayerSurfaceUpdates.RATE);
+    this.addPlayerPropertyListener(MprisPlayerProperties.RATE, () => {
+      this.popupContent.setPlaybackRate(this.player.rate);
       updatePlaybackSpeedControl();
     });
-    this.addMediaAppPropertyListener(
+    this.addPlayerPropertyListener(
       MprisPlayerProperties.MINIMUM_RATE,
       updatePlaybackSpeedControl,
     );
-    this.addMediaAppPropertyListener(
+    this.addPlayerPropertyListener(
       MprisPlayerProperties.MAXIMUM_RATE,
       updatePlaybackSpeedControl,
     );
-    const observedMediaApp = this.mediaApp;
-    this.disconnectPositionChangeListener = observedMediaApp.onPositionChanged(
+    const observedPlayer = this.player;
+    this.disconnectPositionChangeListener = observedPlayer.onPositionChanged(
       (positionMicroseconds) => {
-        if (this.mediaApp !== observedMediaApp) return;
+        if (this.player !== observedPlayer) return;
         this.popupContent.setPlaybackPosition(positionMicroseconds);
       },
     );
   }
 
-  requestMetadataWidgetUpdate() {
-    let widgetFlags =
-      WidgetFlags.TOP_BAR_ALBUM_ART | WidgetFlags.TOP_BAR_TRACK_INFORMATION;
-    if (this.menu?.isOpen) {
-      widgetFlags |=
-        WidgetFlags.POPUP_ALBUM_ART | WidgetFlags.POPUP_TRACK_INFORMATION;
-      if (this.extensionController.popupProgressBarShow)
-        widgetFlags |= WidgetFlags.POPUP_PROGRESS_BAR;
-    }
-    // requestWidgetUpdate() already coalesces the MPRIS burst at the next idle
-    // turn. A second 100 ms timer only delayed visible metadata and retained
-    // this indicator longer without reducing same-turn work.
-    this.requestWidgetUpdate(widgetFlags);
+  requestMetadataSurfaceUpdate() {
+    this.requestSurfaceUpdate(
+      createMetadataSurfaceUpdate(
+        Boolean(this.menu?.isOpen && this.settings.popup.progressBarShow),
+      ),
+    );
   }
 
   scheduleDesktopAppResolutionRetry() {
@@ -291,30 +200,26 @@ class MediaShellIndicator extends PanelMenu.Button {
     this.desktopAppResolutionRetryAttemptsRemaining =
       DESKTOP_APP_RESOLUTION_RETRY_MAX_ATTEMPTS;
 
-    const observedMediaApp = this.mediaApp;
+    const observedPlayer = this.player;
     this.desktopAppResolutionRetrySourceId = GLib.timeout_add(
       GLib.PRIORITY_DEFAULT,
       DESKTOP_APP_RESOLUTION_RETRY_DELAY_MS,
       () => {
-        if (!this.extensionController || this.mediaApp !== observedMediaApp) {
+        if (this.destroyed || this.player !== observedPlayer) {
           this.desktopAppResolutionRetrySourceId = null;
           this.desktopAppResolutionRetryAttemptsRemaining = 0;
           return GLib.SOURCE_REMOVE;
         }
 
-        // A resolved top bar icon proves that Shell has associated the
-        // MPRIS endpoint with a desktop app. Stop polling early;
-        // otherwise retry only a small, bounded number of times.
-        if (this.topBarContent.mediaAppIcon.iconKey !== null) {
+        // A resolved top-bar icon proves Shell has associated the endpoint with
+        // a desktop app. Otherwise retry only a small, bounded number of times.
+        if (this.topBarContent.appIcon.iconKey !== null) {
           this.desktopAppResolutionRetrySourceId = null;
           this.desktopAppResolutionRetryAttemptsRemaining = 0;
           return GLib.SOURCE_REMOVE;
         }
 
-        this.requestWidgetUpdate(
-          WidgetFlags.TOP_BAR_MEDIA_APP_ICON |
-            WidgetFlags.POPUP_MEDIA_APP_SELECTOR,
-        );
+        this.requestSurfaceUpdate(PlayerSurfaceUpdates.IDENTITY);
         this.desktopAppResolutionRetryAttemptsRemaining--;
         if (this.desktopAppResolutionRetryAttemptsRemaining <= 0) {
           this.desktopAppResolutionRetrySourceId = null;
@@ -333,25 +238,25 @@ class MediaShellIndicator extends PanelMenu.Button {
     this.desktopAppResolutionRetryAttemptsRemaining = 0;
   }
 
-  removeMediaAppPropertyListeners() {
+  removePlayerPropertyListeners() {
     this.disconnectPositionChangeListener?.();
     this.disconnectPositionChangeListener = null;
 
-    if (this.mediaApp) {
+    if (this.player) {
       for (const [
         property,
         listenerId,
-      ] of this.mediaAppPropertyListenerIds.entries()) {
-        this.mediaApp.removePropertyChangeListener(property, listenerId);
+      ] of this.playerPropertyListenerIds.entries()) {
+        this.player.removePropertyChangeListener(property, listenerId);
       }
     }
-    this.mediaAppPropertyListenerIds.clear();
+    this.playerPropertyListenerIds.clear();
   }
 
-  addMediaAppPropertyListener(property, callback) {
-    const observedMediaApp = this.mediaApp;
+  addPlayerPropertyListener(property, callback) {
+    const observedPlayer = this.player;
     const safeCallback = () => {
-      if (this.mediaApp !== observedMediaApp) return;
+      if (this.player !== observedPlayer) return;
       try {
         callback();
       } catch (error) {
@@ -362,18 +267,16 @@ class MediaShellIndicator extends PanelMenu.Button {
         );
       }
     };
-    const listenerId = observedMediaApp.onPropertyChanged(
-      property,
-      safeCallback,
-    );
-    this.mediaAppPropertyListenerIds.set(property, listenerId);
+    const listenerId = observedPlayer.onPropertyChanged(property, safeCallback);
+    this.playerPropertyListenerIds.set(property, listenerId);
   }
 
   destroyOwnedResources() {
-    if (!this.extensionController) return;
+    if (this.destroyed) return;
+    this.destroyed = true;
 
-    this.removeMediaAppPropertyListeners();
-    this.cancelPendingWidgetUpdate();
+    this.removePlayerPropertyListeners();
+    this.resetPendingSurfaceUpdates();
     this.cancelDesktopAppResolutionRetry();
 
     const pointerHandler = this.pointerHandler;
@@ -382,8 +285,10 @@ class MediaShellIndicator extends PanelMenu.Button {
     this.pointerHandler = null;
     this.popupContent = null;
     this.topBarContent = null;
-    this.mediaApp = null;
-    this.extensionController = null;
+    this.player = null;
+    this.mediaRuntime = null;
+    this.settings = null;
+    this.inputActions = null;
 
     pointerHandler?.destroy();
     popupContent?.destroy();
@@ -391,12 +296,10 @@ class MediaShellIndicator extends PanelMenu.Button {
   }
 
   destroy() {
-    if (!this.extensionController) return;
+    if (this.destroyed) return;
 
-    // PanelMenu.Button destroys its PopupMenu children as part of the actor
-    // teardown. Clean MediaShell-owned menu items and signals first, while
-    // the Shell objects are still valid, so teardown does not attempt to
-    // disconnect a disposed PopupBaseMenuItem.
+    // PanelMenu.Button destroys its PopupMenu children as part of actor teardown.
+    // Clean MediaShell-owned menu state first while Shell objects are still valid.
     this.destroyOwnedResources();
     super.destroy();
   }

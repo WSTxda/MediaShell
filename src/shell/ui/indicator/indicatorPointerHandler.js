@@ -16,33 +16,31 @@
 import Clutter from "gi://Clutter";
 import GLib from "gi://GLib";
 
-import { InputActions } from "../../../shared/enums/input.js";
+import { InputActions } from "../../../shared/input/types.js";
+import { suspendPanelMenuPrimaryActivation } from "../../integrations/panelMenu.js";
 
 /**
  * Installs pointer gestures for the non-playback regions of the panel indicator.
  */
 export default class IndicatorPointerHandler {
-  constructor(indicator) {
+  constructor(indicator, inputActions) {
     this.indicator = indicator;
+    this.inputActions = inputActions;
     this.pointerActionCleanups = [];
     this.primaryActivationTimeoutId = null;
-    this.disabledClickGesture = null;
+    this.restoreDefaultPanelActivation = null;
   }
 
-  get extensionController() {
-    return this.indicator.extensionController;
+  get interactions() {
+    return this.indicator.settings.interactions;
   }
 
   install() {
     this.indicator.topBarContent.ensureLayout();
 
-    if (
-      this.indicator._clickGesture &&
-      typeof this.indicator._clickGesture.set_enabled === "function"
-    ) {
-      this.indicator._clickGesture.set_enabled(false);
-      this.disabledClickGesture = this.indicator._clickGesture;
-    }
+    this.restoreDefaultPanelActivation = suspendPanelMenuPrimaryActivation(
+      this.indicator,
+    );
 
     for (const actor of [
       this.indicator.topBarContent.topBarActionBoxBefore,
@@ -61,14 +59,12 @@ export default class IndicatorPointerHandler {
         this.#handlePrimaryActivation(),
       );
       this.#addMouseButtonGesture(actor, Clutter.BUTTON_MIDDLE, () => {
-        const mouseAction =
-          this.extensionController.interactionsMouseActionMiddle;
+        const mouseAction = this.interactions.mouseActionMiddle;
         if (mouseAction !== InputActions.NONE)
           this.#executeInputAction(mouseAction);
       });
       this.#addMouseButtonGesture(actor, Clutter.BUTTON_SECONDARY, () => {
-        const mouseAction =
-          this.extensionController.interactionsMouseActionRight;
+        const mouseAction = this.interactions.mouseActionRight;
         if (mouseAction !== InputActions.NONE)
           this.#executeInputAction(mouseAction);
       });
@@ -86,9 +82,9 @@ export default class IndicatorPointerHandler {
 
         let mouseAction;
         if (mouseButton === Clutter.BUTTON_MIDDLE) {
-          mouseAction = this.extensionController.interactionsMouseActionMiddle;
+          mouseAction = this.interactions.mouseActionMiddle;
         } else if (mouseButton === Clutter.BUTTON_SECONDARY) {
-          mouseAction = this.extensionController.interactionsMouseActionRight;
+          mouseAction = this.interactions.mouseActionRight;
         }
 
         if (mouseAction === InputActions.NONE) return Clutter.EVENT_PROPAGATE;
@@ -110,10 +106,9 @@ export default class IndicatorPointerHandler {
       const direction = event.get_scroll_direction();
       let mouseAction = InputActions.NONE;
       if (direction === Clutter.ScrollDirection.UP) {
-        mouseAction = this.extensionController.interactionsMouseActionScrollUp;
+        mouseAction = this.interactions.mouseActionScrollUp;
       } else if (direction === Clutter.ScrollDirection.DOWN) {
-        mouseAction =
-          this.extensionController.interactionsMouseActionScrollDown;
+        mouseAction = this.interactions.mouseActionScrollDown;
       }
 
       if (mouseAction === InputActions.NONE) return Clutter.EVENT_PROPAGATE;
@@ -143,13 +138,8 @@ export default class IndicatorPointerHandler {
   #handlePrimaryActivation() {
     // Primary activation delays the single-click/tap action only when a
     // double-click/double-tap action is configured.
-    if (
-      this.extensionController.interactionsMouseActionDouble ===
-      InputActions.NONE
-    ) {
-      this.#executeInputAction(
-        this.extensionController.interactionsMouseActionLeft,
-      );
+    if (this.interactions.mouseActionDouble === InputActions.NONE) {
+      this.#executeInputAction(this.interactions.mouseActionLeft);
       return;
     }
 
@@ -159,23 +149,19 @@ export default class IndicatorPointerHandler {
         250,
         () => {
           this.primaryActivationTimeoutId = null;
-          this.#executeInputAction(
-            this.extensionController.interactionsMouseActionLeft,
-          );
+          this.#executeInputAction(this.interactions.mouseActionLeft);
           return GLib.SOURCE_REMOVE;
         },
       );
     } else {
       GLib.Source.remove(this.primaryActivationTimeoutId);
       this.primaryActivationTimeoutId = null;
-      this.#executeInputAction(
-        this.extensionController.interactionsMouseActionDouble,
-      );
+      this.#executeInputAction(this.interactions.mouseActionDouble);
     }
   }
 
   #executeInputAction(inputAction) {
-    this.extensionController.executeInputAction(inputAction);
+    this.inputActions?.execute(inputAction);
   }
 
   destroy() {
@@ -185,12 +171,9 @@ export default class IndicatorPointerHandler {
       GLib.Source.remove(this.primaryActivationTimeoutId);
       this.primaryActivationTimeoutId = null;
     }
-    if (
-      this.disabledClickGesture &&
-      typeof this.disabledClickGesture.set_enabled === "function"
-    )
-      this.disabledClickGesture.set_enabled(true);
-    this.disabledClickGesture = null;
+    this.restoreDefaultPanelActivation?.();
+    this.restoreDefaultPanelActivation = null;
+    this.inputActions = null;
     this.indicator = null;
   }
 }

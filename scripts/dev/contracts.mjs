@@ -11,14 +11,14 @@
 
 import { PREFERENCE_WIDGET_BINDINGS } from "../../src/prefs/bindings/preferenceBindings.js";
 import { PREFERENCE_PAGE_IDS } from "../../src/prefs/constants/preferencesUi.js";
-import { GTypeNames } from "../../src/shared/constants/gtypes.js";
+import { GTypeNames } from "../../src/shared/gobject.js";
 import {
   DBUS_DAEMON_IFACE_NAME,
   DBUS_PROPERTIES_IFACE_NAME,
   DbusDaemonMethods,
   DbusPropertiesMethods,
   DbusDaemonSignals,
-} from "../../src/shared/constants/dbus.js";
+} from "../../src/shell/mpris/dbus.js";
 import {
   MPRIS_ROOT_IFACE_NAME,
   MPRIS_PLAYER_IFACE_NAME,
@@ -28,22 +28,22 @@ import {
   MprisRootMethods,
   MPRIS_PLAYER_PROPERTY_NAMES,
   MPRIS_ROOT_PROPERTY_NAMES,
-} from "../../src/shared/constants/mpris.js";
+} from "../../src/shell/mpris/protocol.js";
 import {
   INPUT_ACTION_DEFINITIONS,
   KEYBOARD_SHORTCUT_KEYS,
-  LEGACY_INPUT_ACTION_SCHEMA_NICKS,
-} from "../../src/shared/constants/inputActions.js";
+} from "../../src/shared/input/actions.js";
 import {
+  NativeMediaControlsModes,
   NUMERIC_SETTING_CONSTRAINTS,
   ORDERED_SETTING_DEFAULTS,
   TOP_BAR_ELEMENT_ORDER_DEFAULT,
-} from "../../src/shared/constants/settings.js";
-import { InputActions } from "../../src/shared/enums/input.js";
-import { PanelPositions } from "../../src/shared/enums/panel.js";
-import { TopBarElementIds } from "../../src/shared/enums/topBar.js";
-import { VisualizerStyles } from "../../src/shared/enums/visualizer.js";
-import { SETTINGS_SPEC } from "../../src/shell/settings/settingsSpec.js";
+} from "../../src/shared/settings/contract.js";
+import { InputActions } from "../../src/shared/input/types.js";
+import { PanelPositions } from "../../src/shell/ui/indicator/panelPosition.js";
+import { TopBarElementIds } from "../../src/shared/ui/topBar.js";
+import { VisualizerStyles } from "../../src/shell/ui/components/visualizer/types.js";
+import { RUNTIME_SETTING_CONTRACT } from "../../src/shell/settings/settings.js";
 import { collectBuilderObjectReferences } from "./javascript.mjs";
 import { fail, read, readAssetManifest } from "./files.mjs";
 import { validateExtensionMetadata } from "./metadata.mjs";
@@ -179,14 +179,14 @@ export async function checkExtensionContracts() {
  */
 export function validateSettingContractTables({
   schema,
-  settingsSpec,
+  runtimeSettings,
   preferenceBindings,
   shortcutKeys,
   numericConstraints,
   orderedDefaults,
 }) {
   const schemaKeys = new Set(Object.keys(schema.keys));
-  const runtimeKeys = Object.keys(settingsSpec);
+  const runtimeKeys = Object.keys(runtimeSettings);
   const preferenceKeys = preferenceBindings.map(([key]) => key);
   const shortcutKeySet = new Set(shortcutKeys);
   const errors = [];
@@ -210,14 +210,14 @@ export function validateSettingContractTables({
   }
 
   const runtimeProperties = new Map();
-  for (const [key, spec] of Object.entries(settingsSpec)) {
+  for (const [key, spec] of Object.entries(runtimeSettings)) {
     const schemaKey = schema.keys[key];
     if (!schemaKey) continue;
     const schemaType = schemaKey.enum ? "enum" : schemaKey.type;
     const expectedRead = EXPECTED_READ_METHODS[schemaType];
     if (spec.read !== expectedRead)
       errors.push(
-        `${key}: SETTINGS_SPEC read method ${spec.read} must be ${expectedRead}`,
+        `${key}: runtime settings read method ${spec.read} must be ${expectedRead}`,
       );
     const previousKey = runtimeProperties.get(spec.property);
     if (previousKey)
@@ -263,7 +263,7 @@ export async function checkSettingsContracts() {
   errors.push(
     ...validateSettingContractTables({
       schema,
-      settingsSpec: SETTINGS_SPEC,
+      runtimeSettings: RUNTIME_SETTING_CONTRACT,
       preferenceBindings: PREFERENCE_WIDGET_BINDINGS,
       shortcutKeys: KEYBOARD_SHORTCUT_KEYS,
       numericConstraints: NUMERIC_SETTING_CONSTRAINTS,
@@ -331,10 +331,7 @@ export async function checkSettingsContracts() {
     errors,
     `${schemaPrefix}.input-actions`,
     schema.enums[`${schemaPrefix}.input-actions`],
-    Object.entries(InputActions).map(([nick, value]) => ({
-      nick: LEGACY_INPUT_ACTION_SCHEMA_NICKS[value] ?? nick,
-      value,
-    })),
+    Object.entries(InputActions).map(([nick, value]) => ({ nick, value })),
   );
   compareEnum(
     errors,
@@ -348,6 +345,15 @@ export async function checkSettingsContracts() {
     schema.enums[`${schemaPrefix}.panel-positions`],
     Object.keys(PanelPositions).map((key, value) => ({
       nick: `${key[0]}${key.slice(1).toLowerCase()}`,
+      value,
+    })),
+  );
+  compareEnum(
+    errors,
+    `${schemaPrefix}.native-media-controls-modes`,
+    schema.enums[`${schemaPrefix}.native-media-controls-modes`],
+    Object.keys(NativeMediaControlsModes).map((nick, value) => ({
+      nick,
       value,
     })),
   );

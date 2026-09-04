@@ -4,19 +4,18 @@
  *
  * Renders configurable track information inside the popup.
  *
- * PopupContent delegates popup-specific metadata labels to this component so it
+ * PopupContent delegates popup-specific track labels to this component so it
  * can keep title and artist styling while using the shared ordered metadata
- * model also used by the top bar. Missing MPRIS fields are hidden by the shared
- * metadata helpers before labels are created.
+ * model also used by the top bar. Missing fields are omitted before labels are created.
  */
 
+import { MediaShellStyleClasses } from "../style.js";
 import Clutter from "gi://Clutter";
 import St from "gi://St";
 
-import { TrackInformationFields } from "../../../shared/enums/trackInformation.js";
-import { buildTrackInformationItems } from "../../../shared/utils/metadata.js";
-import { StyleClasses } from "../../constants/styleClasses.js";
-import ScrollingLabel from "../scrollingLabel.js";
+import { TrackInformationFields } from "../../../shared/ui/trackInformation.js";
+import { buildTrackInformationItems } from "../../media/track/presentation.js";
+import ScrollingLabel from "../components/scrollingLabel.js";
 
 /**
  * Renders configurable track information inside the popup.
@@ -28,11 +27,11 @@ export default class PopupTrackInformation {
     this.trackInformationLabels = [];
   }
 
-  get extensionController() {
-    return this.popupContent.extensionController;
+  get settings() {
+    return this.popupContent.settings;
   }
-  get mediaApp() {
-    return this.popupContent.mediaApp;
+  get player() {
+    return this.popupContent.player;
   }
   get popupItem() {
     return this.popupContent.popupItem;
@@ -56,18 +55,18 @@ export default class PopupTrackInformation {
   }
 
   render() {
-    const metadata = this.mediaApp.metadata;
+    const metadata = this.player.track;
     const width = this.getTrackInformationWidth();
     const items = buildTrackInformationItems(
       metadata,
-      this.extensionController.popupTrackInformationContent,
+      this.settings.trackInformationContent,
     );
     const renderKey = [
       ...items.map((item) => `${item.field ?? "TEXT"}:${item.text}`),
       width,
-      this.extensionController.popupTrackInformationScrollEnabled,
-      this.extensionController.popupTrackInformationScrollSpeed,
-      this.extensionController.popupTrackInformationScrollPauseMilliseconds,
+      this.settings.trackInformationScrollEnabled,
+      this.settings.trackInformationScrollSpeed,
+      this.settings.trackInformationScrollPauseMilliseconds,
     ].join("\u0001");
 
     if (renderKey === this.renderKey) {
@@ -101,7 +100,7 @@ export default class PopupTrackInformation {
     if (!this.trackInformationBox) {
       this.trackInformationBox = new St.BoxLayout({
         orientation: Clutter.Orientation.VERTICAL,
-        styleClass: StyleClasses.POPUP_TRACK_INFORMATION,
+        styleClass: MediaShellStyleClasses.POPUP_TRACK_INFORMATION,
       });
     }
     const widthStyle = this.buildFixedWidthStyle(width);
@@ -114,11 +113,11 @@ export default class PopupTrackInformation {
   createLabel(text, styleClass, width) {
     const label = new ScrollingLabel({
       text,
-      isScrolling: this.extensionController.popupTrackInformationScrollEnabled,
+      isScrolling: this.settings.trackInformationScrollEnabled,
       width,
-      scrollSpeed: this.extensionController.popupTrackInformationScrollSpeed,
+      scrollSpeed: this.settings.trackInformationScrollSpeed,
       scrollPauseMilliseconds:
-        this.extensionController.popupTrackInformationScrollPauseMilliseconds,
+        this.settings.trackInformationScrollPauseMilliseconds,
     });
     label.label.add_style_class_name(styleClass);
     const widthStyle = this.buildFixedWidthStyle(width);
@@ -135,10 +134,10 @@ export default class PopupTrackInformation {
 
   resolveFieldStyleClass(field) {
     if (field === TrackInformationFields.TITLE)
-      return StyleClasses.POPUP_TRACK_INFORMATION_TITLE;
+      return MediaShellStyleClasses.POPUP_TRACK_INFORMATION_TITLE;
     if (field === TrackInformationFields.ARTIST)
-      return StyleClasses.POPUP_TRACK_INFORMATION_ARTIST;
-    return StyleClasses.POPUP_TRACK_INFORMATION_ALBUM;
+      return MediaShellStyleClasses.POPUP_TRACK_INFORMATION_ARTIST;
+    return MediaShellStyleClasses.POPUP_TRACK_INFORMATION_ALBUM;
   }
 
   clearLabels() {

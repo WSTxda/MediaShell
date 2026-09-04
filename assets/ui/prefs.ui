@@ -126,13 +126,13 @@
       <object class="AdwPreferencesGroup">
         <property name="title" translatable="yes">Metadata</property>
         <child>
-          <object class="AdwExpanderRow" id="er-popup-album-art">
+          <object class="AdwExpanderRow" id="er-popup-artwork">
             <property name="show-enable-switch">true</property>
             <property name="title" translatable="yes">Album art</property>
             <property name="subtitle" translatable="yes">Show album art</property>
             <property name="expanded">false</property>
             <child>
-              <object class="AdwSpinRow" id="sp-popup-album-art-corner-radius">
+              <object class="AdwSpinRow" id="sp-popup-artwork-corner-radius">
                 <property name="title" translatable="yes">Corner radius</property>
                 <property name="subtitle" translatable="yes">0 disables rounded corners</property>
                 <property name="adjustment">
@@ -231,7 +231,7 @@
       <object class="AdwPreferencesGroup">
         <property name="title" translatable="yes">Apps</property>
         <child>
-          <object class="AdwSwitchRow" id="sr-popup-media-app-icon-use-color">
+          <object class="AdwSwitchRow" id="sr-popup-app-icon-use-color">
             <property name="title" translatable="yes">Colored app icon</property>
             <property name="subtitle" translatable="yes">Use the media app's full-color icon</property>
           </object>
@@ -411,13 +411,13 @@
       <object class="AdwPreferencesGroup">
         <property name="title" translatable="yes">Metadata</property>
         <child>
-          <object class="AdwExpanderRow" id="er-top-bar-album-art">
+          <object class="AdwExpanderRow" id="er-top-bar-artwork">
             <property name="show-enable-switch">true</property>
             <property name="title" translatable="yes">Album art</property>
             <property name="subtitle" translatable="yes">Show album art</property>
             <property name="expanded">false</property>
             <child>
-              <object class="AdwSpinRow" id="sp-top-bar-album-art-corner-radius">
+              <object class="AdwSpinRow" id="sp-top-bar-artwork-corner-radius">
                 <property name="title" translatable="yes">Corner radius</property>
                 <property name="subtitle" translatable="yes">0 disables rounded corners</property>
                 <property name="adjustment">
@@ -516,13 +516,13 @@
       <object class="AdwPreferencesGroup">
         <property name="title" translatable="yes">Apps</property>
         <child>
-          <object class="AdwExpanderRow" id="er-top-bar-media-app-icon">
+          <object class="AdwExpanderRow" id="er-top-bar-app-icon">
             <property name="show-enable-switch">true</property>
             <property name="title" translatable="yes">App icon</property>
             <property name="subtitle" translatable="yes">Show the app icon</property>
             <property name="expanded">false</property>
             <child>
-              <object class="AdwSwitchRow" id="sr-top-bar-media-app-icon-use-color">
+              <object class="AdwSwitchRow" id="sr-top-bar-app-icon-use-color">
                 <property name="title" translatable="yes">Colored app icon</property>
                 <property name="subtitle" translatable="yes">Use the media app's full-color icon</property>
               </object>
@@ -901,15 +901,10 @@
         <property name="title" translatable="yes">System</property>
         <property name="description" translatable="yes">Control how MediaShell integrates with GNOME</property>
         <child>
-          <object class="AdwSwitchRow" id="sr-gnome-shell-hide-media-controls">
-            <property name="title" translatable="yes">Hide media controls</property>
-            <property name="subtitle" translatable="yes">Remove the default GNOME media controls from the notification center</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwSwitchRow" id="sr-gnome-shell-enhance-media-controls">
-            <property name="title" translatable="yes">Enhance media controls</property>
-            <property name="subtitle" translatable="yes">Enhance the default GNOME media controls in the notification center and on the lock screen</property>
+          <object class="AdwComboRow" id="cr-native-media-controls-mode">
+            <property name="title" translatable="yes">Native media controls</property>
+            <property name="subtitle" translatable="yes">Choose how MediaShell integrates with GNOME media controls</property>
+            <property name="model">model-native-media-controls-modes</property>
           </object>
         </child>
       </object>
@@ -919,15 +914,15 @@
         <property name="title" translatable="yes">Cache</property>
         <property name="description" translatable="yes">Store content on disk to load it faster</property>
         <child>
-          <object class="AdwSwitchRow" id="sr-album-art-cache-enabled">
+          <object class="AdwSwitchRow" id="sr-artwork-cache-enabled">
             <property name="title" translatable="yes">Store album art</property>
           </object>
         </child>
         <child>
-          <object class="AdwActionRow" id="ar-album-art-cache-clear">
+          <object class="AdwActionRow" id="ar-artwork-cache-clear">
             <property name="title" translatable="yes">Clear cache</property>
             <child>
-              <object class="GtkButton" id="btn-album-art-cache-clear">
+              <object class="GtkButton" id="btn-artwork-cache-clear">
                 <property name="halign">2</property>
                 <property name="valign">3</property>
                 <style>
@@ -953,6 +948,13 @@
         <property name="title" translatable="yes">Extension settings</property>
       </object>
     </child>
+  </object>
+  <object class="GtkStringList" id="model-native-media-controls-modes">
+    <items>
+      <item translatable="yes">Default</item>
+      <item translatable="yes">Hidden</item>
+      <item translatable="yes">Enhanced</item>
+    </items>
   </object>
   <object class="GtkStringList" id="model-input-actions">
     <items>

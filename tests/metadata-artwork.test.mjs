@@ -9,23 +9,24 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { MprisMetadataKeys } from "../src/shared/constants/mpris.js";
+import { MprisMetadataKeys } from "../src/shell/mpris/protocol.js";
 import {
-  ALBUM_ART_CACHE_MAX_BYTES,
-  ALBUM_ART_MAX_BYTES,
-} from "../src/shell/constants/albumArt.js";
-import { normalizeAppIdentityHint } from "../src/shared/utils/appIdentity.js";
+  ARTWORK_CACHE_MAX_BYTES,
+  ARTWORK_MAX_BYTES,
+} from "../src/shell/media/artwork/constants.js";
+import { normalizeAppIdentityHint } from "../src/shell/media/identity/appIdentity.js";
+import { createArtworkRequest } from "../src/shell/media/artwork/request.js";
+import { selectArtworkCacheEvictions } from "../src/shell/media/artwork/cachePolicy.js";
 import {
-  createAlbumArtRequest,
-  selectAlbumArtCacheEvictions,
-} from "../src/shared/utils/albumArt.js";
+  createMprisMetadataRevision,
+  createMprisTrack,
+  normalizeMprisMetadata,
+} from "../src/shell/mpris/metadata.js";
 import {
   buildTrackInformationText,
-  createMprisMetadataRevision,
   formatArtistNames,
   normalizeMetadataDisplayText,
-  normalizeMprisMetadata,
-} from "../src/shared/utils/metadata.js";
+} from "../src/shell/media/track/presentation.js";
 import { runCases } from "./helpers.mjs";
 
 test("metadata normalization produces one stable and display-safe domain shape", async () => {
@@ -62,6 +63,21 @@ test("metadata normalization produces one stable and display-safe domain shape",
           [MprisMetadataKeys.TRACK_NUMBER]: 3,
           "vendor:extension": "kept",
         });
+        assert.deepEqual(createMprisTrack(metadata), {
+          id: "/org/example/Track/1",
+          lengthMicroseconds: 180_000_000,
+          artUrl: "",
+          url: "",
+          title: "Track",
+          artists: ["Artist A", "Artist B"],
+          album: "",
+          albumArtists: ["Album Artist"],
+          genres: [],
+          contentCreated: "",
+          composer: "",
+          discNumber: null,
+          trackNumber: 3,
+        });
         assert.deepEqual(normalizeMprisMetadata([]), {});
       },
     ],
@@ -80,8 +96,8 @@ test("metadata normalization produces one stable and display-safe domain shape",
         assert.equal(
           buildTrackInformationText(
             {
-              [MprisMetadataKeys.TITLE]: { title: "bad" },
-              [MprisMetadataKeys.ARTIST]: ["Artist", {}, null],
+              title: { title: "bad" },
+              artists: ["Artist", {}, null],
             },
             ["TITLE", "ARTIST"],
           ),
@@ -118,41 +134,43 @@ test("metadata normalization produces one stable and display-safe domain shape",
   ]);
 });
 
-test("album-art requests snapshot ownership and reject stale-equivalent ambiguity", () => {
-  const first = createAlbumArtRequest({
+test("artwork requests snapshot ownership and reject stale-equivalent ambiguity", () => {
+  const firstTrack = createMprisTrack({
+    [MprisMetadataKeys.ART_URL]: " https://example.test/cover.jpg ",
+    [MprisMetadataKeys.URL]: "file:///music/track.ogg",
+  });
+  const first = createArtworkRequest({
     busName: "org.mpris.MediaPlayer2.first",
-    metadata: {
-      [MprisMetadataKeys.ART_URL]: " https://example.test/cover.jpg ",
-      [MprisMetadataKeys.URL]: "file:///music/track.ogg",
-    },
+    track: firstTrack,
     width: 250.4,
     radius: 400,
-    cacheEnabled: true,
   });
-  const equivalent = createAlbumArtRequest({
+  const equivalent = createArtworkRequest({
     busName: "org.mpris.MediaPlayer2.first",
-    metadata: {
+    track: createMprisTrack({
       [MprisMetadataKeys.ART_URL]: "https://example.test/cover.jpg",
       [MprisMetadataKeys.URL]: "file:///music/track.ogg",
-    },
+    }),
     width: 250,
     radius: 125,
-    cacheEnabled: true,
   });
-  const nextTrack = createAlbumArtRequest({
-    ...first,
-    metadata: {
-      [MprisMetadataKeys.ART_URL]: first.albumArtUri,
+  const nextTrack = createArtworkRequest({
+    busName: first.busName,
+    track: createMprisTrack({
+      [MprisMetadataKeys.ART_URL]: first.artUrl,
       [MprisMetadataKeys.URL]: "file:///music/next.ogg",
-    },
+    }),
+    width: first.width,
+    radius: first.radius,
   });
-  const otherApp = createAlbumArtRequest({
-    ...first,
+  const otherApp = createArtworkRequest({
     busName: "org.mpris.MediaPlayer2.second",
-    metadata: {
-      [MprisMetadataKeys.ART_URL]: first.albumArtUri,
-      [MprisMetadataKeys.URL]: first.trackUri,
-    },
+    track: createMprisTrack({
+      [MprisMetadataKeys.ART_URL]: first.artUrl,
+      [MprisMetadataKeys.URL]: first.trackUrl,
+    }),
+    width: first.width,
+    radius: first.radius,
   });
 
   assert.equal(first.key, equivalent.key);
@@ -162,7 +180,7 @@ test("album-art requests snapshot ownership and reject stale-equivalent ambiguit
   assert.equal(Object.isFrozen(first), true);
 });
 
-test("album-art cache and payload limits remain deterministic and bounded", async () => {
+test("artwork cache and payload limits remain deterministic and bounded", async () => {
   await runCases([
     [
       "byte-only eviction",
@@ -172,9 +190,9 @@ test("album-art cache and payload limits remain deterministic and bounded", asyn
           { name: "oldest", sizeBytes: 40, modifiedSeconds: 10 },
           { name: "middle", sizeBytes: 40, accessedSeconds: 20 },
         ];
-        assert.deepEqual(selectAlbumArtCacheEvictions(entries, 120), []);
-        assert.deepEqual(selectAlbumArtCacheEvictions(entries, 80), ["oldest"]);
-        assert.deepEqual(selectAlbumArtCacheEvictions(entries, 50), [
+        assert.deepEqual(selectArtworkCacheEvictions(entries, 120), []);
+        assert.deepEqual(selectArtworkCacheEvictions(entries, 80), ["oldest"]);
+        assert.deepEqual(selectArtworkCacheEvictions(entries, 50), [
           "oldest",
           "middle",
         ]);
@@ -184,7 +202,7 @@ test("album-art cache and payload limits remain deterministic and bounded", asyn
       "microsecond LRU recency",
       () => {
         assert.deepEqual(
-          selectAlbumArtCacheEvictions(
+          selectArtworkCacheEvictions(
             [
               {
                 name: "recent",
@@ -209,7 +227,7 @@ test("album-art cache and payload limits remain deterministic and bounded", asyn
       "invalid access recency falls back to modification time",
       () => {
         assert.deepEqual(
-          selectAlbumArtCacheEvictions(
+          selectArtworkCacheEvictions(
             [
               {
                 name: "invalid",
@@ -230,7 +248,7 @@ test("album-art cache and payload limits remain deterministic and bounded", asyn
       "stable tie break",
       () => {
         assert.deepEqual(
-          selectAlbumArtCacheEvictions(
+          selectArtworkCacheEvictions(
             [
               { name: "b", sizeBytes: 1, accessedSeconds: 1 },
               { name: "a", sizeBytes: 1, accessedSeconds: 1 },
@@ -244,8 +262,8 @@ test("album-art cache and payload limits remain deterministic and bounded", asyn
     [
       "global limits",
       () => {
-        assert.equal(ALBUM_ART_MAX_BYTES, 16 * 1024 * 1024);
-        assert.equal(ALBUM_ART_CACHE_MAX_BYTES, 128 * 1024 * 1024);
+        assert.equal(ARTWORK_MAX_BYTES, 16 * 1024 * 1024);
+        assert.equal(ARTWORK_CACHE_MAX_BYTES, 128 * 1024 * 1024);
       },
     ],
   ]);

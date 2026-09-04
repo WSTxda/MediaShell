@@ -9,12 +9,12 @@
  * source of truth for automatic settings synchronization.
  */
 
-import { PlaybackControlIds } from "../../shared/constants/playbackControls.js";
+import { PlaybackControlIds } from "../../shared/playback/controls.js";
 import {
   PlaybackControlSurfaceDefinitions,
   PlaybackControlSurfaces,
-} from "../../shared/constants/playbackControlSurfaces.js";
-import { SettingsKeys } from "../../shared/constants/settings.js";
+} from "../../shared/playback/surfaces.js";
+import { SettingsKeys } from "../../shared/settings/contract.js";
 
 const PLAYBACK_CONTROL_WIDGET_SUFFIXES = Object.freeze({
   [PlaybackControlIds.SHUFFLE]: "shuffle-show",
@@ -71,10 +71,10 @@ const POPUP_BINDINGS = Object.freeze([
     "sr-popup-volume-control-show",
     "active",
   ],
-  [SettingsKeys.POPUP_ALBUM_ART_SHOW, "er-popup-album-art", "enable-expansion"],
+  [SettingsKeys.POPUP_ARTWORK_SHOW, "er-popup-artwork", "enable-expansion"],
   [
-    SettingsKeys.POPUP_ALBUM_ART_CORNER_RADIUS,
-    "sp-popup-album-art-corner-radius",
+    SettingsKeys.POPUP_ARTWORK_CORNER_RADIUS,
+    "sp-popup-artwork-corner-radius",
     "value",
   ],
   [
@@ -98,8 +98,8 @@ const POPUP_BINDINGS = Object.freeze([
     "value",
   ],
   [
-    SettingsKeys.POPUP_MEDIA_APP_ICON_USE_COLOR,
-    "sr-popup-media-app-icon-use-color",
+    SettingsKeys.POPUP_APP_ICON_USE_COLOR,
+    "sr-popup-app-icon-use-color",
     "active",
   ],
 ]);
@@ -153,23 +153,19 @@ const TOP_BAR_BINDINGS = Object.freeze([
     "value",
   ],
   [
-    SettingsKeys.TOP_BAR_MEDIA_APP_ICON_SHOW,
-    "er-top-bar-media-app-icon",
+    SettingsKeys.TOP_BAR_APP_ICON_SHOW,
+    "er-top-bar-app-icon",
     "enable-expansion",
   ],
   [
-    SettingsKeys.TOP_BAR_MEDIA_APP_ICON_USE_COLOR,
-    "sr-top-bar-media-app-icon-use-color",
+    SettingsKeys.TOP_BAR_APP_ICON_USE_COLOR,
+    "sr-top-bar-app-icon-use-color",
     "active",
   ],
+  [SettingsKeys.TOP_BAR_ARTWORK_SHOW, "er-top-bar-artwork", "enable-expansion"],
   [
-    SettingsKeys.TOP_BAR_ALBUM_ART_SHOW,
-    "er-top-bar-album-art",
-    "enable-expansion",
-  ],
-  [
-    SettingsKeys.TOP_BAR_ALBUM_ART_CORNER_RADIUS,
-    "sp-top-bar-album-art-corner-radius",
+    SettingsKeys.TOP_BAR_ARTWORK_CORNER_RADIUS,
+    "sp-top-bar-artwork-corner-radius",
     "value",
   ],
 ]);
@@ -284,20 +280,11 @@ const INTERACTIONS_BINDINGS = Object.freeze([
 
 const OTHERS_BINDINGS = Object.freeze([
   [
-    SettingsKeys.GNOME_SHELL_HIDE_MEDIA_CONTROLS,
-    "sr-gnome-shell-hide-media-controls",
-    "active",
+    SettingsKeys.NATIVE_MEDIA_CONTROLS_MODE,
+    "cr-native-media-controls-mode",
+    "selected",
   ],
-  [
-    SettingsKeys.GNOME_SHELL_ENHANCE_MEDIA_CONTROLS,
-    "sr-gnome-shell-enhance-media-controls",
-    "active",
-  ],
-  [
-    SettingsKeys.ALBUM_ART_CACHE_ENABLED,
-    "sr-album-art-cache-enabled",
-    "active",
-  ],
+  [SettingsKeys.ARTWORK_CACHE_ENABLED, "sr-artwork-cache-enabled", "active"],
 ]);
 
 export const PREFERENCE_WIDGET_BINDINGS = Object.freeze([

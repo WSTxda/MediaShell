@@ -11,49 +11,50 @@ import test from "node:test";
 
 import {
   INPUT_ACTION_DEFINITIONS,
-  LEGACY_INPUT_ACTION_SCHEMA_NICKS,
   MOUSE_ACTION_VALUES,
   PLAYBACK_ACTION_BY_INPUT_ACTION,
-} from "../src/shared/constants/inputActions.js";
-import { normalizeInputAction } from "../src/shared/utils/inputActions.js";
+} from "../src/shared/input/actions.js";
+import { normalizeInputAction } from "../src/shared/input/normalization.js";
 import {
   PLAYBACK_CONTROL_DEFINITIONS,
   PlaybackControlActions,
   PlaybackControlIds,
-} from "../src/shared/constants/playbackControls.js";
+} from "../src/shared/playback/controls.js";
 import {
   PlaybackControlSurfaceDefinitions,
   PlaybackControlSurfaces,
-} from "../src/shared/constants/playbackControlSurfaces.js";
-import { POPUP_SEEK_CONTROLS_MIN_WIDTH } from "../src/shared/constants/popup.js";
+} from "../src/shared/playback/surfaces.js";
+import { POPUP_SEEK_CONTROLS_MIN_WIDTH } from "../src/shared/ui/popup.js";
 import {
   POPUP_WIDTH_CONSTRAINTS,
   SettingsKeys,
-} from "../src/shared/constants/settings.js";
-import { InputActions } from "../src/shared/enums/input.js";
-import { LoopStatus, PlaybackStatus } from "../src/shared/enums/playback.js";
-import { WidgetFlags } from "../src/shared/enums/widgetFlags.js";
-import { resolvePlaybackControlAccessibleName } from "../src/shared/utils/playbackControlAccessibility.js";
-import { resolvePlaybackControlState } from "../src/shared/utils/playbackControlState.js";
-import { resolvePlaybackControlSurfaceUpdates } from "../src/shared/utils/playbackControlSurfaceState.js";
-import { resolvePopupWidth } from "../src/shared/utils/popupLayout.js";
+} from "../src/shared/settings/contract.js";
+import { InputActions } from "../src/shared/input/types.js";
+import { LoopStatus, PlaybackStatus } from "../src/shell/mpris/protocol.js";
+import {
+  PopupPlaybackControlRegions,
+  PopupRegions,
+} from "../src/shell/ui/popup/regions.js";
+import { resolvePlaybackControlAccessibleName } from "../src/shell/media/playback/accessibility.js";
+import { resolvePlaybackControlState } from "../src/shell/media/playback/controlState.js";
+import { resolvePlaybackControlSurfaceUpdates } from "../src/shell/media/playback/surfaceState.js";
+import { resolvePopupWidth } from "../src/shared/ui/popupLayout.js";
 import {
   canChangePlaybackRate,
   formatPlaybackRate,
   getAvailablePlaybackRates,
   resolveNextPlaybackRate,
-} from "../src/shared/utils/playbackRate.js";
+} from "../src/shell/mpris/playbackRate.js";
 import {
   POPUP_PRIMARY_PLAYBACK_CONTROL_ORDER,
   POPUP_SECONDARY_PLAYBACK_CONTROL_ORDER,
   TOP_BAR_PLAYBACK_CONTROL_ORDER,
-} from "../src/shell/constants/playbackControls.js";
-import { SETTINGS_SPEC } from "../src/shell/settings/settingsSpec.js";
+} from "../src/shell/ui/components/playback/order.js";
 import PopupLayoutController from "../src/prefs/controllers/popupLayoutController.js";
-import { reconcileActorOrder } from "../src/shell/utils/actors.js";
+import { reconcileActorOrder } from "../src/shell/ui/components/actorOrder.js";
 import { runCases } from "./helpers.mjs";
 
-function mediaApp(overrides = {}) {
+function player(overrides = {}) {
   return {
     playbackStatus: PlaybackStatus.PAUSED,
     loopStatus: LoopStatus.NONE,
@@ -118,20 +119,20 @@ test("playback catalog, semantic order, state, and accessibility stay canonical"
       "play pause stop",
       () => {
         assert.equal(
-          resolvePlaybackControlState(mediaApp(), PlaybackControlIds.PLAY_PAUSE)
+          resolvePlaybackControlState(player(), PlaybackControlIds.PLAY_PAUSE)
             .action,
           PlaybackControlActions.PLAY,
         );
         assert.equal(
           resolvePlaybackControlState(
-            mediaApp({ playbackStatus: PlaybackStatus.PLAYING }),
+            player({ playbackStatus: PlaybackStatus.PLAYING }),
             PlaybackControlIds.PLAY_PAUSE,
           ).action,
           PlaybackControlActions.PAUSE,
         );
         assert.equal(
           resolvePlaybackControlState(
-            mediaApp({
+            player({
               playbackStatus: PlaybackStatus.PLAYING,
               canPause: false,
             }),
@@ -146,21 +147,21 @@ test("playback catalog, semantic order, state, and accessibility stay canonical"
       () => {
         assert.equal(
           resolvePlaybackControlState(
-            mediaApp({ canSetShuffle: false }),
+            player({ canSetShuffle: false }),
             PlaybackControlIds.SHUFFLE,
           ).isReactive,
           false,
         );
         assert.equal(
           resolvePlaybackControlState(
-            mediaApp({ canSetLoopStatus: false }),
+            player({ canSetLoopStatus: false }),
             PlaybackControlIds.REPEAT,
           ).isReactive,
           false,
         );
         assert.equal(
           resolvePlaybackControlState(
-            mediaApp({ canSetPlaybackRate: false }),
+            player({ canSetPlaybackRate: false }),
             PlaybackControlIds.SPEED,
           ).isReactive,
           false,
@@ -170,7 +171,7 @@ test("playback catalog, semantic order, state, and accessibility stay canonical"
     [
       "accessible names",
       () => {
-        const paused = mediaApp();
+        const paused = player();
         const seek = resolvePlaybackControlState(
           paused,
           PlaybackControlIds.SEEK_BACKWARD,
@@ -179,11 +180,14 @@ test("playback catalog, semantic order, state, and accessibility stay canonical"
           resolvePlaybackControlAccessibleName(paused, seek),
           "Seek backward: 10 s",
         );
-        const repeatApp = mediaApp({ loopStatus: LoopStatus.TRACK });
+        const repeatPlayer = player({ loopStatus: LoopStatus.TRACK });
         assert.equal(
           resolvePlaybackControlAccessibleName(
-            repeatApp,
-            resolvePlaybackControlState(repeatApp, PlaybackControlIds.REPEAT),
+            repeatPlayer,
+            resolvePlaybackControlState(
+              repeatPlayer,
+              PlaybackControlIds.REPEAT,
+            ),
           ),
           "Repeat: Track",
         );
@@ -223,25 +227,27 @@ test("surface policies and popup layout stay consistent", async () => {
       "targeted updates",
       () => {
         const target = {
-          popupPlaybackControlsShow: true,
-          popupPlaybackControlsSeekBackwardShow: true,
-          popupPlaybackControlsSeekForwardShow: false,
-          popupPlaybackControlsSpeedShow: true,
+          playbackControlsShow: true,
+          playbackControlsSeekBackwardShow: true,
+          playbackControlsSeekForwardShow: false,
+          playbackControlsSpeedShow: true,
         };
         assert.deepEqual(
           resolvePlaybackControlSurfaceUpdates(
             target,
             PlaybackControlSurfaces.POPUP,
-            WidgetFlags.POPUP_PLAYBACK_SEEK_BACKWARD,
+            PopupPlaybackControlRegions,
+            PopupRegions.PLAYBACK_SEEK_BACKWARD,
           ),
           [{ controlId: PlaybackControlIds.SEEK_BACKWARD, isVisible: true }],
         );
-        target.popupPlaybackControlsShow = false;
+        target.playbackControlsShow = false;
         assert.deepEqual(
           resolvePlaybackControlSurfaceUpdates(
             target,
             PlaybackControlSurfaces.POPUP,
-            WidgetFlags.POPUP_PLAYBACK_CONTROLS,
+            PopupPlaybackControlRegions,
+            PopupRegions.PLAYBACK_CONTROLS,
           ).filter(({ isVisible }) => isVisible),
           [],
         );
@@ -343,7 +349,7 @@ test("surface policies and popup layout stay consistent", async () => {
   ]);
 });
 
-test("input actions stay append-only while executable lists exclude retired speed actions", async () => {
+test("input actions expose only executable 3.x actions", async () => {
   await runCases([
     [
       "persisted values",
@@ -364,31 +370,9 @@ test("input actions stay append-only while executable lists exclude retired spee
           SWITCH_APP: 12,
           SEEK_BACKWARD: 13,
           SEEK_FORWARD: 14,
-          RESERVED_15: 15,
-          RESERVED_16: 16,
-          RESERVED_17: 17,
         });
-        for (const legacy of [15, 16, 17])
-          assert.equal(normalizeInputAction(legacy), InputActions.NONE);
-        assert.deepEqual(LEGACY_INPUT_ACTION_SCHEMA_NICKS, {
-          15: "RATE_DECREASE",
-          16: "RATE_INCREASE",
-          17: "RATE_RESET",
-        });
-
-        for (const key of [
-          SettingsKeys.INTERACTIONS_MOUSE_ACTION_LEFT,
-          SettingsKeys.INTERACTIONS_MOUSE_ACTION_MIDDLE,
-          SettingsKeys.INTERACTIONS_MOUSE_ACTION_RIGHT,
-          SettingsKeys.INTERACTIONS_MOUSE_ACTION_DOUBLE,
-          SettingsKeys.INTERACTIONS_MOUSE_ACTION_SCROLL_UP,
-          SettingsKeys.INTERACTIONS_MOUSE_ACTION_SCROLL_DOWN,
-        ]) {
-          assert.equal(
-            SETTINGS_SPEC[key].transform(InputActions.RESERVED_15),
-            InputActions.NONE,
-          );
-        }
+        for (const unsupported of [15, 16, 17])
+          assert.equal(normalizeInputAction(unsupported), InputActions.NONE);
       },
     ],
     [

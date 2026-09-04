@@ -2,7 +2,7 @@
  * @file extensionController.js
  * @module shell.extensionController
  *
- * Coordinates the MediaShell runtime lifecycle inside GNOME Shell.
+ * Composes extension lifecycle around the MediaShell runtime inside GNOME Shell.
  *
  * Settings and resources live for the extension lifecycle. Runtime profiles keep
  * the user session separate from the optional lock-screen enhancement, while
@@ -11,30 +11,17 @@
 
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
 
-import {
-  PLAYBACK_ACTION_BY_INPUT_ACTION,
-  VOLUME_STEP,
-} from "../shared/constants/inputActions.js";
-import { InputActions } from "../shared/enums/input.js";
-import { WidgetFlags } from "../shared/enums/widgetFlags.js";
-import { createLogger } from "../shared/utils/log.js";
-import {
-  MprisOperationReasons,
-  mprisOperationUnsupported,
-} from "../shared/utils/mprisOperationResult.js";
-import MprisProxyFactory from "./mpris/mprisProxyFactory.js";
-import MediaAppRegistry from "./mpris/mediaAppRegistry.js";
-import { executePlaybackControlAction } from "./mpris/playbackControlExecutor.js";
-import GlobalShortcutsService from "./services/globalShortcutsService.js";
-import GnomeShellEnhanceMediaControls from "./services/gnomeShellEnhanceMediaControls.js";
-import GnomeShellHideMediaControls from "./services/gnomeShellHideMediaControls.js";
-import AlbumArtLoader from "./services/albumArtLoader.js";
-import DesktopAppResolver from "./services/desktopAppResolver.js";
-import ExtensionResourceRegistry from "./services/extensionResourceRegistry.js";
-import { SettingsAction } from "./settings/settingsSpec.js";
-import SettingsStore from "./settings/settingsStore.js";
+import { PopupRegions } from "./ui/popup/regions.js";
+import { NativeMediaControlsModes } from "../shared/settings/contract.js";
+import { createLogger } from "../shared/logging/logger.js";
+import MediaRuntime from "./runtime/mediaRuntime.js";
+import InputActionDispatcher from "./input/actionDispatcher.js";
+import GlobalShortcuts from "./input/globalShortcuts.js";
+import NativeMediaControlsIntegration from "./integrations/nativeMediaControls.js";
+import ResourceRegistry from "./resources/resourceRegistry.js";
+import MediaShellSettings from "./settings/settings.js";
 import MediaShellIndicator from "./ui/indicator/mediaShellIndicator.js";
-import { clearIconCache } from "./utils/icons.js";
+import { clearIconCache } from "./ui/icons.js";
 
 const logger = createLogger("ExtensionController");
 
@@ -69,31 +56,27 @@ export default class ExtensionController {
     this.runtimeProfile = null;
     this.sessionModeSignalId = null;
     this.indicator = null;
-    this.extensionResourceRegistry = new ExtensionResourceRegistry(
-      this.extensionPath,
-    );
-    this.gnomeShellHideMediaControlsService = null;
-    this.gnomeShellEnhanceMediaControlsService = null;
+    this.resourceRegistry = new ResourceRegistry(this.extensionPath);
+    this.nativeMediaControlsIntegration = new NativeMediaControlsIntegration();
+    this.settingsSubscriptions = [];
   }
 
   async enable() {
     const lifecycleGeneration = ++this.lifecycleGeneration;
 
     try {
-      this.extensionResourceRegistry.register();
-      this.settings = this.extensionInstance.getSettings();
-      this.settingsStore = new SettingsStore(
-        this.settings,
-        this,
-        (settingKey, settingValue, settingSpec) =>
-          this.handleSettingChange(settingKey, settingValue, settingSpec),
+      this.resourceRegistry.register();
+      this.settings = new MediaShellSettings(
+        this.extensionInstance.getSettings(),
       );
+      this.installSettingsSubscriptions();
       this.sessionModeSignalId = Main.sessionMode.connect("updated", () =>
         this.handleSessionModeChanged(),
       );
 
       await this.scheduleRuntimeProfileReconcile();
       if (!this.isCurrentLifecycleGeneration(lifecycleGeneration)) return;
+      logger.debug("Extension lifecycle enabled");
     } catch (error) {
       logger.error("Failed to enable the extension", error);
       this.destroy();
@@ -156,8 +139,15 @@ export default class ExtensionController {
 
   async reconcileRuntimeProfile(profile, runtimeReconcileGeneration) {
     if (this.runtimeProfile !== profile) {
+      const previousProfile = this.runtimeProfile;
       this.destroyRuntimeComponents();
       this.runtimeProfile = profile;
+      logger.debug(
+        "Runtime profile changed",
+        previousProfile ?? "none",
+        "→",
+        profile ?? "none",
+      );
     }
 
     if (profile === RuntimeProfiles.USER) {
@@ -166,14 +156,15 @@ export default class ExtensionController {
         await this.startMediaRuntime(runtimeReconcileGeneration, {
           includeUserServices: true,
         });
-      } else this.reconcileGnomeShellMediaControls();
+      } else this.reconcileNativeMediaControls();
       return;
     }
 
     if (profile === RuntimeProfiles.UNLOCK_DIALOG) {
       if (
-        !this.gnomeShellEnhanceMediaControls ||
-        !GnomeShellEnhanceMediaControls.supportsLockScreen()
+        this.settings.integration.nativeMediaControlsMode !==
+          NativeMediaControlsModes.ENHANCED ||
+        !NativeMediaControlsIntegration.supportsLockScreen()
       ) {
         this.destroyRuntimeComponents();
         return;
@@ -184,7 +175,7 @@ export default class ExtensionController {
         await this.startMediaRuntime(runtimeReconcileGeneration, {
           includeUserServices: false,
         });
-      } else this.reconcileGnomeShellMediaControls();
+      } else this.reconcileNativeMediaControls();
       return;
     }
 
@@ -192,61 +183,52 @@ export default class ExtensionController {
   }
 
   async startMediaRuntime(runtimeReconcileGeneration, { includeUserServices }) {
-    this.desktopAppResolver = new DesktopAppResolver();
-    this.albumArtLoader = new AlbumArtLoader();
+    logger.debug(
+      "Starting media runtime",
+      includeUserServices ? "user services enabled" : "minimal profile",
+    );
+    this.mediaRuntime = new MediaRuntime({
+      mediaSettings: this.settings.media,
+      callbacks: {
+        onAvailablePlayersChanged: () => this.handleAvailablePlayersChanged(),
+        onActivePlayerChanged: (player) =>
+          this.handleActivePlayerChanged(player),
+      },
+    });
 
     if (includeUserServices) {
+      this.inputActionDispatcher = new InputActionDispatcher({
+        mediaRuntime: this.mediaRuntime,
+        onTogglePopup: () => this.indicator?.menu.toggle(),
+        onOpenPreferences: () => this.openPreferences(),
+      });
+
       // Hide can be applied before the MediaShell MPRIS runtime exists.
-      this.reconcileGnomeShellMediaControls();
-      this.globalShortcutsService = new GlobalShortcutsService(
-        this.settings,
-        (inputAction) => this.executeInputAction(inputAction),
+      this.reconcileNativeMediaControls();
+      this.globalShortcuts = new GlobalShortcuts(
+        this.settings.keybindings,
+        (inputAction) => this.inputActionDispatcher?.execute(inputAction),
       );
-      this.globalShortcutsService.enable();
+      this.globalShortcuts.enable();
     }
 
-    this.mprisProxyFactory = new MprisProxyFactory();
-    await this.mprisProxyFactory.init();
+    await this.mediaRuntime.init();
     if (!this.isCurrentRuntimeReconcileGeneration(runtimeReconcileGeneration))
       return;
 
-    this.mediaAppRegistry = new MediaAppRegistry(
-      this.mprisProxyFactory,
-      this.desktopAppResolver,
-      {
-        onAvailableMediaAppsChanged: () =>
-          this.handleAvailableMediaAppsChanged(),
-        onActiveMediaAppChanged: (mediaApp) =>
-          this.handleActiveMediaAppChanged(mediaApp),
-      },
-    );
-    this.mediaAppRegistry.blockedAppIds = new Set(this.blockedAppIds);
-    await this.mediaAppRegistry.init();
-    if (!this.isCurrentRuntimeReconcileGeneration(runtimeReconcileGeneration))
-      return;
-
-    this.reconcileGnomeShellMediaControls();
+    this.reconcileNativeMediaControls();
   }
 
   hasMediaRuntime() {
-    return Boolean(
-      this.desktopAppResolver &&
-      this.albumArtLoader &&
-      this.mprisProxyFactory &&
-      this.mediaAppRegistry,
-    );
+    return Boolean(this.mediaRuntime?.initialized);
   }
 
   hasRuntimeComponents() {
     return Boolean(
-      this.globalShortcutsService ||
-      this.gnomeShellEnhanceMediaControlsService ||
-      this.gnomeShellHideMediaControlsService ||
+      this.globalShortcuts ||
+      this.inputActionDispatcher ||
       this.indicator ||
-      this.mediaAppRegistry ||
-      this.mprisProxyFactory ||
-      this.albumArtLoader ||
-      this.desktopAppResolver,
+      this.mediaRuntime,
     );
   }
 
@@ -268,103 +250,54 @@ export default class ExtensionController {
     }
   }
 
-  handleSettingChange(_settingKey, settingValue, settingSpec) {
-    if (settingSpec.impact)
-      this.indicator?.requestWidgetUpdate(settingSpec.impact);
-
-    switch (settingSpec.action) {
-      case SettingsAction.REBUILD_INDICATOR:
-        if (this.runtimeProfile === RuntimeProfiles.USER)
-          this.rebuildIndicator();
-        break;
-      case SettingsAction.UPDATE_BLOCKED_APPS:
-        this.mediaAppRegistry
-          ?.setBlockedAppIds(settingValue)
-          .catch((error) =>
-            logger.warn("Failed to apply the blocked-app list", error),
-          );
-        break;
-      case SettingsAction.UPDATE_GNOME_SHELL_HIDE_MEDIA_CONTROLS:
-        if (this.runtimeProfile === RuntimeProfiles.USER)
-          this.reconcileGnomeShellMediaControls();
-        break;
-      case SettingsAction.UPDATE_GNOME_SHELL_ENHANCE_MEDIA_CONTROLS:
+  installSettingsSubscriptions() {
+    const rebuildPanelPlacement = () => {
+      if (this.runtimeProfile === RuntimeProfiles.USER) this.rebuildIndicator();
+    };
+    this.settingsSubscriptions.push(
+      this.settings.panel.subscribe(
+        ["position", "index"],
+        rebuildPanelPlacement,
+      ),
+      this.settings.integration.subscribe("nativeMediaControlsMode", () => {
         if (this.runtimeProfile === RuntimeProfiles.UNLOCK_DIALOG)
           void this.scheduleRuntimeProfileReconcile();
-        else this.reconcileGnomeShellMediaControls();
-        break;
-      default:
-        break;
-    }
+        else if (this.runtimeProfile === RuntimeProfiles.USER)
+          this.reconcileNativeMediaControls();
+      }),
+    );
   }
 
-  handleAvailableMediaAppsChanged() {
+  clearSettingsSubscriptions() {
+    for (const unsubscribe of this.settingsSubscriptions.splice(0).reverse())
+      unsubscribe();
+  }
+
+  handleAvailablePlayersChanged() {
     if (this.runtimeProfile === RuntimeProfiles.USER)
-      this.indicator?.requestWidgetUpdate(WidgetFlags.POPUP_MEDIA_APP_SELECTOR);
-    this.gnomeShellEnhanceMediaControlsService?.reconcile();
+      this.indicator?.requestSurfaceUpdate({
+        popup: PopupRegions.PLAYER_SELECTOR,
+      });
+    this.reconcileNativeMediaControls();
   }
 
-  getEnhanceMediaControlsOptions() {
-    return {
-      albumArtLoader: this.albumArtLoader,
-      getAvailableMediaApps: () => this.getAvailableMediaApps(),
-      getAlbumArtCacheEnabled: () => this.albumArtCacheEnabled,
-    };
-  }
-
-  reconcileGnomeShellMediaControls() {
-    if (this.runtimeProfile === RuntimeProfiles.USER) {
-      if (this.gnomeShellHideMediaControls) {
-        this.destroyOwnedComponent("gnomeShellEnhanceMediaControlsService");
-        if (!this.gnomeShellHideMediaControlsService)
-          this.gnomeShellHideMediaControlsService =
-            new GnomeShellHideMediaControls();
-        this.gnomeShellHideMediaControlsService.reconcile();
-        return;
-      }
-
-      this.destroyOwnedComponent("gnomeShellHideMediaControlsService");
-      if (!this.gnomeShellEnhanceMediaControls || !this.hasMediaRuntime()) {
-        this.destroyOwnedComponent("gnomeShellEnhanceMediaControlsService");
-        return;
-      }
-
-      if (!this.gnomeShellEnhanceMediaControlsService)
-        this.gnomeShellEnhanceMediaControlsService =
-          GnomeShellEnhanceMediaControls.createNotificationList(
-            this.getEnhanceMediaControlsOptions(),
-          );
-      this.gnomeShellEnhanceMediaControlsService.reconcile();
-      return;
-    }
-
-    this.destroyOwnedComponent("gnomeShellHideMediaControlsService");
-    if (
-      this.runtimeProfile !== RuntimeProfiles.UNLOCK_DIALOG ||
-      !this.gnomeShellEnhanceMediaControls ||
-      !this.hasMediaRuntime()
-    ) {
-      this.destroyOwnedComponent("gnomeShellEnhanceMediaControlsService");
-      return;
-    }
-
-    if (!this.gnomeShellEnhanceMediaControlsService)
-      this.gnomeShellEnhanceMediaControlsService =
-        GnomeShellEnhanceMediaControls.createLockScreen(
-          this.getEnhanceMediaControlsOptions(),
-        );
-    this.gnomeShellEnhanceMediaControlsService.reconcile();
+  reconcileNativeMediaControls() {
+    this.nativeMediaControlsIntegration?.reconcile({
+      profile: this.runtimeProfile,
+      mode: this.settings?.integration.nativeMediaControlsMode ?? null,
+      mediaRuntime: this.mediaRuntime ?? null,
+    });
   }
 
   rebuildIndicator() {
     if (this.runtimeProfile !== RuntimeProfiles.USER) return;
 
-    const mediaApp = this.mediaAppRegistry?.activeMediaApp ?? null;
+    const player = this.mediaRuntime?.activePlayer ?? null;
     this.destroyIndicator();
-    if (mediaApp) this.handleActiveMediaAppChanged(mediaApp);
+    if (player) this.handleActivePlayerChanged(player);
   }
 
-  handleActiveMediaAppChanged(mediaApp) {
+  handleActivePlayerChanged(player) {
     if (
       this.runtimeProfile !== RuntimeProfiles.USER ||
       resolveRuntimeProfile() !== RuntimeProfiles.USER
@@ -373,92 +306,28 @@ export default class ExtensionController {
       return;
     }
 
-    if (!mediaApp) {
+    if (!player) {
       this.destroyIndicator();
       return;
     }
 
     if (this.indicator) {
-      this.indicator.setMediaApp(mediaApp);
+      this.indicator.setPlayer(player);
       return;
     }
 
-    this.indicator = new MediaShellIndicator(mediaApp, this, {
-      albumArtLoader: this.albumArtLoader,
-      desktopAppResolver: this.desktopAppResolver,
+    this.indicator = new MediaShellIndicator(player, {
+      mediaRuntime: this.mediaRuntime,
+      settings: this.settings,
+      inputActions: this.inputActionDispatcher,
     });
     // Panel slot name — must match the extension's registered status area identifier.
     Main.panel.addToStatusArea(
       "MediaShell",
       this.indicator,
-      this.panelIndex,
-      this.panelPosition,
+      this.settings.panel.index,
+      this.settings.panel.position,
     );
-  }
-
-  getAvailableMediaApps() {
-    return this.mediaAppRegistry?.getAvailableMediaApps() ?? [];
-  }
-
-  selectMediaApp(mediaApp) {
-    return this.mediaAppRegistry?.selectMediaApp(mediaApp) ?? false;
-  }
-
-  switchMediaApp() {
-    return this.mediaAppRegistry?.switchMediaApp() ?? false;
-  }
-
-  toggleMediaAppPin(mediaApp) {
-    const pinStateChanged =
-      this.mediaAppRegistry?.toggleMediaAppPin(mediaApp) ?? false;
-    if (pinStateChanged)
-      this.indicator?.requestWidgetUpdate(WidgetFlags.POPUP_MEDIA_APP_SELECTOR);
-    return pinStateChanged;
-  }
-
-  togglePopup() {
-    this.indicator?.menu.toggle();
-  }
-
-  executeInputAction(inputAction) {
-    if (this.runtimeProfile !== RuntimeProfiles.USER) return;
-
-    const mediaApp = this.mediaAppRegistry?.activeMediaApp ?? null;
-    const playbackAction = PLAYBACK_ACTION_BY_INPUT_ACTION[inputAction];
-    if (playbackAction)
-      return executePlaybackControlAction(mediaApp, playbackAction);
-
-    switch (inputAction) {
-      case InputActions.VOLUME_UP:
-        return mediaApp
-          ? mediaApp.setVolume(Math.min(mediaApp.volume + VOLUME_STEP, 1))
-          : mprisOperationUnsupported(MprisOperationReasons.MISSING_TARGET);
-      case InputActions.VOLUME_DOWN:
-        return mediaApp
-          ? mediaApp.setVolume(Math.max(mediaApp.volume - VOLUME_STEP, 0))
-          : mprisOperationUnsupported(MprisOperationReasons.MISSING_TARGET);
-      case InputActions.TOGGLE_POPUP:
-        this.togglePopup();
-        break;
-      case InputActions.OPEN_PREFERENCES:
-        this.openPreferences();
-        break;
-      case InputActions.RAISE_APP:
-        return (
-          mediaApp?.raise() ??
-          mprisOperationUnsupported(MprisOperationReasons.MISSING_TARGET)
-        );
-      case InputActions.QUIT_APP:
-        return (
-          mediaApp?.quit() ??
-          mprisOperationUnsupported(MprisOperationReasons.MISSING_TARGET)
-        );
-      case InputActions.SWITCH_APP:
-        this.switchMediaApp();
-        break;
-      default:
-        break;
-    }
   }
 
   openPreferences() {
@@ -475,29 +344,26 @@ export default class ExtensionController {
     indicator.destroy();
   }
 
-  destroyOwnedComponent(propertyName) {
-    const ownedComponent = this[propertyName];
-    this[propertyName] = null;
-    if (!ownedComponent) return;
-
-    ownedComponent.destroy();
-  }
-
   destroyRuntimeComponents() {
-    this.destroyOwnedComponent("globalShortcutsService");
-    this.destroyOwnedComponent("gnomeShellEnhanceMediaControlsService");
-    this.destroyOwnedComponent("gnomeShellHideMediaControlsService");
+    this.globalShortcuts?.destroy();
+    this.globalShortcuts = null;
+
+    this.nativeMediaControlsIntegration?.reset();
     this.destroyIndicator();
-    this.destroyOwnedComponent("mediaAppRegistry");
-    this.destroyOwnedComponent("mprisProxyFactory");
-    this.destroyOwnedComponent("albumArtLoader");
-    this.destroyOwnedComponent("desktopAppResolver");
+
+    this.inputActionDispatcher?.destroy();
+    this.inputActionDispatcher = null;
+
+    if (this.mediaRuntime) logger.debug("Stopping media runtime");
+    this.mediaRuntime?.destroy();
+    this.mediaRuntime = null;
     clearIconCache();
   }
 
   destroy() {
     if (!this.extensionInstance) return;
 
+    logger.debug("Destroying extension lifecycle");
     this.extensionInstance = null;
     this.lifecycleGeneration++;
     this.runtimeReconcileGeneration++;
@@ -507,10 +373,16 @@ export default class ExtensionController {
       this.sessionModeSignalId = null;
     }
 
-    this.destroyOwnedComponent("settingsStore");
+    this.clearSettingsSubscriptions();
     this.destroyRuntimeComponents();
+    this.settings?.destroy();
     this.settings = null;
     this.runtimeProfile = null;
-    this.destroyOwnedComponent("extensionResourceRegistry");
+
+    this.nativeMediaControlsIntegration?.destroy();
+    this.nativeMediaControlsIntegration = null;
+
+    this.resourceRegistry?.destroy();
+    this.resourceRegistry = null;
   }
 }

@@ -5,15 +5,15 @@
  * Renders configurable track metadata inside the GNOME top bar.
  *
  * TopBarContent owns this component and passes the ordered metadata fields chosen
- * in preferences. It uses ScrollingLabel for long text and shared metadata
- * helpers for field assembly. TopBarContent owns layout orchestration, while this
+ * in preferences. It uses ScrollingLabel for long text and the canonical Track presentation
+ * helper for field assembly. TopBarContent owns layout orchestration, while this
  * component preserves the original metadata width and Lock width contract.
  */
 
-import { buildTrackInformationText } from "../../../shared/utils/metadata.js";
-import { StyleClasses } from "../../constants/styleClasses.js";
-import { placeActorAtIndex } from "../../utils/actors.js";
-import ScrollingLabel from "../scrollingLabel.js";
+import { MediaShellStyleClasses } from "../style.js";
+import { buildTrackInformationText } from "../../media/track/presentation.js";
+import { placeActorAtIndex } from "../components/actorOrder.js";
+import ScrollingLabel from "../components/scrollingLabel.js";
 
 /**
  * Renders configurable track metadata inside the GNOME top bar.
@@ -23,34 +23,30 @@ export default class TopBarTrackInformation {
     this.topBarContent = topBarContent;
     this.actor = null;
     this.renderKey = null;
-    this.width = normalizeWidth(
-      this.extensionController.topBarTrackInformationWidth,
-    );
-    this.isFixedWidth = Boolean(
-      this.extensionController.topBarTrackInformationWidthLock,
-    );
+    this.width = normalizeWidth(this.settings.trackInformationWidth);
+    this.isFixedWidth = Boolean(this.settings.trackInformationWidthLock);
   }
 
-  get extensionController() {
-    return this.topBarContent.extensionController;
+  get settings() {
+    return this.topBarContent.settings;
   }
 
-  get mediaApp() {
-    return this.topBarContent.mediaApp;
+  get player() {
+    return this.topBarContent.player;
   }
 
   render(index, parentBox) {
     const text = buildTrackInformationText(
-      this.mediaApp.metadata,
-      this.extensionController.topBarTrackInformationContent,
+      this.player.track,
+      this.settings.trackInformationContent,
     );
     const renderKey = [
       text,
       this.width,
       this.isFixedWidth,
-      this.extensionController.topBarTrackInformationScrollEnabled,
-      this.extensionController.topBarTrackInformationScrollSpeed,
-      this.extensionController.topBarTrackInformationScrollPauseMilliseconds,
+      this.settings.trackInformationScrollEnabled,
+      this.settings.trackInformationScrollSpeed,
+      this.settings.trackInformationScrollPauseMilliseconds,
     ].join("\u0001");
 
     if (this.actor && renderKey === this.renderKey) {
@@ -62,13 +58,15 @@ export default class TopBarTrackInformation {
       text,
       width: this.width,
       isFixedWidth: this.isFixedWidth,
-      isScrolling: this.extensionController.topBarTrackInformationScrollEnabled,
-      scrollSpeed: this.extensionController.topBarTrackInformationScrollSpeed,
+      isScrolling: this.settings.trackInformationScrollEnabled,
+      scrollSpeed: this.settings.trackInformationScrollSpeed,
       scrollPauseMilliseconds:
-        this.extensionController.topBarTrackInformationScrollPauseMilliseconds,
+        this.settings.trackInformationScrollPauseMilliseconds,
     });
 
-    label.add_style_class_name(StyleClasses.TOP_BAR_TRACK_INFORMATION);
+    label.add_style_class_name(
+      MediaShellStyleClasses.TOP_BAR_TRACK_INFORMATION,
+    );
 
     const oldLabel = this.actor;
     this.actor = label;

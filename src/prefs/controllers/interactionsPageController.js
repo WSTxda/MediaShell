@@ -8,7 +8,7 @@
  * GSettings, and restores the previous value when the user cancels or enters an
  * invalid shortcut. It is preferences-only and never registers global keybindings.
  *
- * @see src/shell/services/globalShortcutsService.js
+ * @see src/shell/input/globalShortcuts.js
  */
 
 import Adw from "gi://Adw";
@@ -18,7 +18,7 @@ import Gtk from "gi://Gtk";
 import {
   INPUT_ACTION_DEFINITIONS,
   KEYBOARD_SHORTCUT_KEYS,
-} from "../../shared/constants/inputActions.js";
+} from "../../shared/input/actions.js";
 import { gettext as _ } from "../translations.js";
 import {
   LARGE_DIALOG_HEIGHT,

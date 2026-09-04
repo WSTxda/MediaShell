@@ -9,8 +9,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { PlaybackControlIds } from "../src/shared/constants/playbackControls.js";
-import { PlaybackControlSurfaces } from "../src/shared/constants/playbackControlSurfaces.js";
+import { PlaybackControlIds } from "../src/shared/playback/controls.js";
+import { PlaybackControlSurfaces } from "../src/shared/playback/surfaces.js";
 import { readAssetManifest } from "../scripts/dev/files.mjs";
 import {
   createPlaybackContractSnapshot,
@@ -70,22 +70,23 @@ test("playback contracts reject broken cross-file references", async () => {
         ].controls.find(
           ({ controlId }) => controlId === PlaybackControlIds.PREVIOUS,
         );
-        snapshot.settingsSpec[previous.settingKey].property = "wrongProperty";
+        snapshot.runtimeSettings[previous.settingKey].property =
+          "wrongProperty";
         expectDiagnostic(
           validatePlaybackContractSnapshot(snapshot),
-          "surface policy and SETTINGS_SPEC differ",
+          "surface policy and runtime settings differ",
         );
       },
     ],
     [
-      "widget flag collision",
+      "surface region collision",
       () => {
         const snapshot = structuredClone(BASE_SNAPSHOT);
-        snapshot.widgetFlags.POPUP_PLAYBACK_PREVIOUS =
-          snapshot.widgetFlags.POPUP_PLAYBACK_PLAY_PAUSE;
+        snapshot.surfaceRegions.popup.PLAYBACK_PREVIOUS =
+          snapshot.surfaceRegions.popup.PLAYBACK_PLAY_PAUSE;
         expectDiagnostic(
           validatePlaybackContractSnapshot(snapshot),
-          "duplicate individual bit",
+          "duplicate individual region",
         );
       },
     ],

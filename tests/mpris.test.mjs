@@ -12,20 +12,28 @@ import test from "node:test";
 import {
   MPRIS_NO_TRACK_PATH,
   MprisMetadataKeys,
-} from "../src/shared/constants/mpris.js";
+} from "../src/shell/mpris/protocol.js";
 import {
   PlaybackControlActions,
   RELATIVE_SEEK_SECONDS,
-} from "../src/shared/constants/playbackControls.js";
-import { MediaAppValidity } from "../src/shared/enums/mediaAppValidity.js";
-import { LoopStatus, PlaybackStatus } from "../src/shared/enums/playback.js";
+} from "../src/shared/playback/controls.js";
+import { LoopStatus, PlaybackStatus } from "../src/shell/mpris/protocol.js";
 import {
   metadataContainsTrack,
   normalizeMprisTrackId,
+} from "../src/shell/mpris/metadata.js";
+import {
+  MPRIS_EMPTY_STOPPED_GRACE_MS,
+  MPRIS_OWNER_HANDOFF_GRACE_MS,
+  MprisPlayerValidity,
+  matchesMprisOwnerSnapshot,
+  resolveMprisOwnerTransition,
+  resolveMprisPlayerValidity,
+} from "../src/shell/mpris/clientPolicy.js";
+import {
   normalizeLoopStatus,
   normalizePlaybackStatus,
-  resolveMediaAppValidity,
-} from "../src/shared/utils/mpris.js";
+} from "../src/shell/mpris/protocol.js";
 import {
   MprisOperationReasons,
   MprisOperationStatuses,
@@ -36,15 +44,12 @@ import {
   mprisOperationSucceeded,
   mprisOperationUnsupported,
   normalizeMprisOperationResult,
-} from "../src/shared/utils/mprisOperationResult.js";
-import {
-  matchesMprisOwnerSnapshot,
-  resolveMprisOwnerTransition,
-} from "../src/shared/utils/mprisOwner.js";
+} from "../src/shell/mpris/operationResult.js";
 import {
   executePlaybackControlAction,
+  executeSetPosition,
   resolveSeekOffsetMicroseconds,
-} from "../src/shell/mpris/playbackControlExecutor.js";
+} from "../src/shell/media/playback/playbackController.js";
 import { runCases } from "./helpers.mjs";
 
 test("MPRIS operations return explicit results through one executor", async () => {
@@ -136,6 +141,38 @@ test("MPRIS operations return explicit results through one executor", async () =
       },
     ],
     [
+      "absolute seek delegates track identity to the MPRIS player",
+      async () => {
+        const trackId = "/org/example/Track/1";
+        let received = null;
+        const player = {
+          busName: "org.mpris.MediaPlayer2.test",
+          trackId,
+          setPosition: async (...arguments_) => {
+            received = arguments_;
+            return arguments_[0] === trackId
+              ? mprisOperationSucceeded()
+              : mprisOperationUnsupported(
+                  MprisOperationReasons.INVALID_ARGUMENT,
+                );
+          },
+        };
+
+        const result = await executeSetPosition(player, 1_000, trackId);
+        assert.equal(result.status, MprisOperationStatuses.SUCCESS);
+        assert.deepEqual(received, [trackId, 1_000]);
+
+        received = null;
+        const staleTrackId = "/org/example/Track/stale";
+        const stale = await executeSetPosition(player, 500, staleTrackId);
+        assert.deepEqual(
+          stale,
+          mprisOperationUnsupported(MprisOperationReasons.INVALID_ARGUMENT),
+        );
+        assert.deepEqual(received, [staleTrackId, 500]);
+      },
+    ],
+    [
       "speed cycle",
       async () => {
         let received = null;
@@ -159,6 +196,8 @@ test("MPRIS operations return explicit results through one executor", async () =
 });
 
 test("MPRIS owner transitions recover replacement processes without accepting stale replies", () => {
+  assert.equal(MPRIS_EMPTY_STOPPED_GRACE_MS, 5_000);
+  assert.equal(MPRIS_OWNER_HANDOFF_GRACE_MS, 5_000);
   assert.deepEqual(resolveMprisOwnerTransition(null, null), {
     owner: null,
     hasOwner: false,
@@ -252,7 +291,7 @@ test("untrusted MPRIS state normalizes to specification-safe visibility defaults
               hasPresentedTrackMetadata: false,
               playbackStatus: PlaybackStatus.PLAYING,
             },
-            MediaAppValidity.INVALID,
+            MprisPlayerValidity.INVALID,
           ],
           [
             {
@@ -261,7 +300,7 @@ test("untrusted MPRIS state normalizes to specification-safe visibility defaults
               hasPresentedTrackMetadata: false,
               playbackStatus: PlaybackStatus.STOPPED,
             },
-            MediaAppValidity.VALID,
+            MprisPlayerValidity.VALID,
           ],
           [
             {
@@ -270,7 +309,7 @@ test("untrusted MPRIS state normalizes to specification-safe visibility defaults
               hasPresentedTrackMetadata: false,
               playbackStatus: PlaybackStatus.PLAYING,
             },
-            MediaAppValidity.VALID,
+            MprisPlayerValidity.VALID,
           ],
           [
             {
@@ -279,7 +318,7 @@ test("untrusted MPRIS state normalizes to specification-safe visibility defaults
               hasPresentedTrackMetadata: true,
               playbackStatus: PlaybackStatus.STOPPED,
             },
-            MediaAppValidity.EMPTY_STOPPED_GRACE,
+            MprisPlayerValidity.EMPTY_STOPPED_GRACE,
           ],
           [
             {
@@ -288,11 +327,11 @@ test("untrusted MPRIS state normalizes to specification-safe visibility defaults
               hasPresentedTrackMetadata: false,
               playbackStatus: PlaybackStatus.STOPPED,
             },
-            MediaAppValidity.INVALID,
+            MprisPlayerValidity.INVALID,
           ],
         ];
         for (const [state, expected] of cases)
-          assert.equal(resolveMediaAppValidity(state), expected);
+          assert.equal(resolveMprisPlayerValidity(state), expected);
       },
     ],
   ]);

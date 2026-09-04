@@ -8,50 +8,52 @@
  * delegates state and execution to the shared playback-control domain.
  */
 
+import {
+  MediaShellStyleClasses,
+  NativeStyleClasses,
+  styleClassNames,
+} from "../style.js";
 import Clutter from "gi://Clutter";
 import St from "gi://St";
 import { gettext as _ } from "resource:///org/gnome/shell/extensions/extension.js";
 
-import { PlaybackControlSurfaces } from "../../../shared/constants/playbackControlSurfaces.js";
-import { resolvePlaybackControlState } from "../../../shared/utils/playbackControlState.js";
-import { resolvePlaybackControlSurfaceUpdates } from "../../../shared/utils/playbackControlSurfaceState.js";
-import {
-  ACTIVE_OPACITY,
-  INACTIVE_OPACITY,
-} from "../../constants/actorState.js";
-import { TOP_BAR_PLAYBACK_CONTROL_ORDER } from "../../constants/playbackControls.js";
-import { StyleClasses } from "../../constants/styleClasses.js";
-import { executePlaybackControlAction } from "../../mpris/playbackControlExecutor.js";
-import { reconcileActorOrder } from "../../utils/actors.js";
-import { updatePlaybackControlButton } from "../../utils/playbackControlButton.js";
+import { PlaybackControlSurfaces } from "../../../shared/playback/surfaces.js";
+import { resolvePlaybackControlState } from "../../media/playback/controlState.js";
+import { resolvePlaybackControlSurfaceUpdates } from "../../media/playback/surfaceState.js";
+import { TopBarPlaybackControlRegions } from "./regions.js";
+import { ACTIVE_OPACITY, INACTIVE_OPACITY } from "../actorState.js";
+import { TOP_BAR_PLAYBACK_CONTROL_ORDER } from "../components/playback/order.js";
+import { reconcileActorOrder } from "../components/actorOrder.js";
+import { updatePlaybackControlButton } from "../components/playback/button.js";
 import {
   createPlaybackControlContent,
   updatePlaybackControlContent,
-} from "../../utils/playbackControlContent.js";
-import { styleClassNames } from "../../utils/styleClasses.js";
+} from "../components/playback/content.js";
 
 /** Renders configurable playback controls inside the top bar. */
 export default class TopBarPlaybackControls {
-  constructor(topBarContent) {
+  constructor(topBarContent, playbackController) {
     this.topBarContent = topBarContent;
     this.actor = null;
     this.controlButtons = new Map();
+    this.playbackController = playbackController;
   }
 
-  get extensionController() {
-    return this.topBarContent.extensionController;
+  get settings() {
+    return this.topBarContent.settings;
   }
 
-  get mediaApp() {
-    return this.topBarContent.mediaApp;
+  get player() {
+    return this.topBarContent.player;
   }
 
-  render(widgetFlags) {
+  render(dirtyRegions) {
     this.ensureActor();
     const updates = resolvePlaybackControlSurfaceUpdates(
-      this.extensionController,
+      this.settings,
       PlaybackControlSurfaces.TOP_BAR,
-      widgetFlags,
+      TopBarPlaybackControlRegions,
+      dirtyRegions,
     );
     for (const { controlId, isVisible } of updates)
       this.reconcilePlaybackControl(controlId, isVisible);
@@ -69,8 +71,8 @@ export default class TopBarPlaybackControls {
     if (this.actor) return;
 
     this.actor = new St.BoxLayout({
-      name: StyleClasses.TOP_BAR_PLAYBACK_CONTROLS,
-      styleClass: StyleClasses.TOP_BAR_PLAYBACK_CONTROLS,
+      name: MediaShellStyleClasses.TOP_BAR_PLAYBACK_CONTROLS,
+      styleClass: MediaShellStyleClasses.TOP_BAR_PLAYBACK_CONTROLS,
     });
   }
 
@@ -80,7 +82,7 @@ export default class TopBarPlaybackControls {
       return;
     }
 
-    const controlState = resolvePlaybackControlState(this.mediaApp, controlId);
+    const controlState = resolvePlaybackControlState(this.player, controlId);
     const buttonState = this.ensurePlaybackControl(controlState.control);
     this.syncPlaybackControl(buttonState, controlState);
   }
@@ -91,26 +93,26 @@ export default class TopBarPlaybackControls {
 
     const button = new St.Button({
       name: controlDefinition.actorName,
-      styleClass: StyleClasses.TOP_BAR_CONTROL_BUTTON,
+      styleClass: MediaShellStyleClasses.TOP_BAR_CONTROL_BUTTON,
       xAlign: Clutter.ActorAlign.CENTER,
       yAlign: Clutter.ActorAlign.CENTER,
       toggleMode: controlDefinition.isStateControl,
     });
     const content = createPlaybackControlContent(controlDefinition, {
       iconStyleClass: styleClassNames(
-        StyleClasses.SYSTEM_STATUS_ICON,
-        StyleClasses.NO_MARGIN,
-        StyleClasses.TOP_BAR_CONTROL_ICON,
+        NativeStyleClasses.SYSTEM_STATUS_ICON,
+        NativeStyleClasses.NO_MARGIN,
+        MediaShellStyleClasses.TOP_BAR_CONTROL_ICON,
       ),
       labelStyleClass: styleClassNames(
-        StyleClasses.NO_MARGIN,
-        StyleClasses.TOP_BAR_CONTROL_LABEL,
+        NativeStyleClasses.NO_MARGIN,
+        MediaShellStyleClasses.TOP_BAR_CONTROL_LABEL,
       ),
     });
     buttonState = { button, content, signalId: 0, action: null };
     buttonState.signalId = button.connect("clicked", () => {
       if (!buttonState.button.reactive) return;
-      void executePlaybackControlAction(this.mediaApp, buttonState.action);
+      void this.playbackController.execute(buttonState.action, this.player);
     });
     button.set_child(content.actor);
     this.controlButtons.set(controlDefinition.id, buttonState);
@@ -131,7 +133,7 @@ export default class TopBarPlaybackControls {
     updatePlaybackControlContent(buttonState.content, { iconName, labelText });
     updatePlaybackControlButton(
       buttonState.button,
-      this.mediaApp,
+      this.player,
       controlState,
       _,
     );
@@ -192,6 +194,7 @@ export default class TopBarPlaybackControls {
 
   destroy() {
     this.remove();
+    this.playbackController = null;
     this.topBarContent = null;
   }
 }
