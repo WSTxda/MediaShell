@@ -70,7 +70,7 @@ export default class PopupVolumeControl {
     }
     const width =
       this.popupSurface.getPopupContentWidth() -
-      POPUP_VOLUME_CONTROL_HORIZONTAL_INSET * 2;
+      POPUP_VOLUME_CONTROL_HORIZONTAL_INSET * 1;
     this.actor.width = width;
     this.actor.style = this.popupSurface.buildFixedWidthStyle(width);
     this.syncVolume(this.player.volume);
@@ -140,7 +140,7 @@ export default class PopupVolumeControl {
       xExpand: false,
       yAlign: Clutter.ActorAlign.CENTER,
     });
-    this.volumeUpButton.set_accessible_name(_("Volume up"));
+    this.volumeUpButton.set_accessible_name(_("Volume Up"));
     this.volumeUpButton.connectObject(
       "clicked",
       () => this.increaseVolume(),
