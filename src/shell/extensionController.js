@@ -15,12 +15,16 @@ import * as Main from "resource:///org/gnome/shell/ui/main.js";
 import { PopupRegions } from "./ui/popup/regions.js";
 import { createLogger } from "../shared/logging/logger.js";
 import MediaRuntime from "./runtime/mediaRuntime.js";
+import TrackTransitionTracker from "./media/playback/trackTransitionTracker.js";
 import InputActionDispatcher from "./input/actionDispatcher.js";
 import GlobalShortcuts from "./input/globalShortcuts.js";
 import NativeControlsIntegration from "./integrations/nativeControls.js";
+import { showOsd } from "./integrations/osd.js";
 import ResourceRegistry from "./resources/resourceRegistry.js";
 import MediaShellSettings from "./settings/settings.js";
 import MediaShellIndicator from "./ui/indicator/mediaShellIndicator.js";
+import MediaActionToast from "./ui/toast/mediaActionToast.js";
+import TrackChangeToast from "./ui/toast/trackChangeToast.js";
 import { clearIconCache } from "./ui/icons.js";
 
 const logger = createLogger("ExtensionController");
@@ -246,6 +250,10 @@ export default class ExtensionController {
         ["position", "index"],
         rebuildPanelPlacement,
       ),
+      this.settings.panel.subscribe(["trackChangeToastShow"], (enabled) => {
+        if (this.sessionProfile === SessionProfiles.USER)
+          this.trackChangeToast?.setEnabled(enabled);
+      }),
       this.settings.nativeControls.subscribe(["hide"], () => {
         if (this.sessionProfile === SessionProfiles.USER)
           this.reconcileNativeControls();
@@ -289,12 +297,35 @@ export default class ExtensionController {
     )
       return;
 
+    if (!this.trackTransitionTracker)
+      this.trackTransitionTracker = new TrackTransitionTracker({
+        playbackCommands: this.mediaRuntime.playback,
+      });
+
     if (!this.inputActionDispatcher)
       this.inputActionDispatcher = new InputActionDispatcher({
         mediaRuntime: this.mediaRuntime,
         onTogglePopup: () => this.indicator?.menu.toggle(),
         onOpenPreferences: () => this.openPreferences(),
       });
+
+    if (!this.mediaActionToast)
+      this.mediaActionToast = new MediaActionToast({
+        transitionTracker: this.trackTransitionTracker,
+        inputActions: this.inputActionDispatcher,
+        showOsd,
+      });
+
+    if (!this.trackChangeToast)
+      this.trackChangeToast = new TrackChangeToast({
+        transitionTracker: this.trackTransitionTracker,
+        desktopAppResolver: this.mediaRuntime.identity,
+        showOsd,
+        enabled: this.settings.panel.trackChangeToastShow,
+      });
+
+    this.trackTransitionTracker.setPlayer(this.mediaRuntime.activePlayer);
+    this.mediaActionToast.setPlayer(this.mediaRuntime.activePlayer);
 
     if (!this.globalShortcuts) {
       this.globalShortcuts = new GlobalShortcuts(
@@ -331,9 +362,13 @@ export default class ExtensionController {
       resolveSessionProfile() !== SessionProfiles.USER ||
       !this.inputActionDispatcher
     ) {
+      this.trackTransitionTracker?.setPlayer(null);
       this.destroyIndicator();
       return;
     }
+
+    this.trackTransitionTracker?.setPlayer(player);
+    this.mediaActionToast?.setPlayer(player);
 
     if (!player) {
       this.destroyIndicator();
@@ -378,6 +413,15 @@ export default class ExtensionController {
     this.globalShortcuts = null;
 
     this.destroyIndicator();
+
+    this.mediaActionToast?.destroy();
+    this.mediaActionToast = null;
+
+    this.trackChangeToast?.destroy();
+    this.trackChangeToast = null;
+
+    this.trackTransitionTracker?.destroy();
+    this.trackTransitionTracker = null;
 
     this.inputActionDispatcher?.destroy();
     this.inputActionDispatcher = null;

@@ -84,6 +84,24 @@ export default class MprisPositionTracker {
     });
   }
 
+  /**
+   * Captures the current playback/position state without performing D-Bus I/O.
+   *
+   * Consumers that need to reason about a track replacement can retain this
+   * snapshot before updateTrackContext() resets the position anchor.
+   */
+  snapshotPlaybackState() {
+    const estimate = this.resolveCurrentEstimate();
+    return Object.freeze({
+      trackIdentity: this.trackIdentity,
+      positionMicroseconds: estimate.positionMicroseconds,
+      durationMicroseconds: this.durationMicroseconds,
+      playbackStatus: this.playbackStatus,
+      playbackRate: this.playbackRate,
+      clockDiscontinuity: estimate.clockDiscontinuity,
+    });
+  }
+
   setPositionAnchor(
     positionMicroseconds,
     { emit = false, invalidatePendingRefresh = true } = {},

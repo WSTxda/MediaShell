@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MediaShell 2.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-05 04:43-0300\n"
+"POT-Creation-Date: 2026-09-06 18:33-0300\n"
 "PO-Revision-Date: 2026-07-29 13:14-0300\n"
 "Language: cs\n"
 "MIME-Version: 1.0\n"
@@ -11,100 +11,100 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-#: src/prefs/controllers/aboutDialogController.js:52
+#: src/prefs/controllers/aboutDialogController.js:48
 msgid "About MediaShell"
 msgstr "O aplikaci MediaShell"
 
-#: src/prefs/controllers/aboutDialogController.js:98
+#: src/prefs/controllers/aboutDialogController.js:94
 msgid ""
 "A GNOME extension that adds configurable MPRIS media controls to the top bar."
 msgstr ""
 "Rozšíření GNOME, které přidává nastavitelné ovládací prvky médií MPRIS do "
 "horní lišty."
 
-#: src/prefs/controllers/aboutDialogController.js:106
+#: src/prefs/controllers/aboutDialogController.js:102
 msgid "Donate"
 msgstr "Přispět"
 
-#: src/prefs/controllers/aboutDialogController.js:107
+#: src/prefs/controllers/aboutDialogController.js:103
 msgid "Developed By"
 msgstr "Vyvinul"
 
 #: src/prefs/controllers/interactionsPageController.js:49
 #: src/shell/media/playback/accessibility.js:41 assets/ui/prefs.ui:31
-#: assets/ui/prefs.ui:276 assets/ui/prefs.ui:591 assets/ui/prefs.ui:1001
+#: assets/ui/prefs.ui:276 assets/ui/prefs.ui:631 assets/ui/prefs.ui:1042
 msgid "Shuffle"
 msgstr "Náhodně"
 
 #: src/prefs/controllers/interactionsPageController.js:53
 #: src/shell/media/playback/accessibility.js:43 assets/ui/prefs.ui:41
-#: assets/ui/prefs.ui:286 assets/ui/prefs.ui:608 assets/ui/prefs.ui:1002
+#: assets/ui/prefs.ui:286 assets/ui/prefs.ui:648 assets/ui/prefs.ui:1043
 msgid "Seek Backward"
 msgstr "Posunout zpět"
 
 #: src/prefs/controllers/interactionsPageController.js:57
 #: src/shell/media/playback/accessibility.js:45 assets/ui/prefs.ui:51
-#: assets/ui/prefs.ui:296 assets/ui/prefs.ui:625 assets/ui/prefs.ui:1003
+#: assets/ui/prefs.ui:296 assets/ui/prefs.ui:665 assets/ui/prefs.ui:1044
 msgid "Previous Track"
 msgstr "Předchozí skladba"
 
 #: src/prefs/controllers/interactionsPageController.js:61
 #: src/shell/media/playback/accessibility.js:50 assets/ui/prefs.ui:61
-#: assets/ui/prefs.ui:306 assets/ui/prefs.ui:642 assets/ui/prefs.ui:1004
+#: assets/ui/prefs.ui:306 assets/ui/prefs.ui:682 assets/ui/prefs.ui:1045
 msgid "Play / Pause"
 msgstr "Přehrát / Pozastavit"
 
 #: src/prefs/controllers/interactionsPageController.js:65
 #: src/shell/media/playback/accessibility.js:52 assets/ui/prefs.ui:71
-#: assets/ui/prefs.ui:316 assets/ui/prefs.ui:659 assets/ui/prefs.ui:1005
+#: assets/ui/prefs.ui:316 assets/ui/prefs.ui:699 assets/ui/prefs.ui:1046
 msgid "Next Track"
 msgstr "Následující skladba"
 
 #: src/prefs/controllers/interactionsPageController.js:69
 #: src/shell/media/playback/accessibility.js:54 assets/ui/prefs.ui:81
-#: assets/ui/prefs.ui:326 assets/ui/prefs.ui:676 assets/ui/prefs.ui:1006
+#: assets/ui/prefs.ui:326 assets/ui/prefs.ui:716 assets/ui/prefs.ui:1047
 msgid "Seek Forward"
 msgstr "Posunout vpřed"
 
 #: src/prefs/controllers/interactionsPageController.js:72
 #: src/shell/media/playback/accessibility.js:62 assets/ui/prefs.ui:91
-#: assets/ui/prefs.ui:336 assets/ui/prefs.ui:693 assets/ui/prefs.ui:1007
+#: assets/ui/prefs.ui:336 assets/ui/prefs.ui:733 assets/ui/prefs.ui:1048
 msgid "Repeat"
 msgstr "Opakování"
 
 #: src/prefs/controllers/interactionsPageController.js:73
-#: src/shell/ui/popup/popupVolumeControl.js:143 assets/ui/prefs.ui:710
-#: assets/ui/prefs.ui:1008
+#: src/shell/ui/popup/popupVolumeControl.js:138 assets/ui/prefs.ui:750
+#: assets/ui/prefs.ui:1049
 msgid "Volume Up"
 msgstr "Zvýšit hlasitost"
 
 #: src/prefs/controllers/interactionsPageController.js:74
-#: assets/ui/prefs.ui:727 assets/ui/prefs.ui:1009
+#: assets/ui/prefs.ui:767 assets/ui/prefs.ui:1050
 msgid "Volume Down"
 msgstr "Snížit hlasitost"
 
 #: src/prefs/controllers/interactionsPageController.js:75 assets/ui/prefs.ui:4
-#: assets/ui/prefs.ui:744 assets/ui/prefs.ui:1010
+#: assets/ui/prefs.ui:784 assets/ui/prefs.ui:1051
 msgid "Popup"
 msgstr "Vyskakovací okno"
 
 #: src/prefs/controllers/interactionsPageController.js:77
-#: assets/ui/prefs.ui:761 assets/ui/prefs.ui:1011
+#: assets/ui/prefs.ui:801 assets/ui/prefs.ui:1052
 msgid "Preferences"
 msgstr "Předvolby"
 
 #: src/prefs/controllers/interactionsPageController.js:81
-#: assets/ui/prefs.ui:778 assets/ui/prefs.ui:1012
+#: assets/ui/prefs.ui:818 assets/ui/prefs.ui:1053
 msgid "Open App"
 msgstr "Otevřít aplikaci"
 
 #: src/prefs/controllers/interactionsPageController.js:84
-#: assets/ui/prefs.ui:795 assets/ui/prefs.ui:1013
+#: assets/ui/prefs.ui:835 assets/ui/prefs.ui:1054
 msgid "Quit App"
 msgstr "Ukončit aplikaci"
 
 #: src/prefs/controllers/interactionsPageController.js:85
-#: assets/ui/prefs.ui:812 assets/ui/prefs.ui:1014
+#: assets/ui/prefs.ui:852 assets/ui/prefs.ui:1055
 msgid "Switch App"
 msgstr "Přepnout aplikaci"
 
@@ -133,17 +133,17 @@ msgstr "Obnovit"
 
 #: src/prefs/controllers/interactionsPageController.js:185
 #: src/prefs/controllers/interactionsPageController.js:415
-#: src/prefs/controllers/othersPageController.js:198
+#: src/prefs/controllers/othersPageController.js:196
 #: src/prefs/widgets/blockedAppChooserDialog.js:67
 msgid "Cancel"
 msgstr "Zrušit"
 
 #: src/prefs/controllers/interactionsPageController.js:187
-#: assets/ui/prefs.ui:599 assets/ui/prefs.ui:616 assets/ui/prefs.ui:633
-#: assets/ui/prefs.ui:650 assets/ui/prefs.ui:667 assets/ui/prefs.ui:684
-#: assets/ui/prefs.ui:701 assets/ui/prefs.ui:718 assets/ui/prefs.ui:735
-#: assets/ui/prefs.ui:752 assets/ui/prefs.ui:769 assets/ui/prefs.ui:786
-#: assets/ui/prefs.ui:803 assets/ui/prefs.ui:820
+#: assets/ui/prefs.ui:639 assets/ui/prefs.ui:656 assets/ui/prefs.ui:673
+#: assets/ui/prefs.ui:690 assets/ui/prefs.ui:707 assets/ui/prefs.ui:724
+#: assets/ui/prefs.ui:741 assets/ui/prefs.ui:758 assets/ui/prefs.ui:775
+#: assets/ui/prefs.ui:792 assets/ui/prefs.ui:809 assets/ui/prefs.ui:826
+#: assets/ui/prefs.ui:843 assets/ui/prefs.ui:860
 msgid "Set"
 msgstr "Nastavit"
 
@@ -162,7 +162,7 @@ msgid "Shortcut already used by %s"
 msgstr "Zkratku již používá %s"
 
 #: src/prefs/controllers/interactionsPageController.js:360
-#: assets/ui/prefs.ui:582
+#: assets/ui/prefs.ui:622
 msgid "Keyboard Shortcuts"
 msgstr "Klávesové zkratky"
 
@@ -202,23 +202,23 @@ msgstr "Vyčistit mezipaměť?"
 msgid "Cached content will be downloaded again when needed"
 msgstr "Obsah v mezipaměti bude v případě potřeby znovu stažen"
 
-#: src/prefs/controllers/othersPageController.js:140 assets/ui/prefs.ui:959
+#: src/prefs/controllers/othersPageController.js:140 assets/ui/prefs.ui:999
 msgid "Clear Cache"
 msgstr "Vyčistit mezipaměť"
 
-#: src/prefs/controllers/othersPageController.js:187
+#: src/prefs/controllers/othersPageController.js:185
 msgid "Could not open the cache directory"
 msgstr "Adresář mezipaměti se nepodařilo otevřít"
 
-#: src/prefs/controllers/othersPageController.js:241
+#: src/prefs/controllers/othersPageController.js:239
 msgid "Cache cleared"
 msgstr "Mezipaměť byla vymazána"
 
-#: src/prefs/controllers/othersPageController.js:251
+#: src/prefs/controllers/othersPageController.js:249
 msgid "Could not clear the cache"
 msgstr "Mezipaměť se nepodařilo vymazat"
 
-#: src/prefs/controllers/othersPageController.js:261
+#: src/prefs/controllers/othersPageController.js:259
 #, javascript-format
 msgid "%d cached image — %s"
 msgid_plural "%d cached images — %s"
@@ -293,6 +293,7 @@ msgstr "Disk"
 
 #: src/prefs/widgets/trackInformationContentRow.js:33
 #: src/shell/media/playback/accessibility.js:58
+#: src/shell/ui/toast/mediaActionToast.js:91
 msgid "Track"
 msgstr "Skladba"
 
@@ -317,10 +318,11 @@ msgid "Stop"
 msgstr "Zastavit"
 
 #: src/shell/media/playback/accessibility.js:60
+#: src/shell/ui/toast/mediaActionToast.js:93
 msgid "Playlist"
 msgstr "Seznam skladeb"
 
-#: src/shell/media/playback/accessibility.js:61 assets/ui/prefs.ui:1000
+#: src/shell/media/playback/accessibility.js:61 assets/ui/prefs.ui:1041
 msgid "None"
 msgstr "Žádná"
 
@@ -333,22 +335,42 @@ msgstr "Rychlost přehrávání"
 msgid "Media"
 msgstr "Média"
 
-#: src/shell/ui/popup/popupPlayerSelectorButton.js:90
-#: src/shell/ui/popup/popupPlayerSelectorList.js:237
+#: src/shell/ui/popup/popupPlayerSelectorButton.js:89
+#: src/shell/ui/popup/popupPlayerSelectorList.js:236
 msgid "Unknown app"
 msgstr "Neznámá aplikace"
 
-#: src/shell/ui/popup/popupVolumeControl.js:108 assets/ui/prefs.ui:119
+#: src/shell/ui/popup/popupVolumeControl.js:103 assets/ui/prefs.ui:119
 msgid "Volume"
 msgstr "Hlasitost"
 
-#: src/shell/ui/popup/popupVolumeControl.js:172
+#: src/shell/ui/popup/popupVolumeControl.js:167
 msgid "Unmute"
 msgstr "Zrušit ztlumení"
 
-#: src/shell/ui/popup/popupVolumeControl.js:172
+#: src/shell/ui/popup/popupVolumeControl.js:167
 msgid "Mute"
 msgstr "Ztlumit"
+
+#: src/shell/ui/toast/mediaActionToast.js:62
+msgid "Playing"
+msgstr "Přehrávání"
+
+#: src/shell/ui/toast/mediaActionToast.js:62
+msgid "Paused"
+msgstr "Pozastaveno"
+
+#: src/shell/ui/toast/mediaActionToast.js:74
+msgid "Enabled"
+msgstr "Zapnuto"
+
+#: src/shell/ui/toast/mediaActionToast.js:74
+msgid "Disabled"
+msgstr "Vypnuto"
+
+#: src/shell/ui/toast/mediaActionToast.js:94
+msgid "Off"
+msgstr "Vypnuto"
 
 #: assets/ui/blocked-apps.ui:6
 msgid "Blocked Apps"
@@ -594,95 +616,121 @@ msgstr "Pořadí"
 msgid "Order among items in the same top bar section"
 msgstr "Pořadí mezi položkami ve stejné části horní lišty"
 
+#: assets/ui/prefs.ui:575
+msgid "Feedback"
+msgstr "Zpětná vazba"
+
 #: assets/ui/prefs.ui:578
+msgid "Track Change Toast"
+msgstr "Oznámení změny skladby"
+
+#: assets/ui/prefs.ui:579
+msgid "Show a toast when a track ends and the next one starts playing"
+msgstr ""
+"Zobrazit oznámení, když skladba skončí a začne se přehrávat následující"
+
+#: assets/ui/prefs.ui:583
+msgid "Metadata Limitations"
+msgstr "Omezení metadat"
+
+#: assets/ui/prefs.ui:590
+msgid ""
+"Some browsers and apps may update metadata late or incompletely. Feedback "
+"may be delayed, show stale information, or not appear."
+msgstr ""
+"Některé prohlížeče a aplikace mohou metadata aktualizovat pozdě nebo "
+"neúplně. Zpětná vazba může mít zpoždění, zobrazit zastaralé informace nebo "
+"se nemusí zobrazit."
+
+#: assets/ui/prefs.ui:618
 msgid "Interactions"
 msgstr "Interakce"
 
-#: assets/ui/prefs.ui:583
+#: assets/ui/prefs.ui:623
 msgid "Assign global keyboard shortcuts to media actions"
 msgstr "Přiřaďte mediálním akcím globální klávesové zkratky"
 
-#: assets/ui/prefs.ui:586
+#: assets/ui/prefs.ui:626
 msgid "Shortcut Assignments"
 msgstr "Přiřazení klávesových zkratek"
 
-#: assets/ui/prefs.ui:587
+#: assets/ui/prefs.ui:627
 msgid "Configure each keyboard action"
 msgstr "Nastavte každou akci klávesnice"
 
-#: assets/ui/prefs.ui:830
+#: assets/ui/prefs.ui:870
 msgid "Shortcut Overview"
 msgstr "Přehled zkratek"
 
-#: assets/ui/prefs.ui:831
+#: assets/ui/prefs.ui:871
 msgid "View all assigned shortcuts"
 msgstr "Zobrazte všechny přiřazené zkratky"
 
-#: assets/ui/prefs.ui:836
+#: assets/ui/prefs.ui:876
 msgid "View"
 msgstr "Zobrazit"
 
-#: assets/ui/prefs.ui:844
+#: assets/ui/prefs.ui:884
 msgid "Reset Keyboard Shortcuts"
 msgstr "Obnovit klávesové zkratky"
 
-#: assets/ui/prefs.ui:855
+#: assets/ui/prefs.ui:895
 msgid "Mouse Actions"
 msgstr "Akce myši"
 
-#: assets/ui/prefs.ui:856
+#: assets/ui/prefs.ui:896
 msgid "Assign actions to clicks and scrolling on the top bar indicator"
 msgstr "Přiřaďte akce kliknutím a posouvání na indikátoru horní lišty"
 
-#: assets/ui/prefs.ui:859
+#: assets/ui/prefs.ui:899
 msgid "Left click / tap"
 msgstr "Kliknutí levým tlačítkem / Klepnutí"
 
-#: assets/ui/prefs.ui:865
+#: assets/ui/prefs.ui:905
 msgid "Middle click"
 msgstr "Prostřední klik"
 
-#: assets/ui/prefs.ui:871
+#: assets/ui/prefs.ui:911
 msgid "Right click"
 msgstr "Pravý klik"
 
-#: assets/ui/prefs.ui:877
+#: assets/ui/prefs.ui:917
 msgid "Double click / tap"
 msgstr "Dvojité kliknutí / Klepnutí"
 
-#: assets/ui/prefs.ui:883
+#: assets/ui/prefs.ui:923
 msgid "Scroll up"
 msgstr "Posunout nahoru"
 
-#: assets/ui/prefs.ui:889
+#: assets/ui/prefs.ui:929
 msgid "Scroll down"
 msgstr "Posunout dolů"
 
-#: assets/ui/prefs.ui:897
+#: assets/ui/prefs.ui:937
 msgid "Others"
 msgstr "Ostatní"
 
-#: assets/ui/prefs.ui:901
+#: assets/ui/prefs.ui:941
 msgid "System"
 msgstr "Systém"
 
-#: assets/ui/prefs.ui:902
+#: assets/ui/prefs.ui:942
 msgid "Control how MediaShell integrates with GNOME"
 msgstr "Nastavte, jak se MediaShell integruje s GNOME"
 
-#: assets/ui/prefs.ui:905
+#: assets/ui/prefs.ui:945
 msgid "Media Controls"
 msgstr "Ovládání médií"
 
-#: assets/ui/prefs.ui:906
+#: assets/ui/prefs.ui:946
 msgid "Customize system media controls"
 msgstr "Přizpůsobte systémové ovládání médií"
 
-#: assets/ui/prefs.ui:911
+#: assets/ui/prefs.ui:951
 msgid "Private API Integration"
 msgstr "Integrace pomocí soukromého API"
 
-#: assets/ui/prefs.ui:918
+#: assets/ui/prefs.ui:958
 msgid ""
 "These options rely on private GNOME Shell APIs. GNOME Shell updates or "
 "distribution customizations may cause them to stop working."
@@ -690,46 +738,46 @@ msgstr ""
 "Tyto možnosti závisí na soukromých API GNOME Shell. Aktualizace GNOME Shell "
 "nebo úpravy distribuce mohou způsobit, že přestanou fungovat."
 
-#: assets/ui/prefs.ui:934
+#: assets/ui/prefs.ui:974
 msgid "Hide Media Controls"
 msgstr "Skrýt ovládání médií"
 
-#: assets/ui/prefs.ui:935
+#: assets/ui/prefs.ui:975
 msgid "Hide media control banners from the notification center"
 msgstr "Skrýt bannery ovládání médií z centra oznámení"
 
-#: assets/ui/prefs.ui:940
+#: assets/ui/prefs.ui:980
 msgid "Enhance Media Controls"
 msgstr "Vylepšit ovládání médií"
 
-#: assets/ui/prefs.ui:941
+#: assets/ui/prefs.ui:981
 msgid ""
 "Enhance media control banners in the notification center and on the lock "
 "screen"
 msgstr ""
 "Vylepšit bannery ovládání médií v centru oznámení a na zamykací obrazovce"
 
-#: assets/ui/prefs.ui:950
+#: assets/ui/prefs.ui:990
 msgid "Cache"
 msgstr "Mezipaměť"
 
-#: assets/ui/prefs.ui:951
+#: assets/ui/prefs.ui:991
 msgid "Store content on disk to load it faster"
 msgstr "Ukládejte obsah na disk, aby se načítal rychleji"
 
-#: assets/ui/prefs.ui:954
+#: assets/ui/prefs.ui:994
 msgid "Store Album Art"
 msgstr "Ukládat obaly alb"
 
-#: assets/ui/prefs.ui:964 assets/ui/prefs.ui:966
+#: assets/ui/prefs.ui:1003 assets/ui/prefs.ui:1007
 msgid "Open Cache Directory"
 msgstr "Otevřít adresář mezipaměti"
 
-#: assets/ui/prefs.ui:979
+#: assets/ui/prefs.ui:1020
 msgid "Clear"
 msgstr "Vymazat"
 
-#: assets/ui/prefs.ui:994
+#: assets/ui/prefs.ui:1035
 msgid "Extension Settings"
 msgstr "Nastavení rozšíření"
 

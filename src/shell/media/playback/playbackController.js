@@ -7,7 +7,8 @@
  * MprisPlayer remains responsible for endpoint capability checks and D-Bus
  * calls. This controller resolves MediaShell control IDs, relative seek policy,
  * playback-rate cycling, volume deltas, and active-player targeting so every
- * surface executes the same semantics.
+ * surface executes the same semantics. A generic command lifecycle lets semantic
+ * observers correlate resulting state without adding presentation to this owner.
  */
 
 import {
@@ -15,6 +16,7 @@ import {
   RELATIVE_SEEK_SECONDS,
 } from "../../../shared/playback/controls.js";
 import { createLogger } from "../../../shared/logging/logger.js";
+import { LoopStatus } from "../../mpris/protocol.js";
 import {
   MprisOperationReasons,
   mprisOperationFailed,
@@ -23,15 +25,46 @@ import {
 } from "../../mpris/operationResult.js";
 import { resolveNextPlaybackRate } from "../../mpris/playbackRate.js";
 
+export const PlaybackCommandPhases = Object.freeze({
+  STARTED: "started",
+  COMPLETED: "completed",
+});
+
+const LOOP_STATUS_ORDER = Object.freeze([
+  LoopStatus.NONE,
+  LoopStatus.PLAYLIST,
+  LoopStatus.TRACK,
+]);
+
+/** Resolves the next MediaShell repeat mode without touching endpoint state. */
+export function resolveNextLoopStatus(loopStatus) {
+  const currentIndex = LOOP_STATUS_ORDER.indexOf(loopStatus);
+  return LOOP_STATUS_ORDER[
+    (currentIndex + 1 + LOOP_STATUS_ORDER.length) % LOOP_STATUS_ORDER.length
+  ];
+}
+
+/** Resolves the target player volume for one signed MediaShell volume step. */
+export function resolveVolumeTarget(currentVolume, delta) {
+  const volume = Number(currentVolume);
+  const step = Number(delta);
+  if (!Number.isFinite(volume) || !Number.isFinite(step)) return null;
+
+  const target = volume + step;
+  return step >= 0 ? Math.min(target, 1) : Math.max(target, 0);
+}
+
 const PLAYER_OPERATION_BY_ACTION = Object.freeze({
-  [PlaybackControlActions.TOGGLE_SHUFFLE]: (player) => player.toggleShuffle(),
+  [PlaybackControlActions.TOGGLE_SHUFFLE]: (player) =>
+    player.setShuffle(!player.shuffle),
   [PlaybackControlActions.PREVIOUS]: (player) => player.previous(),
   [PlaybackControlActions.PLAY]: (player) => player.play(),
   [PlaybackControlActions.PAUSE]: (player) => player.pause(),
   [PlaybackControlActions.PLAY_PAUSE]: (player) => player.playPause(),
   [PlaybackControlActions.STOP]: (player) => player.stop(),
   [PlaybackControlActions.NEXT]: (player) => player.next(),
-  [PlaybackControlActions.TOGGLE_REPEAT]: (player) => player.toggleLoop(),
+  [PlaybackControlActions.TOGGLE_REPEAT]: (player) =>
+    player.setLoopStatus(resolveNextLoopStatus(player.loopStatus)),
 });
 
 const SEEK_DIRECTION_BY_ACTION = Object.freeze({
@@ -127,14 +160,58 @@ export async function executePlaybackControlAction(player, action) {
 export default class PlaybackController {
   constructor(getActivePlayer) {
     this.getActivePlayer = getActivePlayer;
+    this.commandListeners = new Map();
+    this.nextCommandListenerId = 1;
+    this.nextCommandId = 1;
   }
 
   get activePlayer() {
     return this.getActivePlayer();
   }
 
-  execute(action, player = this.activePlayer) {
-    return executePlaybackControlAction(player, action);
+  onCommand(callback) {
+    if (typeof callback !== "function")
+      throw new TypeError("Playback command callback must be a function");
+
+    const listenerId = this.nextCommandListenerId++;
+    this.commandListeners.set(listenerId, callback);
+    return () => this.commandListeners.delete(listenerId);
+  }
+
+  emitCommand(phase, command, result = null) {
+    const event = Object.freeze({ phase, command, result });
+    for (const callback of [...this.commandListeners.values()]) {
+      try {
+        callback(event);
+      } catch (error) {
+        logger.errorOnce(
+          "command-listener",
+          "Playback command listener failed",
+          error,
+        );
+      }
+    }
+  }
+
+  execute(action, player = this.activePlayer, origin = null) {
+    const command = Object.freeze({
+      id: this.nextCommandId++,
+      action,
+      player,
+      origin,
+    });
+    this.emitCommand(PlaybackCommandPhases.STARTED, command);
+
+    return executePlaybackControlAction(player, action).then(
+      (result) => {
+        this.emitCommand(PlaybackCommandPhases.COMPLETED, command, result);
+        return result;
+      },
+      (error) => {
+        this.emitCommand(PlaybackCommandPhases.COMPLETED, command);
+        throw error;
+      },
+    );
   }
 
   setPosition(
@@ -154,7 +231,9 @@ export default class PlaybackController {
   increaseVolume(step, player = this.activePlayer) {
     if (!player)
       return mprisOperationUnsupported(MprisOperationReasons.MISSING_TARGET);
-    const volume = Math.min(player.volume + step, 1);
+    const volume = resolveVolumeTarget(player.volume, step);
+    if (volume === null)
+      return mprisOperationUnsupported(MprisOperationReasons.INVALID_ARGUMENT);
     return executePlayerOperation(player, "setVolume", (target) =>
       target.setVolume(volume),
     );
@@ -163,7 +242,9 @@ export default class PlaybackController {
   decreaseVolume(step, player = this.activePlayer) {
     if (!player)
       return mprisOperationUnsupported(MprisOperationReasons.MISSING_TARGET);
-    const volume = Math.max(player.volume - step, 0);
+    const volume = resolveVolumeTarget(player.volume, -step);
+    if (volume === null)
+      return mprisOperationUnsupported(MprisOperationReasons.INVALID_ARGUMENT);
     return executePlayerOperation(player, "setVolume", (target) =>
       target.setVolume(volume),
     );
@@ -178,6 +259,7 @@ export default class PlaybackController {
   }
 
   destroy() {
+    this.commandListeners.clear();
     this.getActivePlayer = null;
   }
 }
