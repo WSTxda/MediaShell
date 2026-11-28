@@ -26,6 +26,11 @@ import {
 } from "./presentation.js";
 import { isCancellationError } from "../../platform/gioErrors.js";
 import { createIcon, setGIcon } from "../icons.js";
+import {
+  connectReducedMotionChanged,
+  disconnectReducedMotionChanged,
+  prefersReducedMotion,
+} from "../accessibility/reducedMotion.js";
 
 const logger = createLogger("PopupArtwork");
 
@@ -48,6 +53,7 @@ export default class PopupArtwork {
     this.artworkLoadGeneration = 0;
     this.artworkLoadCancellable = null;
     this.playbackScaleTarget = null;
+    this.reducedMotionSignalId = null;
   }
 
   get settings() {
@@ -137,19 +143,34 @@ export default class PopupArtwork {
     });
     this.artworkFrame.set_pivot_point(0.5, 0.5);
     this.artworkFrame.set_child(this.artworkImage);
+    this.reducedMotionSignalId = connectReducedMotionChanged(
+      (reducedMotion) => {
+        if (!this.artworkFrame || !this.popupSurface) return;
+        this.syncPlaybackState(
+          this.player.playbackStatus,
+          false,
+          reducedMotion,
+        );
+      },
+    );
   }
 
-  syncPlaybackState(playbackStatus, animate = true) {
+  syncPlaybackState(
+    playbackStatus,
+    animate = true,
+    reducedMotion = prefersReducedMotion(),
+  ) {
     if (!this.artworkFrame) return;
 
     const targetScale =
-      playbackStatus === PlaybackStatus.PLAYING
+      reducedMotion || playbackStatus === PlaybackStatus.PLAYING
         ? 1
         : POPUP_ARTWORK_PAUSED_SCALE;
-    if (targetScale === this.playbackScaleTarget) return;
+    const immediate = !animate || reducedMotion;
+    if (targetScale === this.playbackScaleTarget && !immediate) return;
 
     this.playbackScaleTarget = targetScale;
-    if (!animate) {
+    if (immediate) {
       this.stopPlaybackScaleTransition();
       this.artworkFrame.set_scale(targetScale, targetScale);
       return;
@@ -309,6 +330,8 @@ export default class PopupArtwork {
 
   remove() {
     this.cancelArtworkLoad();
+    disconnectReducedMotionChanged(this.reducedMotionSignalId);
+    this.reducedMotionSignalId = null;
     this.loadedArtworkKey = null;
     this.loadedArtworkPixbuf = null;
     this.preparedArtwork = null;
