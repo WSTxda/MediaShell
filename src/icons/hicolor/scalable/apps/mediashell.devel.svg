@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg height="128px" viewBox="0 0 128 128" width="128px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <defs>
+        <filter id="a" height="100%" width="100%" x="0%" y="0%">
+            <feColorMatrix color-interpolation-filters="sRGB" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/>
+        </filter>
+        <linearGradient id="b" gradientUnits="userSpaceOnUse" x1="116" x2="20" y1="83" y2="103.5">
+            <stop offset="0" stop-color="#77767b"/>
+            <stop offset="0.120192" stop-color="#9a9996"/>
+            <stop offset="0.807692" stop-color="#9a9996"/>
+            <stop offset="0.923077" stop-color="#bfbebb"/>
+            <stop offset="1" stop-color="#77767b"/>
+        </linearGradient>
+        <linearGradient id="c" gradientUnits="userSpaceOnUse" x1="68" x2="68" y1="27.5" y2="92">
+            <stop offset="0" stop-color="#3d3846"/>
+            <stop offset="1" stop-color="#241f31"/>
+        </linearGradient>
+        <clipPath id="d">
+            <path d="m 0 0 h 128 v 128 h -128 z m 0 0"/>
+        </clipPath>
+        <image id="e" height="128" width="128" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABmJLR0QA/wD/AP+gvaeTAAAAlUlEQVR4nO3VWwmAQBQE0F1RFGWrmMEiljGVn/YxhJbYh+A5BWa4DNwQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID8YumA+1ifKS1hSnPox6F03GfE/Sx+2xy61gVoywB+zgB+rsaf2ipkfNHVugAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABW8DNkFCV5htxcAAAAASUVORK5CYII="/>
+        <image id="f" height="128" width="128" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABmJLR0QA/wD/AP+gvaeTAAACHUlEQVR4nO3YP2hdVRwH8O9JBAsdiosFIVSh0qGKdNRUKFJcg/jnpULBLk5xaqXg4NChmga1OAXEtS8hW6uIBDoXmrTFxSWLSbq0U8Cl7cs9Xd8TOmjJvU/y+Yy/C5ffvd8f5xxOAgAAAAAAAAAAAAAAAAAAAAAAjKPSdQP/1NtceKOkuVBL3kvySpLJ//qu5amLY/d94+aFrhsY1tu68kXS/FCfI3T+nbEZgN7W/FxSf+y6j/1mousGkqS3OX8uifA70PkKMLs9/1Gt+Smj55G/a83ZOvXajbuvfjPoqrf9oNND0if3F06XpvklyYtD5ccTKTO3T/Z/S5KNv+46yO2hzn7ux9sLb0/UZjXJwaHybimZXZteWhF8OzrZAnrb376V2vya0fBrreXz9ZN94beo9UPgp1tXXk/K70leGq6XUs7febf/s/Db1eoAzN7/bmo3dTU1h4frteSrten+98JvX2sD8MHGwsu1GawmOTLyoObqnemly8LvRisDMPPnpTcnJwc3kxwbrpeaxfVTKzvC786eD8D7a1/XpskfqTk++qRc2721NpfBoO51DzxbNxdBtdw49ODQZze/3HiysXlvLG4j96vWB6Ak/Z1HB86tf7j42NLfvbYG4GEpuV0n6uL6O8vXk5wR/njY8xCOHjkxsscLHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID/mae7YJboPLkrGAAAAABJRU5ErkJggg=="/>
+        <image id="g" height="128" width="128" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABmJLR0QA/wD/AP+gvaeTAAAB6ElEQVR4nO3Zv29NYQDG8edVJdFgQ1hZzK3B0oOJrRKDAdXJIvGHiMXeVikxGJqI1e0kymxhkrAYSEQE5TWIKPEjkV7nuPfzGc+5OefJyTe5J/cmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwN8o/b7B7NRS3bZ5LFs3bcnmkdGffeR9kqel5vbqpw8XjywcfNbvTXyzoe0BSTYl2VtLLoyMjD7qzTw42vagYdKFANbalpql3sz9qbaHDIuuBZAko6kbbi5Prxxve8gw6Ps7QJLmdyfvnH98b+z1y3O1lEv5PsgPn0pOHp6duNXXdUPuXwTwJ02S3J1+sKuUXE2ycc25j0lONXMTN9oYNgy6EMBXza8iKLWcnpwfv97WsEHWpQCSpFk+u7KzplzLjxGUemZy9sBiW8MGVdcCSJJmeWZlR61lMSLouy4GkHyJYE+t5UqSkTXHV2sp59+ObZ87dnnfu7bGDZKuBpAkzfL0w9211IV8H8H63mRuosvPoO+6+DvAV73J+fHnqeVkktW2xwyqLgeQJL1mfvxFreVEkjdtjxlEXQ8gSXqH5sdfbfxY9qfkcpIn+fIHEuvgf/r+a/p03V6frgsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAv/cZJpplHs8JhWgAAAAASUVORK5CYII="/>
+        <image id="h" height="128" width="128" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABmJLR0QA/wD/AP+gvaeTAAACX0lEQVR4nO3aMWtTURjG8ec9yU0JTnYQrEgXFwexm4OTZJHihxB1iaIFZ0mCfoKAQsGA4DcQEREq2EVHBVdFFzs41EVaab33dbiJUVCx6blJL/f/WzLl4eWc554cuJEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATI/NeoADyDbPXzkV6rYSGmnLkmzBGp5YI5MlmTT8tIbL5rJdq2cbIcnW0sT7czcfvZ318HsVZj3AAWI9KXw51+4FD69NfknSoqTkr99wJZIW3XS5Zv4mvXeh616uh4oC5ExS/frZdlfyjiZblyBZT4PlTuTZCkUBhpu/eaZ90qRb+w1zWccfLC9FmGsqKEBegKZ7WFGc9Qiy7FqEnKmoegFM+W/8CUmteLGhpZJcsKteAGlcgoV4kX4sXlaxKEBuVIJYGhGzCkUBKo4CVBwFqDgKUHEUoOIowNhuxKydiFmFogBjn+JFWcSsYlGAn/x5tCjztWhZBaMAQ1YLfUlphKhUnvUj5EwFBcj5/Ku78+Z+Z79BZrptF5+9jzHUNFAAyZVfAP3oy9WHcvU02UmQytQ9dOPJYJhZClUvwGjz30na/iYdP/xidT3zsOTSQNJH/ftGvyPpg7nfT91P164+frq1pa/DzFKUoBSvLAtmkurK3wYekdTU3tfFJW1L+ixpQ9J3UYBSGZWgqfy/AYn+f21+O0VUos2XKMCvTOPXwpOcAKNjvzSbL1GAP5l0TUq18QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACm5Qcao4Aj0iq6mQAAAABJRU5ErkJggg=="/>
+        <image id="i" height="128" width="128" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABmJLR0QA/wD/AP+gvaeTAAAC/0lEQVR4nO3aT29UVRzG8e/vQu81lgUJuiDigiILS4JU2bl2IxLKYroi4msQQhNX7EyB+AJcVtlIopVE4443AITNJCSgGAHjwlQXNYSW3uNielNtVKxzkvEw308ymVk9+Z2cZ+7M/QOSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmStidGPUBGAdDr9SdeXG9O1hUn6uD1Jtb31ZFoqvZBDTcb1pf2PKmW5q4cWh31wP8Hz0oBKmDi1Oz37zRVutBEO1VHoo5EE+2f3utI1FX7bR3tuXc/OfL5qAcftdILEED0eili7f5CE+2ZrZv9VwXoPj9XtZf6U0fmz5+PdtQLGZVq1AMMIYAG2LX2+OECpDPbDUgpzs7cu/Vh/tHKUWoBus1/9e3j998itr/5nZTSua/fuz6bb7SylFyAutfr94lYGDYsJT76rNevM8xVnBILUAGTwMHlR7tPAgeGDQxi/57JRyeGnqxApRUggAngIIMSZDt0B1iAQnQlCII3coUmOJorqyQlFgA2T1/3ZktMvJQtqyClFiC/YCyvBZRdgODHjGk5s4pRdAEicSNbWErXs2UVpOgCQFrKllTxZa6skhRdgF/2/vRFwN0MUd8trzx/NUNOcUotQAK48fHRNyHNDx2WqvfnrhxaG36s8pRYgASsbbzz1dWXlwMuDZG3cGxx5psskxWotAJ0m38H+A0Gp26vzeybj8TF/xB24dbUzAf8oVDjptTnASpgFzDN4K5gAJyavbe7qeJiE+uvPOV5gLs7d3D29OLha8AKjOc1ACjvCNBJwCrweOPVAny6tP/XHS/8PJ0i5iBdTnCbwQavQLodcDlF9J5Mrk6fXjz8w0bGWH7zO6UeAWDzmYCazZtDT1tPYvDTcYfNAlmAgsXGa5JBCSb4+zVt/f+QGPPNh/IL0Kn4583vdCUY29/8rZ6VAsC/X8vYf+slSZIkSZIkSZIkSZIkSZIkSZIkSZIkSZIkleJ3VbjAc993HaQAAAAASUVORK5CYII="/>
+        <image id="j" height="128" width="128" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABmJLR0QA/wD/AP+gvaeTAAACmUlEQVR4nO3ZTUtUYRjG8es+jRMzh2oXBFYEY6ILI1/aSKsW7WxVFG4UWkeFFERBERQoCH6N+gThVixBcCYTpF3b+gC+oHO3UEdIkWnmceY8w/+3OYuZc3PNnOs8Z+YcCQAAAAAAAAAAAAAAAAAAAAAAAAAAANGwdgdokklS3+vyC6XVKSu6LK3OrD0emW53sFjEXIBEUlfv85UxS/XJii4rupLUZQU9WB0f/tzugDFI2h2gQYmktPvZYuKymSOvms8OfKmkrY8VnxgLkEhKJfUUN9KXkq4e855ubW5OtTZWnGK7BJiks5L6S+OV33Ze61bwNEn3lv/aJaDoSorVjeTcTt/KndFf7Q6dZbGtACYpLynvZ2xarpOW+YJXkw8tyhWtmApwcPBLpfvfzaSHdezyaHBh6fZpB4tZfAV46+Vq1eZU3+XLZNU5ucf0OVsqli+m9sPv2rcfk5JG6t3RpZvDla8TpxUsdjEU4GDp7+kdXf8ps/f/O8BdH4eWly+Ejxa/mAqQ38ztvpF0qYEZFz239SpsrM6Q9QLUfvhdHlr9I+lJw4PMnt4qL10PlqxDxFKAvFluVnv3ABqV37VdnhH8I8sFqJ39V/rXUsnHAsy8N1hevBtgTseIoQB5lwW7oWOmd6FmdYKsFsAkdUkqScpLNhBwdshZ0ctqAaTDEpikhWBT3cPN6gBZLoC0f7fPd5IJSfOStpuYtS33+R3ZZIhgnSKrTwMPnvrd2N82m9MlbUmq7G+9yXkdI9fuACdwHZ7xIQqwLQ78EVldAaTDfwGhMlKCY2S5AFL4fBx8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1O8vj1V4PKjp27UAAAAASUVORK5CYII="/>
+        <clipPath id="k">
+            <rect height="128" width="128"/>
+        </clipPath>
+        <clipPath id="l">
+            <rect height="128" width="128"/>
+        </clipPath>
+        <mask id="m">
+            <g filter="url(#a)">
+                <g clip-path="url(#l)" filter="url(#a)">
+                    <g clip-path="url(#k)">
+                        <path d="m 115.859375 62 c -0.308594 2.445312 -1.175781 4.789062 -2.542969 6.84375 c -1.363281 2.054688 -3.179687 3.769531 -5.316406 5.003906 l -64 36.949219 c -10.667969 6.15625 -24 -1.539063 -24 -13.855469 v 4 c 0 12.316406 13.332031 20.011719 24 13.859375 l 64 -36.953125 c 2.722656 -1.574218 4.921875 -3.921875 6.320312 -6.738281 c 1.398438 -2.820313 1.933594 -5.988281 1.539063 -9.109375 z m 0 0" fill="url(#b)" fill-rule="evenodd"/>
+                        <path d="m 36.332031 9.003906 c 2.34375 0.054688 4.636719 0.699219 6.667969 1.871094 l 64 36.949219 c 2.128906 1.230469 3.894531 2.996093 5.121094 5.125 c 1.152344 1.996093 1.792968 4.242187 1.867187 6.539062 l 0.007813 0.460938 c 0 2.457031 -0.644532 4.871093 -1.875 7 c -1.148438 1.996093 -2.773438 3.671875 -4.726563 4.886719 l -0.394531 0.238281 l -31.964844 18.453125 h -0.003906 c -0.015625 0.007812 -0.039062 0.023437 -0.066406 0.039062 l -0.007813 0.003906 l -31.957031 18.453126 c -2.128906 1.230468 -4.542969 1.875 -7 1.875 s -4.871094 -0.648438 -7 -1.875 c -2.128906 -1.230469 -3.894531 -2.996094 -5.121094 -5.125 c -1.230468 -2.128907 -1.878906 -4.542969 -1.878906 -7 v -73.898438 c 0 -1.867188 0.375 -3.714844 1.097656 -5.433594 s 1.785156 -3.277344 3.121094 -4.582031 c 1.335938 -1.300781 2.917969 -2.328125 4.652344 -3.011719 c 1.628906 -0.640625 3.363281 -0.96875 5.109375 -0.972656 z m 0 0" fill="url(#c)"/>
+                        <g clip-path="url(#d)">
+                            <path d="m 36.332031 9.003906 c 2.34375 0.054688 4.636719 0.699219 6.667969 1.871094 l 64 36.949219 c 2.128906 1.230469 3.894531 2.996093 5.121094 5.125 c 1.152344 1.996093 1.792968 4.242187 1.867187 6.539062 l 0.007813 0.460938 c 0 2.457031 -0.644532 4.871093 -1.875 7 c -1.148438 1.996093 -2.773438 3.671875 -4.726563 4.886719 l -0.394531 0.238281 l -31.964844 18.453125 h -0.003906 c -0.015625 0.007812 -0.039062 0.023437 -0.066406 0.039062 l -0.007813 0.003906 l -31.957031 18.453126 c -2.128906 1.230468 -4.542969 1.875 -7 1.875 s -4.871094 -0.648438 -7 -1.875 c -2.128906 -1.230469 -3.894531 -2.996094 -5.121094 -5.125 c -1.230468 -2.128907 -1.878906 -4.542969 -1.878906 -7 v -73.898438 c 0 -1.867188 0.375 -3.714844 1.097656 -5.433594 s 1.785156 -3.277344 3.121094 -4.582031 c 1.335938 -1.300781 2.917969 -2.328125 4.652344 -3.011719 c 1.628906 -0.640625 3.363281 -0.96875 5.109375 -0.972656 z m 0 0" fill="none" stroke="#deddda" stroke-width="4"/>
+                        </g>
+                        <use xlink:href="#e"/>
+                        <use xlink:href="#f"/>
+                        <use xlink:href="#g"/>
+                        <use xlink:href="#h"/>
+                        <use xlink:href="#i"/>
+                        <use xlink:href="#j"/>
+                    </g>
+                </g>
+            </g>
+        </mask>
+        <mask id="n">
+            <g filter="url(#a)">
+                <rect fill-opacity="0.8" height="184.32" width="184.32" x="-28.16" y="-28.16"/>
+            </g>
+        </mask>
+        <linearGradient id="o" gradientTransform="matrix(0 0.37 -0.98462 0 295.38501 -30.360001)" gradientUnits="userSpaceOnUse" x1="300" x2="428" y1="235" y2="235">
+            <stop offset="0" stop-color="#f9f06b"/>
+            <stop offset="1" stop-color="#f5c211"/>
+        </linearGradient>
+        <clipPath id="p">
+            <rect height="128" width="128"/>
+        </clipPath>
+        <clipPath id="q">
+            <rect height="128" width="128"/>
+        </clipPath>
+    </defs>
+    <path d="m 115.859375 62 c -0.308594 2.445312 -1.175781 4.789062 -2.542969 6.84375 c -1.363281 2.054688 -3.179687 3.769531 -5.316406 5.003906 l -64 36.949219 c -10.667969 6.15625 -24 -1.539063 -24 -13.855469 v 4 c 0 12.316406 13.332031 20.011719 24 13.859375 l 64 -36.953125 c 2.722656 -1.574218 4.921875 -3.921875 6.320312 -6.738281 c 1.398438 -2.820313 1.933594 -5.988281 1.539063 -9.109375 z m 0 0" fill="url(#b)" fill-rule="evenodd"/>
+    <path d="m 36.332031 9.003906 c 2.34375 0.054688 4.636719 0.699219 6.667969 1.871094 l 64 36.949219 c 2.128906 1.230469 3.894531 2.996093 5.121094 5.125 c 1.152344 1.996093 1.792968 4.242187 1.867187 6.539062 l 0.007813 0.460938 c 0 2.457031 -0.644532 4.871093 -1.875 7 c -1.148438 1.996093 -2.773438 3.671875 -4.726563 4.886719 l -0.394531 0.238281 l -31.964844 18.453125 h -0.003906 c -0.015625 0.007812 -0.039062 0.023437 -0.066406 0.039062 l -0.007813 0.003906 l -31.957031 18.453126 c -2.128906 1.230468 -4.542969 1.875 -7 1.875 s -4.871094 -0.648438 -7 -1.875 c -2.128906 -1.230469 -3.894531 -2.996094 -5.121094 -5.125 c -1.230468 -2.128907 -1.878906 -4.542969 -1.878906 -7 v -73.898438 c 0 -1.867188 0.375 -3.714844 1.097656 -5.433594 s 1.785156 -3.277344 3.121094 -4.582031 c 1.335938 -1.300781 2.917969 -2.328125 4.652344 -3.011719 c 1.628906 -0.640625 3.363281 -0.96875 5.109375 -0.972656 z m 0 0" fill="url(#c)" stroke="#deddda" stroke-width="4"/>
+    <use xlink:href="#e"/>
+    <use xlink:href="#f"/>
+    <use xlink:href="#g"/>
+    <use xlink:href="#h"/>
+    <use xlink:href="#i"/>
+    <use xlink:href="#j"/>
+    <g mask="url(#m)">
+        <g clip-path="url(#q)">
+            <g mask="url(#n)">
+                <g clip-path="url(#p)">
+                    <path d="m 128 80.640625 v 47.359375 h -128 v -47.359375 z m 0 0" fill="url(#o)"/>
+                    <path d="m 13.308594 80.640625 l 47.355468 47.359375 h 21.214844 l -47.359375 -47.359375 z m 42.421875 0 l 47.363281 47.359375 h 21.214844 l -47.363282 -47.359375 z m 42.429687 0 l 29.839844 29.839844 v -21.210938 l -8.628906 -8.628906 z m -98.160156 7.90625 v 21.214844 l 18.238281 18.238281 h 21.214844 z m 0 0"/>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
