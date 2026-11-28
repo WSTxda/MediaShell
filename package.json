@@ -32,8 +32,8 @@
     "translations": "node scripts/dev.mjs translations"
   },
   "devDependencies": {
-    "acorn": "^8.18.0",
+    "acorn": "^8.19.0",
     "acorn-walk": "^8.3.5",
-    "prettier": "^3.9.8"
+    "prettier": "^3.10.1"
   }
 }
