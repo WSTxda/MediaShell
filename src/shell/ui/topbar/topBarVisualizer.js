@@ -21,6 +21,7 @@ import {
   prefersReducedMotion,
 } from "../accessibility/reducedMotion.js";
 import { placeActorAtIndex } from "../components/actorOrder.js";
+import { createIcon, setIconName } from "../icons.js";
 import {
   resolveVisualizerLevels,
   resolveVisualizerSpectrumOffsets,
@@ -82,6 +83,7 @@ export default class TopBarVisualizer {
     this.classicColumns = [];
     this.spectrumArea = null;
     this.vinylArea = null;
+    this.playbackIndicator = null;
     this.drawingColor = null;
     this.timeline = null;
     this.timelineFrameSignalId = null;
@@ -153,6 +155,18 @@ export default class TopBarVisualizer {
     this.vinylArea = createVinylArea(this.actor, (area) =>
       repaintVinyl(area, this.drawingColor, this.vinylAngleDegrees),
     );
+    this.playbackIndicator = createIcon(
+      {
+        xAlign: Clutter.ActorAlign.CENTER,
+        yAlign: Clutter.ActorAlign.CENTER,
+        reactive: false,
+        iconName: "media-playback-pause-symbolic",
+      },
+      "media-playback-pause-symbolic",
+    );
+    this.playbackIndicator.set_icon_size(VISUALIZER_HEIGHT);
+    this.syncPlaybackIndicator();
+    this.actor.add_child(this.playbackIndicator);
 
     this.timeline = Clutter.Timeline.new_for_actor(
       this.actor,
@@ -167,10 +181,9 @@ export default class TopBarVisualizer {
     this.actor.connect("notify::mapped", () => this.syncAnimation());
     this.actor.connect("style-changed", () => this.syncVisualizerColor());
     this.actor.connect("destroy", () => this.handleActorDestroyed());
-    this.reducedMotionSignalId = connectReducedMotionChanged(() => {
-      this.syncAnimation();
-      this.updateFrame();
-    });
+    this.reducedMotionSignalId = connectReducedMotionChanged((reducedMotion) =>
+      this.handleReducedMotionChanged(reducedMotion),
+    );
 
     this.activateStyleRenderer();
     this.syncVisualizerColor();
@@ -205,6 +218,7 @@ export default class TopBarVisualizer {
     this.playing = normalizedPlaying;
     if (this.actor)
       this.actor.opacity = this.playing ? ACTIVE_OPACITY : INACTIVE_OPACITY;
+    this.syncPlaybackIndicator();
     this.resetAnimationClock();
     this.syncAnimation();
     this.updateFrame();
@@ -215,17 +229,45 @@ export default class TopBarVisualizer {
     this.frameAccumulatorMilliseconds = 0;
   }
 
+  syncPlaybackIndicator() {
+    if (!this.playbackIndicator) return;
+    setIconName(
+      this.playbackIndicator,
+      this.playing
+        ? "media-playback-start-symbolic"
+        : "media-playback-pause-symbolic",
+    );
+  }
+
+  handleReducedMotionChanged(reducedMotion) {
+    this.stopAnimation();
+    this.resetAnimationClock();
+    this.vinylAngleDegrees = 0;
+    this.vinylRotationDegreesPerSecond = 0;
+    this.vinylArea?.set_rotation_angle(Clutter.RotateAxis.Z_AXIS, 0);
+    this.activateStyleRenderer(reducedMotion);
+    this.syncPlaybackIndicator();
+
+    if (!reducedMotion) {
+      this.updateFrame();
+      this.syncAnimation();
+    }
+  }
+
   /** Applies the active style definition without rebuilding renderer actors. */
-  activateStyleRenderer() {
+  activateStyleRenderer(reducedMotion = prefersReducedMotion()) {
     if (!this.actor) return;
 
     const { rendererKind, pivotY } = this.styleDefinition;
+    const vinylStyleActive = rendererKind === VisualizerRendererKinds.VINYL;
     const continuousBarsVisible =
+      !reducedMotion &&
       rendererKind === VisualizerRendererKinds.CONTINUOUS_BARS;
     const classicVisible =
-      rendererKind === VisualizerRendererKinds.SEGMENTED_BARS;
-    const spectrumVisible = rendererKind === VisualizerRendererKinds.SPECTRUM;
-    const vinylVisible = rendererKind === VisualizerRendererKinds.VINYL;
+      !reducedMotion && rendererKind === VisualizerRendererKinds.SEGMENTED_BARS;
+    const spectrumVisible =
+      !reducedMotion && rendererKind === VisualizerRendererKinds.SPECTRUM;
+    const vinylVisible = !reducedMotion && vinylStyleActive;
 
     configureContinuousBars(this.continuousBars, {
       visible: continuousBarsVisible,
@@ -234,10 +276,11 @@ export default class TopBarVisualizer {
     setClassicColumnsVisible(this.classicColumns, classicVisible);
     this.spectrumArea.visible = spectrumVisible;
     this.vinylArea.visible = vinylVisible;
-    this.actor.height = vinylVisible
+    this.playbackIndicator.visible = reducedMotion;
+    this.actor.height = vinylStyleActive
       ? VISUALIZER_VINYL_SIZE
       : VISUALIZER_HEIGHT;
-    if (!vinylVisible) this.vinylRotationDegreesPerSecond = 0;
+    if (!vinylStyleActive) this.vinylRotationDegreesPerSecond = 0;
 
     this.syncVisualizerColor();
     if (spectrumVisible) this.spectrumArea.queue_repaint();
@@ -426,6 +469,7 @@ export default class TopBarVisualizer {
     this.classicColumns = [];
     this.spectrumArea = null;
     this.vinylArea = null;
+    this.playbackIndicator = null;
     this.drawingColor = null;
     this.playing = false;
     this.vinylAngleDegrees = 0;

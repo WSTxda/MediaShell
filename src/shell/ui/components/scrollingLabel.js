@@ -89,8 +89,8 @@ class ScrollingLabel extends St.ScrollView {
       this.handleMappedLifecycleChange.bind(this),
     );
     // Reacts immediately to the user toggling the system's reduced-motion accessibility preference.
-    this.reducedMotionSignalId = connectReducedMotionChanged(() =>
-      this.handleReducedMotionChanged(),
+    this.reducedMotionSignalId = connectReducedMotionChanged((reducedMotion) =>
+      this.handleReducedMotionChanged(reducedMotion),
     );
     this.scrollCompletedSignalId = null;
     this.initializationSourceId = null;
@@ -140,9 +140,9 @@ class ScrollingLabel extends St.ScrollView {
   }
 
   /** Re-evaluates layout and scrolling when the system preference changes. */
-  handleReducedMotionChanged() {
+  handleReducedMotionChanged(reducedMotion) {
     if (!this.label) return;
-    this.updateLayoutAndScrolling();
+    this.updateLayoutAndScrolling(reducedMotion);
   }
 
   initializeScrollAnimation() {
@@ -218,18 +218,36 @@ class ScrollingLabel extends St.ScrollView {
   }
 
   removeScrollTransition(adjustment = this.get_hadjustment()) {
-    if (!this.scrollTransition) return;
-    if (this.scrollCompletedSignalId !== null) {
+    if (this.scrollTransition && this.scrollCompletedSignalId !== null) {
       this.scrollTransition.disconnect(this.scrollCompletedSignalId);
-      this.scrollCompletedSignalId = null;
     }
     adjustment?.remove_transition("scroll");
     this.scrollTransition = null;
+    this.scrollCompletedSignalId = null;
+  }
+
+  enterStaticPresentation() {
+    const adjustment = this.get_hadjustment();
+
+    this.removeScrollTransition(adjustment);
+    this.disconnectAdjustmentChangedSignal(adjustment);
+    this.clearAdjustmentInitializationSource();
+    this.clearCyclePauseSource();
+
+    if (this.animationMappedSignalId !== null) {
+      this.disconnect(this.animationMappedSignalId);
+      this.animationMappedSignalId = null;
+    }
+
+    this.cycleWidth = 0;
+    this.label.text = this.sourceText;
+    this.label.clutterText.ellipsize = Pango.EllipsizeMode.END;
+    adjustment.value = 0;
   }
 
   createScrollAnimation(adjustment) {
     if (prefersReducedMotion()) {
-      this.removeScrollTransition(adjustment);
+      this.enterStaticPresentation();
       return;
     }
 
@@ -318,20 +336,18 @@ class ScrollingLabel extends St.ScrollView {
     }
   }
 
-  updateLayoutAndScrolling() {
+  updateLayoutAndScrolling(reducedMotion = prefersReducedMotion()) {
+    if (reducedMotion) this.enterStaticPresentation();
+    else this.label.clutterText.ellipsize = Pango.EllipsizeMode.NONE;
+
     const [, naturalWidth] = this.label.get_preferred_width(-1);
     const measuredWidth = Math.max(this.label.width, naturalWidth);
     const availableWidth =
       this.labelWidth > 0 ? this.labelWidth : Math.max(0, this.width);
     const isLabelWider = measuredWidth > availableWidth && availableWidth > 0;
 
-    if (prefersReducedMotion()) {
-      this.removeScrollTransition();
-      this.label.clutterText.ellipsize = Pango.EllipsizeMode.END;
-      return;
-    }
-
-    if (isLabelWider && this.isScrolling) this.initializeScrollAnimation();
+    if (!reducedMotion && isLabelWider && this.isScrolling)
+      this.initializeScrollAnimation();
     if (this.isFixedWidth && this.labelWidth > 0) {
       this.labelBox.width = this.labelWidth;
       this.label.xAlign = Clutter.ActorAlign.CENTER;
@@ -347,15 +363,13 @@ class ScrollingLabel extends St.ScrollView {
 
   destroy() {
     const label = this.label;
-    if (!label) return;
 
     this.removeScrollTransition();
     this.disconnectAdjustmentChangedSignal();
 
-    if (this.labelShowSignalId !== null) {
+    if (label && this.labelShowSignalId !== null)
       label.disconnect(this.labelShowSignalId);
-      this.labelShowSignalId = null;
-    }
+    this.labelShowSignalId = null;
     if (this.mappedSignalId !== null) {
       this.disconnect(this.mappedSignalId);
       this.mappedSignalId = null;
