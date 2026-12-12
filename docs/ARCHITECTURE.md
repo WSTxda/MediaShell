@@ -11,7 +11,8 @@ MediaShell is organized around process boundaries and resource ownership. This d
 | `src/shared/`        | Toolkit-independent contracts and pure helpers shared by Shell and Preferences. |
 | `src/shell/`         | GNOME Shell runtime, MPRIS, media capabilities, integrations, and Shell UI.     |
 | `src/prefs/`         | GTK4/Libadwaita preferences UI and controllers.                                 |
-| `assets/`            | Metadata, schemas, resources, translations, and bundled assets.                 |
+| `src/metadata.json`  | GNOME Shell extension metadata.                                                 |
+| `assets/`            | Schemas, resources, translations, and bundled assets.                           |
 | `scripts/`, `tests/` | Development, validation, packaging, and behavioral/contract checks.             |
 
 `src/shared/` does not import Shell, GTK, Libadwaita, or other process-specific APIs. Shell and Preferences do not import each other; GSettings, compiled resources, and shared contracts are their common boundary.
