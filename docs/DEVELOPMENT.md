@@ -11,7 +11,7 @@ pnpm install
 pnpm env:doctor
 ```
 
-`env:doctor` checks the local development baseline, including the supported GNOME Shell range and Preferences requirements.
+`pnpm install` installs development dependencies; it does not install MediaShell into the GNOME session. Preserve the lockfile and use `pnpm install --frozen-lockfile` when validating the declared dependency state. `env:doctor` checks the local development baseline, including the supported GNOME Shell range and Preferences requirements.
 
 ## Commands
 
@@ -22,18 +22,22 @@ pnpm env:doctor
 | `pnpm test`          | Run behavioral and contract tests.                                                 |
 | `pnpm lint`          | Validate JavaScript syntax, imports, boundaries, entrypoints, and runtime API use. |
 | `pnpm check`         | Run the normal development gate, including tests and formatting.                   |
-| `pnpm check:all`     | Add dependency and native validation to the development gate.                      |
-| `pnpm format`        | Format maintained files with Prettier.                                             |
+| `pnpm check:all`     | Run dependency audits, signature checks, and native validation.                    |
+| `pnpm check:package` | Validate the existing canonical package in `dist/builds/`.                         |
+| `pnpm check:shexli`  | Run Shexli EGO analysis on the existing package.                                   |
+| `pnpm format`        | Run `prettier --write .` across the repository's configured scope.                 |
 | `pnpm build:debug`   | Validate and build a development package.                                          |
 | `pnpm build:force`   | Package without the normal validation gates.                                       |
-| `pnpm build:release` | Run release validation and build the release package.                              |
-| `pnpm ext:install`   | Install the current package.                                                       |
-| `pnpm ext:reinstall` | Build the debug profile and reinstall it.                                          |
+| `pnpm build:release` | Validate package, reproducibility, and EGO via Shexli.                             |
+| `pnpm ext:install`   | Install the current package into the user's GNOME environment.                     |
+| `pnpm ext:reinstall` | Build the debug profile and install it into the user's GNOME environment.          |
 | `pnpm ext:prefs`     | Open the installed Preferences window.                                             |
 | `pnpm shell:debug`   | Start the supported nested Shell development session.                              |
 | `pnpm translations`  | Update translation catalogs after source-string changes.                           |
 
-Build profiles write the canonical package under `dist/builds/`. `build:debug`, `build:force`, and `build:release` also accept `--install` when building and installing should be one operation.
+`pnpm check:shexli` requires an existing built package and a working `shexli` executable; it does not build the package. `pnpm check:all` runs a frozen dependency install and registry audits as part of its checks. `pnpm format` writes across the configured repository scope, so do not use it for a focused change; invoke Prettier only on the explicitly changed paths, then run `pnpm check`.
+
+Build profiles overwrite the canonical package under `dist/builds/`. The build script also removes legacy output directories and packages under `dist/`, then cleans its staging/packing directories; release validation cleans its release-work directories. Inspect these paths first if they may contain user artifacts. `build:debug`, `build:force`, and `build:release` accept `--install`, which also installs the extension into the user's GNOME environment. A local `build:release` creates and validates a package; it does not publish it. `pnpm ext:upload` performs the external EGO upload and requires explicit authorization.
 
 ## Source conventions
 
