@@ -115,6 +115,7 @@ export const SettingsKeys = Object.freeze({
   INTERACTIONS_MOUSE_ACTION_SCROLL_UP: "interactions-mouse-action-scroll-up",
   INTERACTIONS_MOUSE_ACTION_SCROLL_DOWN:
     "interactions-mouse-action-scroll-down",
+  INTERACTIONS_MOUSE_EXTRA_ACTIONS: "interactions-mouse-extra-actions",
 
   NATIVE_CONTROLS_HIDE: "native-controls-hide",
   NATIVE_CONTROLS_ENHANCE: "native-controls-enhance",

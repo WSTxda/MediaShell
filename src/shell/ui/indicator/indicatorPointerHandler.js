@@ -17,6 +17,7 @@ import Clutter from "gi://Clutter";
 import GLib from "gi://GLib";
 
 import { InputActions } from "../../../shared/input/types.js";
+import { isAdditionalMouseButton } from "../../../shared/input/mouseButtons.js";
 import { suspendPanelMenuPrimaryActivation } from "../../integrations/panelMenu.js";
 
 /**
@@ -27,6 +28,9 @@ export default class IndicatorPointerHandler {
     this.indicator = indicator;
     this.inputActions = inputActions;
     this.pointerActionCleanups = [];
+    this.additionalPointerActionCleanups = [];
+    this.disconnectAdditionalMouseActions = null;
+    this.pointerActors = [];
     this.primaryActivationTimeoutId = null;
     this.restoreDefaultPanelActivation = null;
   }
@@ -42,11 +46,20 @@ export default class IndicatorPointerHandler {
       this.indicator,
     );
 
-    for (const actor of [
+    this.pointerActors = [
       this.indicator.topBarSurface.topBarActionBoxBefore,
       this.indicator.topBarSurface.topBarActionBoxAfter,
-    ])
-      this.#installForActor(actor);
+    ];
+
+    for (const actor of this.pointerActors) this.#installForActor(actor);
+
+    if (typeof Clutter.ClickGesture !== "undefined") {
+      this.disconnectAdditionalMouseActions = this.interactions.subscribe(
+        "mouseExtraActions",
+        () => this.#installAdditionalMouseButtonGestures(),
+      );
+      this.#installAdditionalMouseButtonGestures();
+    }
   }
 
   #installForActor(actor) {
@@ -55,19 +68,32 @@ export default class IndicatorPointerHandler {
       // PanelMenu.Button primary activation to ClickGesture. Install explicit
       // gestures on the non-playback area only, so playback control buttons keep
       // ownership of their clicks without a hit-test.
-      this.#addMouseButtonGesture(actor, Clutter.BUTTON_PRIMARY, () =>
-        this.#handlePrimaryActivation(),
+      this.#addMouseButtonGesture(
+        actor,
+        Clutter.BUTTON_PRIMARY,
+        () => this.#handlePrimaryActivation(),
+        this.pointerActionCleanups,
       );
-      this.#addMouseButtonGesture(actor, Clutter.BUTTON_MIDDLE, () => {
-        const mouseAction = this.interactions.mouseActionMiddle;
-        if (mouseAction !== InputActions.NONE)
-          this.#executeInputAction(mouseAction);
-      });
-      this.#addMouseButtonGesture(actor, Clutter.BUTTON_SECONDARY, () => {
-        const mouseAction = this.interactions.mouseActionRight;
-        if (mouseAction !== InputActions.NONE)
-          this.#executeInputAction(mouseAction);
-      });
+      this.#addMouseButtonGesture(
+        actor,
+        Clutter.BUTTON_MIDDLE,
+        () => {
+          const mouseAction = this.interactions.mouseActionMiddle;
+          if (mouseAction !== InputActions.NONE)
+            this.#executeInputAction(mouseAction);
+        },
+        this.pointerActionCleanups,
+      );
+      this.#addMouseButtonGesture(
+        actor,
+        Clutter.BUTTON_SECONDARY,
+        () => {
+          const mouseAction = this.interactions.mouseActionRight;
+          if (mouseAction !== InputActions.NONE)
+            this.#executeInputAction(mouseAction);
+        },
+        this.pointerActionCleanups,
+      );
     } else {
       // Shell releases without Clutter.ClickGesture: fall back to
       // button-press-event / scroll-event signals, still propagated by
@@ -80,11 +106,15 @@ export default class IndicatorPointerHandler {
           return Clutter.EVENT_STOP;
         }
 
-        let mouseAction;
+        let mouseAction = InputActions.NONE;
         if (mouseButton === Clutter.BUTTON_MIDDLE) {
           mouseAction = this.interactions.mouseActionMiddle;
         } else if (mouseButton === Clutter.BUTTON_SECONDARY) {
           mouseAction = this.interactions.mouseActionRight;
+        } else if (isAdditionalMouseButton(mouseButton)) {
+          mouseAction =
+            this.interactions.mouseExtraActions[String(mouseButton)] ??
+            InputActions.NONE;
         }
 
         if (mouseAction === InputActions.NONE) return Clutter.EVENT_PROPAGATE;
@@ -123,16 +153,53 @@ export default class IndicatorPointerHandler {
     this.pointerActionCleanups.push(() => actor.disconnect(signalId));
   }
 
-  #addMouseButtonGesture(actor, mouseButton, callback) {
+  #addMouseButtonGesture(actor, mouseButton, callback, cleanups) {
     const gesture = new Clutter.ClickGesture();
     gesture.set_required_button(mouseButton);
     gesture.set_recognize_on_press(true);
     const signalId = gesture.connect("recognize", callback);
     actor.add_action(gesture);
-    this.pointerActionCleanups.push(() => {
+    cleanups.push(() => {
       gesture.disconnect(signalId);
       actor.remove_action(gesture);
     });
+  }
+
+  #installAdditionalMouseButtonGestures() {
+    for (const cleanup of this.additionalPointerActionCleanups
+      .splice(0)
+      .reverse())
+      cleanup();
+
+    for (const actor of this.pointerActors) {
+      for (const [buttonId, action] of Object.entries(
+        this.interactions.mouseExtraActions,
+      )) {
+        const mouseButton = Number(buttonId);
+        if (
+          !isAdditionalMouseButton(mouseButton) ||
+          action === InputActions.NONE
+        )
+          continue;
+
+        this.#addAdditionalMouseButtonGesture(actor, mouseButton);
+      }
+    }
+  }
+
+  #addAdditionalMouseButtonGesture(actor, mouseButton) {
+    this.#addMouseButtonGesture(
+      actor,
+      mouseButton,
+      () => {
+        const mouseAction =
+          this.interactions.mouseExtraActions[String(mouseButton)] ??
+          InputActions.NONE;
+        if (mouseAction !== InputActions.NONE)
+          this.#executeInputAction(mouseAction);
+      },
+      this.additionalPointerActionCleanups,
+    );
   }
 
   #handlePrimaryActivation() {
@@ -165,6 +232,12 @@ export default class IndicatorPointerHandler {
   }
 
   destroy() {
+    this.disconnectAdditionalMouseActions?.();
+    this.disconnectAdditionalMouseActions = null;
+    for (const cleanup of this.additionalPointerActionCleanups
+      .splice(0)
+      .reverse())
+      cleanup();
     for (const cleanup of this.pointerActionCleanups.splice(0).reverse())
       cleanup();
     if (this.primaryActivationTimeoutId !== null) {
@@ -173,6 +246,7 @@ export default class IndicatorPointerHandler {
     }
     this.restoreDefaultPanelActivation?.();
     this.restoreDefaultPanelActivation = null;
+    this.pointerActors = [];
     this.inputActions = null;
     this.indicator = null;
   }

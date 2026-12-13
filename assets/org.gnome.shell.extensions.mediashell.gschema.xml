@@ -278,6 +278,9 @@
          enum="org.gnome.shell.extensions.mediashell.input-actions">
       <default>'volume-down'</default>
     </key>
+    <key name="interactions-mouse-extra-actions" type="a{s(su)}">
+      <default>{}</default>
+    </key>
 
     <!-- Others -->
     <key name="native-controls-hide" type="b">

@@ -947,40 +947,85 @@
       <object class="AdwPreferencesGroup">
         <property name="title" translatable="yes">Mouse Actions</property>
         <property name="description" translatable="yes">Assign actions to clicks and scrolling on the top bar indicator</property>
+        <property name="header-suffix">
+          <object class="GtkButton" id="btn-interactions-add-mouse-button">
+            <property name="halign">2</property>
+            <property name="valign">3</property>
+            <style>
+              <class name="suggested-action"/>
+            </style>
+            <child>
+              <object class="AdwButtonContent">
+                <property name="label" translatable="yes">Add…</property>
+                <property name="icon-name">list-add-symbolic</property>
+              </object>
+            </child>
+          </object>
+        </property>
         <child>
-          <object class="AdwComboRow" id="cr-interactions-left-click">
-            <property name="title" translatable="yes">Left click / tap</property>
-            <property name="model">model-input-actions</property>
+          <object class="AdwExpanderRow" id="er-interactions-mouse-actions">
+            <property name="title" translatable="yes">Action Assignments</property>
+            <property name="subtitle" translatable="yes">Configure each mouse action</property>
+            <property name="expanded">false</property>
+            <child>
+              <object class="AdwComboRow" id="cr-interactions-left-click">
+                <property name="title" translatable="yes">Left click / tap</property>
+                <property name="model">model-input-actions</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cr-interactions-middle-click">
+                <property name="title" translatable="yes">Middle click</property>
+                <property name="model">model-input-actions</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cr-interactions-right-click">
+                <property name="title" translatable="yes">Right click</property>
+                <property name="model">model-input-actions</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cr-interactions-double-click">
+                <property name="title" translatable="yes">Double click / tap</property>
+                <property name="model">model-input-actions</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cr-interactions-scroll-up">
+                <property name="title" translatable="yes">Scroll up</property>
+                <property name="model">model-input-actions</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cr-interactions-scroll-down">
+                <property name="title" translatable="yes">Scroll down</property>
+                <property name="model">model-input-actions</property>
+              </object>
+            </child>
           </object>
         </child>
         <child>
-          <object class="AdwComboRow" id="cr-interactions-middle-click">
-            <property name="title" translatable="yes">Middle click</property>
-            <property name="model">model-input-actions</property>
+          <object class="AdwActionRow" id="ar-interactions-mouse-actions-overview">
+            <property name="title" translatable="yes">Actions Overview</property>
+            <property name="subtitle" translatable="yes">View all assigned actions</property>
+            <property name="activatable">false</property>
+            <property name="selectable">false</property>
+            <child type="suffix">
+              <object class="GtkButton" id="btn-interactions-mouse-actions-overview">
+                <property name="label" translatable="yes">View</property>
+                <property name="valign">3</property>
+              </object>
+            </child>
           </object>
         </child>
         <child>
-          <object class="AdwComboRow" id="cr-interactions-right-click">
-            <property name="title" translatable="yes">Right click</property>
-            <property name="model">model-input-actions</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwComboRow" id="cr-interactions-double-click">
-            <property name="title" translatable="yes">Double click / tap</property>
-            <property name="model">model-input-actions</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwComboRow" id="cr-interactions-scroll-up">
-            <property name="title" translatable="yes">Scroll up</property>
-            <property name="model">model-input-actions</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwComboRow" id="cr-interactions-scroll-down">
-            <property name="title" translatable="yes">Scroll down</property>
-            <property name="model">model-input-actions</property>
+          <object class="AdwButtonRow" id="br-interactions-reset-mouse-actions">
+            <property name="title" translatable="yes">Reset Mouse Actions</property>
+            <property name="start-icon-name">edit-clear-symbolic</property>
+            <style>
+              <class name="destructive-action"/>
+            </style>
           </object>
         </child>
       </object>

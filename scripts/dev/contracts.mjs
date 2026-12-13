@@ -38,6 +38,7 @@ import {
   TOP_BAR_ELEMENT_ORDER_DEFAULT,
 } from "../../src/shared/settings/contract.js";
 import { InputActions } from "../../src/shared/input/types.js";
+import { ADDITIONAL_MOUSE_BUTTON_SETTING_TYPE } from "../../src/shared/input/mouseButtons.js";
 import { PlaybackControlModes } from "../../src/shared/playback/surfaces.js";
 import { TopBarElementIds } from "../../src/shared/ui/topBar.js";
 import { VisualizerStyles } from "../../src/shell/ui/components/visualizer/types.js";
@@ -53,6 +54,7 @@ const EXPECTED_READ_METHODS = Object.freeze({
   u: "get_uint",
   as: "get_strv",
   enum: "get_enum",
+  [ADDITIONAL_MOUSE_BUTTON_SETTING_TYPE]: "get_value",
 });
 
 const BINDING_WIDGET_CLASSES = Object.freeze({
