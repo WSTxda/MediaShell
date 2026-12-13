@@ -121,6 +121,46 @@ function shortcutRowId(actionId) {
   return `ar-interactions-shortcut-${actionId}`;
 }
 
+function createInputCaptureDialog(title, confirmLabel, contentHeight) {
+  const dialog = new Adw.Dialog({
+    title,
+    content_width: SHORTCUT_DIALOG_WIDTH,
+    content_height: contentHeight,
+  });
+  const toolbarView = new Adw.ToolbarView();
+  const headerBar = new Adw.HeaderBar({
+    show_start_title_buttons: false,
+    show_end_title_buttons: false,
+  });
+  const cancelButton = new Gtk.Button({ label: _("Cancel") });
+  const confirmButton = new Gtk.Button({
+    label: confirmLabel,
+    sensitive: false,
+  });
+  confirmButton.add_css_class(PreferencesStyleClasses.SUGGESTED_ACTION);
+
+  headerBar.pack_start(cancelButton);
+  headerBar.pack_end(confirmButton);
+  toolbarView.add_top_bar(headerBar);
+  dialog.default_widget = confirmButton;
+  cancelButton.connect("clicked", () => dialog.close());
+
+  const captureBox = new Gtk.Box({
+    orientation: Gtk.Orientation.VERTICAL,
+    spacing: 20,
+    margin_start: 24,
+    margin_end: 24,
+    margin_top: 24,
+    margin_bottom: 24,
+    valign: Gtk.Align.CENTER,
+    focusable: true,
+  });
+  toolbarView.set_content(captureBox);
+  dialog.set_child(toolbarView);
+
+  return { dialog, captureBox, confirmButton };
+}
+
 /**
  * Drives the keyboard and mouse interaction preferences.
  */
@@ -238,43 +278,16 @@ export default class InteractionsPageController {
 
     this.dismissActiveShortcutEditor();
 
-    const dialog = new Adw.Dialog({
-      title: this.actionCopy[definition.id].title,
-      content_width: SHORTCUT_DIALOG_WIDTH,
-      content_height: 240,
-    });
-    const toolbarView = new Adw.ToolbarView();
-    const headerBar = new Adw.HeaderBar({
-      show_start_title_buttons: false,
-      show_end_title_buttons: false,
-    });
-    const cancelButton = new Gtk.Button({ label: _("Cancel") });
-    const confirmButton = new Gtk.Button({
-      label: _("Set"),
-      sensitive: false,
-    });
-    confirmButton.add_css_class(PreferencesStyleClasses.SUGGESTED_ACTION);
-
-    headerBar.pack_start(cancelButton);
-    headerBar.pack_end(confirmButton);
-    toolbarView.add_top_bar(headerBar);
-    dialog.default_widget = confirmButton;
-
-    const captureBox = new Gtk.Box({
-      orientation: Gtk.Orientation.VERTICAL,
-      spacing: 20,
-      margin_start: 24,
-      margin_end: 24,
-      margin_top: 24,
-      margin_bottom: 24,
-      focusable: true,
-    });
+    const { dialog, captureBox, confirmButton } = createInputCaptureDialog(
+      this.actionCopy[definition.id].title,
+      _("Set"),
+      240,
+    );
     const promptLabel = new Gtk.Label({
       label: _("Press a shortcut"),
       halign: Gtk.Align.CENTER,
     });
     promptLabel.add_css_class("title-3");
-    captureBox.append(promptLabel);
 
     const shortcutLabel = new Gtk.ShortcutLabel({
       accelerator: "",
@@ -291,15 +304,13 @@ export default class InteractionsPageController {
     const inputStack = new Gtk.Stack({
       halign: Gtk.Align.CENTER,
       valign: Gtk.Align.CENTER,
-      vexpand: true,
       transition_type: Gtk.StackTransitionType.CROSSFADE,
     });
     inputStack.add_named(shortcutIcon, "prompt");
     inputStack.add_named(shortcutLabel, "shortcut");
     inputStack.set_visible_child_name("prompt");
+    captureBox.append(promptLabel);
     captureBox.append(inputStack);
-    toolbarView.set_content(captureBox);
-    dialog.set_child(toolbarView);
 
     const keyController = new Gtk.EventControllerKey({
       propagation_phase: Gtk.PropagationPhase.CAPTURE,
@@ -318,7 +329,6 @@ export default class InteractionsPageController {
       cleanedUp: false,
     };
     this.activeEditorSession = session;
-    cancelButton.connect("clicked", () => dialog.close());
     confirmButton.connect("clicked", () => this.saveShortcut(session));
     session.keyPressedSignalId = keyController.connect(
       "key-pressed",
@@ -354,13 +364,11 @@ export default class InteractionsPageController {
     let mask = state & Gtk.accelerator_get_default_mod_mask();
     mask &= ~Gdk.ModifierType.LOCK_MASK;
 
-    if (
-      !mask &&
-      (keyval === Gdk.KEY_Escape ||
-        keyval === Gdk.KEY_Return ||
-        keyval === Gdk.KEY_KP_Enter)
-    ) {
-      return Gdk.EVENT_PROPAGATE;
+    if (!mask && keyval === Gdk.KEY_Escape) return Gdk.EVENT_PROPAGATE;
+
+    if (!mask && (keyval === Gdk.KEY_Return || keyval === Gdk.KEY_KP_Enter)) {
+      if (session.pendingAccelerator !== null) this.saveShortcut(session);
+      return Gdk.EVENT_STOP;
     }
 
     if (!mask && keyval === Gdk.KEY_BackSpace) return Gdk.EVENT_STOP;
@@ -650,36 +658,11 @@ export default class InteractionsPageController {
 
     this.dismissActiveMouseButtonCapture();
 
-    const dialog = new Adw.Dialog({
-      title: _("Add Mouse Button"),
-      content_width: SHORTCUT_DIALOG_WIDTH,
-      content_height: 320,
-    });
-    const toolbarView = new Adw.ToolbarView();
-    const headerBar = new Adw.HeaderBar({
-      show_start_title_buttons: false,
-      show_end_title_buttons: false,
-    });
-    const cancelButton = new Gtk.Button({ label: _("Cancel") });
-    const confirmButton = new Gtk.Button({
-      label: _("Add"),
-      sensitive: false,
-    });
-    confirmButton.add_css_class(PreferencesStyleClasses.SUGGESTED_ACTION);
-    headerBar.pack_start(cancelButton);
-    headerBar.pack_end(confirmButton);
-    toolbarView.add_top_bar(headerBar);
-    dialog.default_widget = confirmButton;
-
-    const captureBox = new Gtk.Box({
-      orientation: Gtk.Orientation.VERTICAL,
-      spacing: 20,
-      margin_start: 24,
-      margin_end: 24,
-      margin_top: 24,
-      margin_bottom: 24,
-      valign: Gtk.Align.CENTER,
-    });
+    const { dialog, captureBox, confirmButton } = createInputCaptureDialog(
+      _("Add Mouse Button"),
+      _("Add"),
+      320,
+    );
     const captureArea = new Gtk.Box({
       orientation: Gtk.Orientation.VERTICAL,
       spacing: 20,
@@ -711,8 +694,6 @@ export default class InteractionsPageController {
     captureArea.append(buttonIcon);
     captureBox.append(captureArea);
     captureBox.append(nameGroup);
-    toolbarView.set_content(captureBox);
-    dialog.set_child(toolbarView);
 
     const buttonGesture = new Gtk.GestureClick();
     buttonGesture.set_button(0);
@@ -723,6 +704,7 @@ export default class InteractionsPageController {
       dialog,
       captureArea,
       nameEntry,
+      nameGroup,
       promptLabel,
       confirmButton,
       buttonGesture,
@@ -732,12 +714,15 @@ export default class InteractionsPageController {
     };
     this.activeMouseButtonCapture = session;
 
-    cancelButton.connect("clicked", () => dialog.close());
     confirmButton.connect("clicked", () =>
       this.saveMouseButtonBinding(session),
     );
     session.buttonPressedSignalId = buttonGesture.connect("pressed", () => {
-      if (this.activeMouseButtonCapture !== session) return;
+      if (
+        this.activeMouseButtonCapture !== session ||
+        session.buttonId !== null
+      )
+        return;
 
       const button = buttonGesture.get_current_button();
       if (!isAdditionalMouseButton(button)) return;
@@ -785,6 +770,8 @@ export default class InteractionsPageController {
   rejectDuplicateMouseButton(session, buttonId) {
     session.buttonId = null;
     session.confirmButton.sensitive = false;
+    session.nameEntry.text = "";
+    session.nameGroup.visible = false;
     session.promptLabel.label = _(
       "Mouse button %s is already configured",
     ).format(buttonId);
