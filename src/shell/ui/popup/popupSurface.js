@@ -40,7 +40,13 @@ const logger = createLogger("PopupSurface");
 export default class PopupSurface {
   constructor(
     indicator,
-    { artworkService, desktopAppResolver, playbackController, popupSettings },
+    {
+      artworkService,
+      desktopAppResolver,
+      playbackController,
+      inputActions,
+      popupSettings,
+    },
   ) {
     this.indicator = indicator;
     this.settings = popupSettings;
@@ -65,7 +71,7 @@ export default class PopupSurface {
 
     this.playerSelector = new PopupPlayerSelector(this, desktopAppResolver);
     this.artwork = new PopupArtwork(this, artworkService);
-    this.trackInformation = new PopupTrackInformation(this);
+    this.trackInformation = new PopupTrackInformation(this, inputActions);
     this.progressBar = new PopupProgressBar(this, playbackController);
     this.playbackControls = new PopupPlaybackControls(this, playbackController);
     this.volumeControl = new PopupVolumeControl(this, playbackController);

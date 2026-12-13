@@ -56,7 +56,10 @@ class MediaShellIndicator extends PanelMenu.Button {
       topBarSettings: settings.topBar,
     };
     this.topBarSurface = new TopBarSurface(this, surfaceDependencies);
-    this.popupSurface = new PopupSurface(this, surfaceDependencies);
+    this.popupSurface = new PopupSurface(this, {
+      ...surfaceDependencies,
+      inputActions,
+    });
     this.pointerHandler = new IndicatorPointerHandler(this, inputActions);
     this.connectPlayerPropertyListeners();
     this.reconcileSurfacesNow(PlayerSurfaceUpdates.ALL);
