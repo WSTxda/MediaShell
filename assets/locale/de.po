@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MediaShell 3.0.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-19 02:00-0300\n"
+"POT-Creation-Date: 2026-12-13 22:46-0300\n"
 "PO-Revision-Date: 2026-07-29 13:14-0300\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -30,93 +30,87 @@ msgstr "Spenden"
 msgid "Developed By"
 msgstr "Entwickelt von"
 
-#: assets/ui/prefs.ui:49 assets/ui/prefs.ui:307 assets/ui/prefs.ui:652
-#: assets/ui/prefs.ui:1317
 #: src/prefs/controllers/interactionsPageController.js:67
-#: src/shell/media/playback/accessibility.js:41
+#: src/shell/media/playback/accessibility.js:41 assets/ui/prefs.ui:49
+#: assets/ui/prefs.ui:312 assets/ui/prefs.ui:667 assets/ui/prefs.ui:1332
 msgid "Shuffle"
 msgstr "Zufall"
 
-#: assets/ui/prefs.ui:59 assets/ui/prefs.ui:317 assets/ui/prefs.ui:669
-#: assets/ui/prefs.ui:1318
 #: src/prefs/controllers/interactionsPageController.js:71
-#: src/shell/media/playback/accessibility.js:43
+#: src/shell/media/playback/accessibility.js:43 assets/ui/prefs.ui:59
+#: assets/ui/prefs.ui:322 assets/ui/prefs.ui:684 assets/ui/prefs.ui:1333
 msgid "Seek Backward"
 msgstr "Zurückspulen"
 
-#: assets/ui/prefs.ui:69 assets/ui/prefs.ui:327 assets/ui/prefs.ui:686
-#: assets/ui/prefs.ui:1319
 #: src/prefs/controllers/interactionsPageController.js:75
-#: src/shell/media/playback/accessibility.js:45
+#: src/shell/media/playback/accessibility.js:45 assets/ui/prefs.ui:69
+#: assets/ui/prefs.ui:332 assets/ui/prefs.ui:701 assets/ui/prefs.ui:1334
 msgid "Previous Track"
 msgstr "Vorheriger Titel"
 
-#: assets/ui/prefs.ui:79 assets/ui/prefs.ui:337 assets/ui/prefs.ui:703
-#: assets/ui/prefs.ui:1320
 #: src/prefs/controllers/interactionsPageController.js:79
-#: src/shell/media/playback/accessibility.js:50
+#: src/shell/media/playback/accessibility.js:50 assets/ui/prefs.ui:79
+#: assets/ui/prefs.ui:342 assets/ui/prefs.ui:718 assets/ui/prefs.ui:1335
 msgid "Play / Pause"
 msgstr "Wiedergabe / Pause"
 
-#: assets/ui/prefs.ui:89 assets/ui/prefs.ui:347 assets/ui/prefs.ui:720
-#: assets/ui/prefs.ui:1321
 #: src/prefs/controllers/interactionsPageController.js:83
-#: src/shell/media/playback/accessibility.js:52
+#: src/shell/media/playback/accessibility.js:52 assets/ui/prefs.ui:89
+#: assets/ui/prefs.ui:352 assets/ui/prefs.ui:735 assets/ui/prefs.ui:1336
 msgid "Next Track"
 msgstr "Nächster Titel"
 
-#: assets/ui/prefs.ui:99 assets/ui/prefs.ui:357 assets/ui/prefs.ui:737
-#: assets/ui/prefs.ui:1322
 #: src/prefs/controllers/interactionsPageController.js:87
-#: src/shell/media/playback/accessibility.js:54
+#: src/shell/media/playback/accessibility.js:54 assets/ui/prefs.ui:99
+#: assets/ui/prefs.ui:362 assets/ui/prefs.ui:752 assets/ui/prefs.ui:1337
 msgid "Seek Forward"
 msgstr "Vorspulen"
 
-#: assets/ui/prefs.ui:109 assets/ui/prefs.ui:367 assets/ui/prefs.ui:754
-#: assets/ui/prefs.ui:1323
 #: src/prefs/controllers/interactionsPageController.js:90
-#: src/shell/media/playback/accessibility.js:62
+#: src/shell/media/playback/accessibility.js:62 assets/ui/prefs.ui:109
+#: assets/ui/prefs.ui:372 assets/ui/prefs.ui:769 assets/ui/prefs.ui:1338
 msgid "Repeat"
 msgstr "Wiederholung"
 
-#: assets/ui/prefs.ui:771 assets/ui/prefs.ui:1324
 #: src/prefs/controllers/interactionsPageController.js:91
-#: src/shell/ui/popup/popupVolumeControl.js:136
+#: src/shell/ui/popup/popupVolumeControl.js:136 assets/ui/prefs.ui:786
+#: assets/ui/prefs.ui:1339
 msgid "Volume Up"
 msgstr "Lautstärke erhöhen"
 
-#: assets/ui/prefs.ui:788 assets/ui/prefs.ui:1325
 #: src/prefs/controllers/interactionsPageController.js:92
+#: assets/ui/prefs.ui:803 assets/ui/prefs.ui:1340
 msgid "Volume Down"
 msgstr "Lautstärke verringern"
 
-#: assets/ui/prefs.ui:805 assets/ui/prefs.ui:1326
 #: src/prefs/controllers/interactionsPageController.js:94
+#: assets/ui/prefs.ui:820 assets/ui/prefs.ui:1341
 msgid "Switch Audio Output"
 msgstr "Audioausgabe wechseln"
 
-#: assets/ui/prefs.ui:4 assets/ui/prefs.ui:822 assets/ui/prefs.ui:1327
-#: src/prefs/controllers/interactionsPageController.js:97
+#: src/prefs/controllers/interactionsPageController.js:97 assets/ui/prefs.ui:4
+#: assets/ui/prefs.ui:837 assets/ui/prefs.ui:1342
 msgid "Popup"
 msgstr "Pop-up"
 
-#: assets/ui/prefs.ui:839 assets/ui/prefs.ui:1328
 #: src/prefs/controllers/interactionsPageController.js:99
+#: assets/ui/prefs.ui:854 assets/ui/prefs.ui:1343
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: assets/ui/prefs.ui:856 assets/ui/prefs.ui:1329
 #: src/prefs/controllers/interactionsPageController.js:103
+#: src/shell/ui/popup/popupTrackInformation.js:173 assets/ui/prefs.ui:871
+#: assets/ui/prefs.ui:1344
 msgid "Open App"
 msgstr "App öffnen"
 
-#: assets/ui/prefs.ui:873 assets/ui/prefs.ui:1330
 #: src/prefs/controllers/interactionsPageController.js:106
+#: assets/ui/prefs.ui:888 assets/ui/prefs.ui:1345
 msgid "Quit App"
 msgstr "App beenden"
 
-#: assets/ui/prefs.ui:890 assets/ui/prefs.ui:1331
 #: src/prefs/controllers/interactionsPageController.js:107
+#: assets/ui/prefs.ui:905 assets/ui/prefs.ui:1346
 msgid "Switch App"
 msgstr "App wechseln"
 
@@ -128,8 +122,8 @@ msgstr "Wiedergabe"
 msgid "Audio"
 msgstr "Audio"
 
-#: assets/ui/prefs.ui:245 assets/ui/prefs.ui:543
 #: src/prefs/controllers/interactionsPageController.js:115
+#: assets/ui/prefs.ui:250 assets/ui/prefs.ui:553
 msgid "Apps"
 msgstr "Apps"
 
@@ -137,65 +131,125 @@ msgstr "Apps"
 msgid "Interface"
 msgstr "Oberfläche"
 
-#: src/prefs/controllers/interactionsPageController.js:201
-#: src/prefs/controllers/interactionsPageController.js:472
-#: src/prefs/controllers/interactionsPageController.js:508
-#: src/prefs/controllers/othersPageController.js:327
-msgid "Reset"
-msgstr "Zurücksetzen"
-
-#: src/prefs/controllers/interactionsPageController.js:250
-#: src/prefs/controllers/interactionsPageController.js:471
-#: src/prefs/controllers/interactionsPageController.js:507
-#: src/prefs/controllers/interactionsPageController.js:649
+#: src/prefs/controllers/interactionsPageController.js:135
+#: src/prefs/controllers/interactionsPageController.js:485
 #: src/prefs/controllers/othersPageController.js:238
 #: src/prefs/controllers/othersPageController.js:403
 #: src/prefs/widgets/blockedAppChooserDialog.js:67
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: assets/ui/prefs.ui:660 assets/ui/prefs.ui:677 assets/ui/prefs.ui:694
-#: assets/ui/prefs.ui:711 assets/ui/prefs.ui:728 assets/ui/prefs.ui:745
-#: assets/ui/prefs.ui:762 assets/ui/prefs.ui:779 assets/ui/prefs.ui:796
-#: assets/ui/prefs.ui:813 assets/ui/prefs.ui:830 assets/ui/prefs.ui:847
-#: assets/ui/prefs.ui:864 assets/ui/prefs.ui:881 assets/ui/prefs.ui:898
-#: src/prefs/controllers/interactionsPageController.js:252
+#: src/prefs/controllers/interactionsPageController.js:241
+#: src/prefs/controllers/interactionsPageController.js:486
+#: src/prefs/controllers/othersPageController.js:327
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+#: src/prefs/controllers/interactionsPageController.js:282
+#: assets/ui/prefs.ui:675 assets/ui/prefs.ui:692 assets/ui/prefs.ui:709
+#: assets/ui/prefs.ui:726 assets/ui/prefs.ui:743 assets/ui/prefs.ui:760
+#: assets/ui/prefs.ui:777 assets/ui/prefs.ui:794 assets/ui/prefs.ui:811
+#: assets/ui/prefs.ui:828 assets/ui/prefs.ui:845 assets/ui/prefs.ui:862
+#: assets/ui/prefs.ui:879 assets/ui/prefs.ui:896 assets/ui/prefs.ui:913
 msgid "Set"
 msgstr "Festlegen"
 
-#: src/prefs/controllers/interactionsPageController.js:272
+#: src/prefs/controllers/interactionsPageController.js:286
 msgid "Press a shortcut"
 msgstr "Tastenkombination drücken"
 
-#: src/prefs/controllers/interactionsPageController.js:280
-#: src/prefs/controllers/interactionsPageController.js:441
+#: src/prefs/controllers/interactionsPageController.js:293
+#: src/prefs/controllers/interactionsPageController.js:449
 msgid "Not set"
 msgstr "Nicht festgelegt"
 
+#: src/prefs/controllers/interactionsPageController.js:413
 #, javascript-format
-#: src/prefs/controllers/interactionsPageController.js:405
 msgid "Shortcut already used by %s"
 msgstr "Tastenkürzel wird bereits von %s verwendet"
 
-#: assets/ui/prefs.ui:643
-#: src/prefs/controllers/interactionsPageController.js:424
+#: src/prefs/controllers/interactionsPageController.js:432
+#: assets/ui/prefs.ui:658
 msgid "Keyboard Shortcuts"
 msgstr "Tastenkürzel"
 
-#: src/prefs/controllers/interactionsPageController.js:467
+#: src/prefs/controllers/interactionsPageController.js:472
 msgid "Reset keyboard shortcuts?"
 msgstr "Tastenkürzel zurücksetzen?"
 
-#: src/prefs/controllers/interactionsPageController.js:468
+#: src/prefs/controllers/interactionsPageController.js:473
 msgid "Every keyboard shortcut will be disabled"
 msgstr "Alle Tastenkürzel werden deaktiviert"
 
-#: src/prefs/controllers/interactionsPageController.js:491
+#: src/prefs/controllers/interactionsPageController.js:505
 msgid "Keyboard shortcuts reset"
 msgstr "Tastenkürzel zurückgesetzt"
 
-#: src/prefs/controllers/othersPageController.js:170
-#: assets/ui/prefs.ui:1126
+#: src/prefs/controllers/interactionsPageController.js:514
+msgid "Reset mouse actions?"
+msgstr "Mausaktionen zurücksetzen?"
+
+#: src/prefs/controllers/interactionsPageController.js:515
+msgid "Every mouse action will be restored to its default"
+msgstr "Alle Mausaktionen werden auf ihre Standardwerte zurückgesetzt"
+
+#: src/prefs/controllers/interactionsPageController.js:526
+msgid "Mouse actions reset"
+msgstr "Mausaktionen zurückgesetzt"
+
+#: src/prefs/controllers/interactionsPageController.js:592
+#: src/prefs/controllers/interactionsPageController.js:729
+#: src/prefs/controllers/interactionsPageController.js:863
+#, javascript-format
+msgid "Mouse Button %s"
+msgstr "Maustaste %s"
+
+#: src/prefs/controllers/interactionsPageController.js:600
+#: src/prefs/widgets/blockedAppsGroup.js:136
+#: src/prefs/widgets/trackInformationContentRow.js:123
+msgid "Remove"
+msgstr "Entfernen"
+
+#: src/prefs/controllers/interactionsPageController.js:653
+msgid "Add Mouse Button"
+msgstr "Maustaste hinzufügen"
+
+#: src/prefs/controllers/interactionsPageController.js:654
+#: assets/ui/blocked-apps.ui:17 assets/ui/prefs.ui:959
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: src/prefs/controllers/interactionsPageController.js:663
+msgid "Press an additional mouse button"
+msgstr "Drücke eine zusätzliche Maustaste"
+
+#: src/prefs/controllers/interactionsPageController.js:678
+msgid "Name"
+msgstr "Name"
+
+#: src/prefs/controllers/interactionsPageController.js:767
+#, javascript-format
+msgid "Mouse button %s is already configured"
+msgstr "Maustaste %s ist bereits konfiguriert"
+
+#: src/prefs/controllers/interactionsPageController.js:826
+#: assets/ui/prefs.ui:948
+msgid "Mouse Actions"
+msgstr "Mausaktionen"
+
+#: src/prefs/controllers/interactionsPageController.js:828
+msgid "Clicks"
+msgstr "Klicks"
+
+#: src/prefs/controllers/interactionsPageController.js:830
+msgid "Scrolling"
+msgstr "Bildlauf"
+
+#: src/prefs/controllers/interactionsPageController.js:860
+msgid "Additional Buttons"
+msgstr "Zusätzliche Tasten"
+
+#: src/prefs/controllers/othersPageController.js:170 assets/ui/prefs.ui:1141
 msgid "Export Settings"
 msgstr ""
 
@@ -207,8 +261,7 @@ msgstr ""
 msgid "Could not export settings"
 msgstr ""
 
-#: src/prefs/controllers/othersPageController.js:194
-#: assets/ui/prefs.ui:1121
+#: src/prefs/controllers/othersPageController.js:194 assets/ui/prefs.ui:1136
 msgid "Import Settings"
 msgstr ""
 
@@ -253,8 +306,7 @@ msgstr "Zwischenspeicher leeren?"
 msgid "Cached content will be downloaded again when needed"
 msgstr "Der zwischengespeicherte Inhalt wird bei Bedarf erneut heruntergeladen"
 
-#: src/prefs/controllers/othersPageController.js:347
-#: assets/ui/prefs.ui:1082
+#: src/prefs/controllers/othersPageController.js:347 assets/ui/prefs.ui:1097
 msgid "Clear Cache"
 msgstr "Zwischenspeicher leeren"
 
@@ -270,8 +322,8 @@ msgstr "Zwischenspeicher geleert"
 msgid "Could not clear the cache"
 msgstr "Zwischenspeicher konnte nicht geleert werden"
 
-#, javascript-format
 #: src/prefs/controllers/othersPageController.js:466
+#, javascript-format
 msgid "%d cached image — %s"
 msgid_plural "%d cached images — %s"
 msgstr[0] "%d zwischengespeichertes Bild — %s"
@@ -304,12 +356,6 @@ msgstr "Keine Anwendungen gefunden"
 #: src/prefs/widgets/blockedAppsGroup.js:106
 msgid "No apps are blocked"
 msgstr "Keine Apps sind blockiert"
-
-#: src/prefs/controllers/interactionsPageController.js:587
-#: src/prefs/widgets/blockedAppsGroup.js:136
-#: src/prefs/widgets/trackInformationContentRow.js:123
-msgid "Remove"
-msgstr "Entfernen"
 
 #: src/prefs/widgets/trackInformationContentRow.js:25
 msgid "Title"
@@ -374,13 +420,11 @@ msgstr "Stopp"
 msgid "Playlist"
 msgstr "Wiedergabeliste"
 
-#: src/shell/media/playback/accessibility.js:61
-#: assets/ui/prefs.ui:1316
+#: src/shell/media/playback/accessibility.js:61 assets/ui/prefs.ui:1331
 msgid "None"
 msgstr "Keine"
 
-#: src/shell/media/playback/accessibility.js:65
-#: assets/ui/prefs.ui:119
+#: src/shell/media/playback/accessibility.js:65 assets/ui/prefs.ui:119
 msgid "Playback Speed"
 msgstr "Wiedergabegeschwindigkeit"
 
@@ -389,13 +433,12 @@ msgstr "Wiedergabegeschwindigkeit"
 msgid "Media"
 msgstr "Medien"
 
-#: src/shell/ui/popup/popupPlayerSelectorButton.js:87
+#: src/shell/ui/popup/popupPlayerSelectorButton.js:89
 #: src/shell/ui/popup/popupPlayerSelectorList.js:236
 msgid "Unknown app"
 msgstr "Unbekannte App"
 
-#: src/shell/ui/popup/popupVolumeControl.js:102
-#: assets/ui/prefs.ui:137
+#: src/shell/ui/popup/popupVolumeControl.js:102 assets/ui/prefs.ui:137
 msgid "Volume"
 msgstr "Lautstärke"
 
@@ -435,23 +478,11 @@ msgstr "Blockierte Apps"
 msgid "Blocked apps are ignored and hidden by the extension"
 msgstr "Blockierte Apps werden von der Erweiterung ignoriert und ausgeblendet"
 
-#: assets/ui/blocked-apps.ui:17 assets/ui/prefs.ui:944
-#: src/prefs/controllers/interactionsPageController.js:651
-msgid "Add"
-msgstr "Hinzufügen"
-
-#: assets/ui/blocked-apps.ui:17
-#: assets/ui/prefs.ui:944
-msgid "Add…"
-msgstr "Hinzufügen…"
-
-#: assets/ui/prefs.ui:8
-#: assets/ui/prefs.ui:260
+#: assets/ui/prefs.ui:8 assets/ui/prefs.ui:265
 msgid "Layout"
 msgstr "Layout"
 
-#: assets/ui/prefs.ui:11
-#: assets/ui/prefs.ui:263
+#: assets/ui/prefs.ui:11 assets/ui/prefs.ui:268
 msgid "Width"
 msgstr "Breite"
 
@@ -459,26 +490,21 @@ msgstr "Breite"
 msgid "Total width in pixels"
 msgstr "Gesamtbreite in Pixeln"
 
+#: assets/ui/prefs.ui:26 assets/ui/prefs.ui:289
 #: assets/ui/top-bar-element-order.ui:60
-#: assets/ui/prefs.ui:26
-#: assets/ui/prefs.ui:284
 msgid "Playback Controls"
 msgstr "Wiedergabesteuerung"
 
-#: assets/ui/prefs.ui:27
-#: assets/ui/prefs.ui:285
+#: assets/ui/prefs.ui:27 assets/ui/prefs.ui:290
 msgid "Show playback controls"
 msgstr "Wiedergabesteuerung anzeigen"
 
-#: assets/ui/prefs.ui:31
-#: assets/ui/prefs.ui:289
+#: assets/ui/prefs.ui:31 assets/ui/prefs.ui:294
 msgid "Mode"
 msgstr "Modus"
 
-#: assets/ui/prefs.ui:36
-#: assets/ui/prefs.ui:40
-#: assets/ui/prefs.ui:294
-#: assets/ui/prefs.ui:298
+#: assets/ui/prefs.ui:36 assets/ui/prefs.ui:40 assets/ui/prefs.ui:299
+#: assets/ui/prefs.ui:303
 msgid "Playback Control Modes"
 msgstr "Modi der Wiedergabesteuerung"
 
@@ -494,60 +520,49 @@ msgstr "Aktuelle Wiedergabeposition anzeigen"
 msgid "Display the volume control"
 msgstr "Lautstärkeregler anzeigen"
 
-#: assets/ui/prefs.ui:145
-#: assets/ui/prefs.ui:443
+#: assets/ui/prefs.ui:145 assets/ui/prefs.ui:448
 msgid "Metadata"
 msgstr "Metadaten"
 
+#: assets/ui/prefs.ui:149 assets/ui/prefs.ui:452
 #: assets/ui/top-bar-element-order.ui:27
-#: assets/ui/prefs.ui:149
-#: assets/ui/prefs.ui:447
 msgid "Album Art"
 msgstr "Albumcover"
 
-#: assets/ui/prefs.ui:150
-#: assets/ui/prefs.ui:448
+#: assets/ui/prefs.ui:150 assets/ui/prefs.ui:453
 msgid "Show album art"
 msgstr "Albumcover anzeigen"
 
-#: assets/ui/prefs.ui:154
-#: assets/ui/prefs.ui:452
+#: assets/ui/prefs.ui:154 assets/ui/prefs.ui:457
 msgid "Corner radius"
 msgstr "Eckenradius"
 
-#: assets/ui/prefs.ui:155
-#: assets/ui/prefs.ui:453
+#: assets/ui/prefs.ui:155 assets/ui/prefs.ui:458
 msgid "0 disables rounded corners"
 msgstr "0 deaktiviert abgerundete Ecken"
 
+#: assets/ui/prefs.ui:171 assets/ui/prefs.ui:474
 #: assets/ui/top-bar-element-order.ui:38
-#: assets/ui/prefs.ui:171
-#: assets/ui/prefs.ui:469
 msgid "Track Information"
 msgstr "Titelinformationen"
 
-#: assets/ui/prefs.ui:172
-#: assets/ui/prefs.ui:470
+#: assets/ui/prefs.ui:172 assets/ui/prefs.ui:475
 msgid "Show track information"
 msgstr "Titelinformationen anzeigen"
 
-#: assets/ui/prefs.ui:176
-#: assets/ui/prefs.ui:474
+#: assets/ui/prefs.ui:176 assets/ui/prefs.ui:479
 msgid "Scroll Track Information"
 msgstr "Titelinformationen scrollen"
 
-#: assets/ui/prefs.ui:177
-#: assets/ui/prefs.ui:475
+#: assets/ui/prefs.ui:177 assets/ui/prefs.ui:480
 msgid "Scroll overflowing track information"
 msgstr "Überlaufende Titelinformationen scrollen"
 
-#: assets/ui/prefs.ui:181
-#: assets/ui/prefs.ui:479
+#: assets/ui/prefs.ui:181 assets/ui/prefs.ui:484
 msgid "Scrolling Performance"
 msgstr "Scroll-Leistung"
 
-#: assets/ui/prefs.ui:188
-#: assets/ui/prefs.ui:486
+#: assets/ui/prefs.ui:188 assets/ui/prefs.ui:491
 msgid ""
 "Continuous text scrolling may increase CPU and GPU usage, and animation may "
 "be less smooth on very low-end hardware."
@@ -555,75 +570,67 @@ msgstr ""
 "Kontinuierliches Scrollen von Text kann die CPU- und GPU-Auslastung erhöhen; "
 "auf sehr leistungsschwacher Hardware kann die Animation weniger flüssig sein."
 
-#: assets/ui/prefs.ui:206
-#: assets/ui/prefs.ui:504
+#: assets/ui/prefs.ui:211 assets/ui/prefs.ui:514
 msgid "Scroll speed"
 msgstr "Scrollgeschwindigkeit"
 
-#: assets/ui/prefs.ui:207
-#: assets/ui/prefs.ui:505
+#: assets/ui/prefs.ui:212 assets/ui/prefs.ui:515
 msgid "Higher values scroll faster"
 msgstr "Höhere Werte scrollen schneller"
 
-#: assets/ui/prefs.ui:220
-#: assets/ui/prefs.ui:518
+#: assets/ui/prefs.ui:225 assets/ui/prefs.ui:528
 msgid "Scroll pause"
 msgstr "Scrollpause"
 
-#: assets/ui/prefs.ui:221
-#: assets/ui/prefs.ui:519
+#: assets/ui/prefs.ui:226 assets/ui/prefs.ui:529
 msgid "Seconds before scrolling starts again"
 msgstr "Sekunden, bevor das Scrollen erneut beginnt"
 
-#: assets/ui/prefs.ui:236
-#: assets/ui/prefs.ui:534
+#: assets/ui/prefs.ui:241 assets/ui/prefs.ui:544
 msgid "Track Information Content"
 msgstr "Inhalt der Titelinformationen"
 
-#: assets/ui/prefs.ui:237
-#: assets/ui/prefs.ui:535
+#: assets/ui/prefs.ui:242 assets/ui/prefs.ui:545
 msgid "Choose and reorder track information"
 msgstr "Wählen Sie Titelinformationen aus und ordnen Sie sie neu an"
 
-#: assets/ui/prefs.ui:248
-#: assets/ui/prefs.ui:552
+#: assets/ui/prefs.ui:253 assets/ui/prefs.ui:562
 msgid "Colored App Icon"
 msgstr "Farbiges App-Symbol"
 
-#: assets/ui/prefs.ui:249
-#: assets/ui/prefs.ui:553
+#: assets/ui/prefs.ui:254 assets/ui/prefs.ui:563
 msgid "Use the media app’s full-color icon"
 msgstr "Vollfarbiges Symbol der Medien-App verwenden"
 
-#: assets/ui/prefs.ui:256
+#: assets/ui/prefs.ui:261
 msgid "Top Bar"
 msgstr "Obere Leiste"
 
-#: assets/ui/prefs.ui:264
+#: assets/ui/prefs.ui:269
 msgid "Maximum width in pixels; 0 uses available space"
 msgstr "Maximale Breite in Pixeln; 0 verwendet den gesamten verfügbaren Platz"
 
-#: assets/ui/prefs.ui:277
+#: assets/ui/prefs.ui:282
 msgid "Lock Width"
 msgstr "Breite sperren"
 
-#: assets/ui/prefs.ui:278
+#: assets/ui/prefs.ui:283
 msgid "Keep the configured width for short text"
 msgstr "Die konfigurierte Breite für kurzen Text beibehalten"
 
-#: assets/ui/prefs.ui:379
+#: assets/ui/prefs.ui:384 assets/ui/top-bar-element-order.ui:49
 msgid "Visualizer"
 msgstr "Visualisierer"
 
-#: assets/ui/prefs.ui:380
+#: assets/ui/prefs.ui:385
 msgid "Show the animated playback indicator"
 msgstr "Animierte Wiedergabeanzeige anzeigen"
 
-#: assets/ui/prefs.ui:386
+#: assets/ui/prefs.ui:391
 msgid "Visualizer Performance"
 msgstr "Leistung des Visualisierers"
 
-#: assets/ui/prefs.ui:393
+#: assets/ui/prefs.ui:398
 msgid ""
 "The visualizer redraws continuously while media is playing. This may "
 "increase CPU and GPU usage, and animation may be less smooth on very low-end "
@@ -633,105 +640,105 @@ msgstr ""
 "gezeichnet. Dies kann die CPU- und GPU-Auslastung erhöhen; auf sehr "
 "leistungsschwacher Hardware kann die Animation weniger flüssig sein."
 
-#: assets/ui/prefs.ui:409
+#: assets/ui/prefs.ui:414
 msgid "Style"
 msgstr "Stil"
 
-#: assets/ui/prefs.ui:413
+#: assets/ui/prefs.ui:418
 msgid "Beats"
 msgstr "Beats"
 
-#: assets/ui/prefs.ui:414
+#: assets/ui/prefs.ui:419
 msgid "Pulse"
 msgstr "Puls"
 
-#: assets/ui/prefs.ui:415
+#: assets/ui/prefs.ui:420
 msgid "Classic"
 msgstr "Klassisch"
 
-#: assets/ui/prefs.ui:416
+#: assets/ui/prefs.ui:421
 msgid "Spectrum"
 msgstr "Spektrum"
 
-#: assets/ui/prefs.ui:417
+#: assets/ui/prefs.ui:422
 msgid "Vinyl"
 msgstr "Vinyl"
 
-#: assets/ui/prefs.ui:425
+#: assets/ui/prefs.ui:430
 msgid "Animation speed"
 msgstr "Animationsgeschwindigkeit"
 
-#: assets/ui/prefs.ui:426
+#: assets/ui/prefs.ui:431
 msgid "Higher values animate faster"
 msgstr "Höhere Werte beschleunigen die Animation"
 
-#: assets/ui/prefs.ui:547
+#: assets/ui/prefs.ui:557 assets/ui/top-bar-element-order.ui:16
 msgid "App Icon"
 msgstr "App-Symbol"
 
-#: assets/ui/prefs.ui:548
+#: assets/ui/prefs.ui:558
 msgid "Show the app icon"
 msgstr "App-Symbol anzeigen"
 
-#: assets/ui/prefs.ui:562
+#: assets/ui/prefs.ui:572
 msgid "Panel"
 msgstr "Panel"
 
-#: assets/ui/prefs.ui:566
+#: assets/ui/prefs.ui:576
 msgid "Extension Placement"
 msgstr "Platzierung der Erweiterung"
 
-#: assets/ui/prefs.ui:567
+#: assets/ui/prefs.ui:577
 msgid "Choose where the extension appears"
 msgstr "Wählen Sie, wo die Erweiterung angezeigt wird"
 
-#: assets/ui/prefs.ui:570
+#: assets/ui/prefs.ui:580
 msgid "Position"
 msgstr "Position"
 
-#: assets/ui/prefs.ui:571
+#: assets/ui/prefs.ui:581
 msgid "Section where the extension appears in the top bar"
 msgstr "Bereich der oberen Leiste, in dem die Erweiterung angezeigt wird"
 
-#: assets/ui/prefs.ui:575
+#: assets/ui/prefs.ui:585
 msgid "Left"
 msgstr "Links"
 
-#: assets/ui/prefs.ui:576
+#: assets/ui/prefs.ui:586
 msgid "Center"
 msgstr "Mitte"
 
-#: assets/ui/prefs.ui:577
+#: assets/ui/prefs.ui:587
 msgid "Right"
 msgstr "Rechts"
 
-#: assets/ui/prefs.ui:585
+#: assets/ui/prefs.ui:595
 msgid "Order"
 msgstr "Reihenfolge"
 
-#: assets/ui/prefs.ui:586
+#: assets/ui/prefs.ui:596
 msgid "Order among items in the same top bar section"
 msgstr "Reihenfolge unter den Elementen im selben Bereich der oberen Leiste"
 
-#: assets/ui/prefs.ui:601
+#: assets/ui/prefs.ui:611
 msgid "Feedback"
 msgstr "Rückmeldung"
 
-#: assets/ui/prefs.ui:604
+#: assets/ui/prefs.ui:614
 msgid "Track Change Toast"
 msgstr "Einblendung bei Titelwechsel"
 
-#: assets/ui/prefs.ui:605
+#: assets/ui/prefs.ui:615
 msgid "Show a toast when a track ends and the next one starts playing"
 msgstr ""
 "Eine Einblendung anzeigen, wenn ein Titel endet und der nächste "
 "wiedergegeben wird"
 
-#: assets/ui/prefs.ui:609
+#: assets/ui/prefs.ui:619
 msgid "Metadata Limitations"
 msgstr "Metadaten-Einschränkungen"
 
-#: assets/ui/prefs.ui:616
+#: assets/ui/prefs.ui:626
 msgid ""
 "Some browsers and apps may update metadata late or incompletely. Feedback "
 "may be delayed, show stale information, or not appear."
@@ -740,98 +747,111 @@ msgstr ""
 "oder unvollständig. Die Rückmeldung kann verzögert sein, veraltete "
 "Informationen anzeigen oder ausbleiben."
 
-#: assets/ui/prefs.ui:639
+#: assets/ui/prefs.ui:654
 msgid "Interactions"
 msgstr "Interaktionen"
 
-#: assets/ui/prefs.ui:644
+#: assets/ui/prefs.ui:659
 msgid "Assign global keyboard shortcuts to media actions"
 msgstr "Weisen Sie Medienaktionen globale Tastenkürzel zu"
 
-#: assets/ui/prefs.ui:647
+#: assets/ui/prefs.ui:662
 msgid "Shortcut Assignments"
 msgstr "Tastenkürzelzuweisungen"
 
-#: assets/ui/prefs.ui:648
+#: assets/ui/prefs.ui:663
 msgid "Configure each keyboard action"
 msgstr "Konfigurieren Sie jede Tastaturaktion"
 
-#: assets/ui/prefs.ui:908
+#: assets/ui/prefs.ui:923
 msgid "Shortcut Overview"
 msgstr "Tastenkürzelübersicht"
 
-#: assets/ui/prefs.ui:909
+#: assets/ui/prefs.ui:924
 msgid "View all assigned shortcuts"
 msgstr "Zeigen Sie alle zugewiesenen Tastenkürzel an"
 
-#: assets/ui/prefs.ui:914 assets/ui/prefs.ui:1001
+#: assets/ui/prefs.ui:929 assets/ui/prefs.ui:1016
 msgid "View"
 msgstr "Anzeigen"
 
-#: assets/ui/prefs.ui:922
+#: assets/ui/prefs.ui:937
 msgid "Reset Keyboard Shortcuts"
 msgstr "Tastenkürzel zurücksetzen"
 
-#: assets/ui/prefs.ui:933
-#: src/prefs/controllers/interactionsPageController.js:834
-msgid "Mouse Actions"
-msgstr "Mausaktionen"
+#: assets/ui/prefs.ui:949
+msgid "Assign mouse actions to the top bar indicator"
+msgstr "Weisen Sie dem Indikator der oberen Leiste Mausaktionen zu"
 
-#: assets/ui/prefs.ui:934
-msgid "Assign actions to clicks and scrolling on the top bar indicator"
-msgstr ""
-"Weisen Sie Klicks und Scrollen auf dem Indikator der oberen Leiste Aktionen "
-"zu"
+#: assets/ui/prefs.ui:967
+msgid "Action Assignments"
+msgstr "Aktionszuweisungen"
 
-#: assets/ui/prefs.ui:957
-msgid "Left click / tap"
-msgstr "Linksklick / Tippen"
+#: assets/ui/prefs.ui:968
+msgid "Configure each mouse action"
+msgstr "Jede Mausaktion konfigurieren"
 
-#: assets/ui/prefs.ui:963
+#: assets/ui/prefs.ui:972
+msgid "Primary click"
+msgstr "Primärklick"
+
+#: assets/ui/prefs.ui:978
 msgid "Middle click"
 msgstr "Mittelklick"
 
-#: assets/ui/prefs.ui:969
-msgid "Right click"
-msgstr "Rechtsklick"
+#: assets/ui/prefs.ui:984
+msgid "Secondary click"
+msgstr "Sekundärklick"
 
-#: assets/ui/prefs.ui:975
-msgid "Double click / tap"
-msgstr "Doppelklick / Tippen"
+#: assets/ui/prefs.ui:990
+msgid "Double-click"
+msgstr "Doppelklick"
 
-#: assets/ui/prefs.ui:981
+#: assets/ui/prefs.ui:996
 msgid "Scroll up"
 msgstr "Nach oben scrollen"
 
-#: assets/ui/prefs.ui:987
+#: assets/ui/prefs.ui:1002
 msgid "Scroll down"
 msgstr "Nach unten scrollen"
 
-#: assets/ui/prefs.ui:1020
+#: assets/ui/prefs.ui:1010
+msgid "Actions Overview"
+msgstr "Aktionsübersicht"
+
+#: assets/ui/prefs.ui:1011
+msgid "View all assigned actions"
+msgstr "Alle zugewiesenen Aktionen anzeigen"
+
+#: assets/ui/prefs.ui:1024
+msgid "Reset Mouse Actions"
+msgstr "Mausaktionen zurücksetzen"
+
+#: assets/ui/prefs.ui:1035
 msgid "Others"
 msgstr "Sonstiges"
 
-#: assets/ui/prefs.ui:1024
+#: assets/ui/prefs.ui:1039
 msgid "System"
 msgstr "System"
 
-#: assets/ui/prefs.ui:1025
+#: assets/ui/prefs.ui:1040
 msgid "Control how MediaShell integrates with GNOME"
 msgstr "Legen Sie fest, wie MediaShell in GNOME integriert wird"
 
-#: assets/ui/prefs.ui:1028
+#: assets/ui/prefs.ui:1043
 msgid "Media Controls"
 msgstr "Mediensteuerung"
 
-#: assets/ui/prefs.ui:1029
+#: assets/ui/prefs.ui:1044
 msgid "Customize system media controls"
 msgstr "Passen Sie die Mediensteuerung des Systems an"
 
-#: assets/ui/prefs.ui:1034
+#: assets/ui/prefs.ui:1049
 msgid "Private API Integration"
 msgstr "Integration über private API"
 
-#: assets/ui/prefs.ui:1041
+#: assets/ui/prefs.ui:1056
 msgid ""
 "These options rely on private GNOME Shell APIs. GNOME Shell updates or "
 "distribution customizations may cause them to stop working."
@@ -840,19 +860,19 @@ msgstr ""
 "Aktualisierungen von GNOME Shell oder Anpassungen der Distribution können "
 "dazu führen, dass sie nicht mehr funktionieren."
 
-#: assets/ui/prefs.ui:1057
+#: assets/ui/prefs.ui:1072
 msgid "Hide Media Controls"
 msgstr "Mediensteuerung ausblenden"
 
-#: assets/ui/prefs.ui:1058
+#: assets/ui/prefs.ui:1073
 msgid "Hide media control banners from the notification center"
 msgstr "Mediensteuerungsbanner im Benachrichtigungszentrum ausblenden"
 
-#: assets/ui/prefs.ui:1063
+#: assets/ui/prefs.ui:1078
 msgid "Enhance Media Controls"
 msgstr "Mediensteuerung verbessern"
 
-#: assets/ui/prefs.ui:1064
+#: assets/ui/prefs.ui:1079
 msgid ""
 "Enhance media control banners in the notification center and on the lock "
 "screen"
@@ -860,69 +880,59 @@ msgstr ""
 "Mediensteuerungsbanner im Benachrichtigungszentrum und auf dem "
 "Sperrbildschirm verbessern"
 
-#: assets/ui/prefs.ui:1073
+#: assets/ui/prefs.ui:1088
 msgid "Cache"
 msgstr "Zwischenspeicher"
 
-#: assets/ui/prefs.ui:1074
+#: assets/ui/prefs.ui:1089
 msgid "Store content on disk to load it faster"
 msgstr ""
 "Speichern Sie Inhalte auf dem Datenträger, damit sie schneller geladen werden"
 
-#: assets/ui/prefs.ui:1077
+#: assets/ui/prefs.ui:1092
 msgid "Store Album Art"
 msgstr "Albumcover speichern"
 
-#: assets/ui/prefs.ui:1086
-#: assets/ui/prefs.ui:1090
+#: assets/ui/prefs.ui:1101 assets/ui/prefs.ui:1105
 msgid "Open Cache Directory"
 msgstr "Cache-Verzeichnis öffnen"
 
-#: assets/ui/prefs.ui:1103
+#: assets/ui/prefs.ui:1118
 msgid "Clear"
 msgstr "Leeren"
 
-#: assets/ui/prefs.ui:1118
+#: assets/ui/prefs.ui:1133
 msgid "Extension Settings"
 msgstr "Erweiterungseinstellungen"
 
-#: assets/ui/prefs.ui:1135
+#: assets/ui/prefs.ui:1150
 msgid "Reset All Settings"
 msgstr "Alle Einstellungen zurücksetzen"
 
-#: assets/ui/prefs.ui:1160
-#: assets/ui/prefs.ui:1241
-#: assets/ui/prefs.ui:1309
+#: assets/ui/prefs.ui:1175 assets/ui/prefs.ui:1256 assets/ui/prefs.ui:1324
 msgid "Manual"
 msgstr "Manuell"
 
-#: assets/ui/prefs.ui:1169
-#: assets/ui/prefs.ui:1250
+#: assets/ui/prefs.ui:1184 assets/ui/prefs.ui:1265
 msgid "Show the playback controls selected below."
 msgstr "Die unten ausgewählten Wiedergabesteuerungen anzeigen."
 
-#: assets/ui/prefs.ui:1183
-#: assets/ui/prefs.ui:1264
-#: assets/ui/prefs.ui:1310
+#: assets/ui/prefs.ui:1198 assets/ui/prefs.ui:1279 assets/ui/prefs.ui:1325
 msgid "Adaptive"
 msgstr "Adaptiv"
 
-#: assets/ui/prefs.ui:1192
-#: assets/ui/prefs.ui:1273
+#: assets/ui/prefs.ui:1207 assets/ui/prefs.ui:1288
 msgid ""
 "Show available playback controls, prioritizing the most appropriate ones."
 msgstr ""
 "Verfügbare Wiedergabesteuerungen anzeigen und die am besten geeigneten "
 "bevorzugen."
 
-#: assets/ui/prefs.ui:1206
-#: assets/ui/prefs.ui:1287
-#: assets/ui/prefs.ui:1311
+#: assets/ui/prefs.ui:1221 assets/ui/prefs.ui:1302 assets/ui/prefs.ui:1326
 msgid "Full"
 msgstr "Vollständig"
 
-#: assets/ui/prefs.ui:1215
-#: assets/ui/prefs.ui:1296
+#: assets/ui/prefs.ui:1230 assets/ui/prefs.ui:1311
 msgid "Show all playback controls available for the current app."
 msgstr "Alle für die aktuelle App verfügbaren Wiedergabesteuerungen anzeigen."
 
@@ -959,69 +969,3 @@ msgstr "Feld hinzufügen"
 #: assets/ui/track-information-content-row.ui:48
 msgid "Add Text"
 msgstr "Text hinzufügen"
-
-#: src/prefs/controllers/interactionsPageController.js:640
-msgid "Add Mouse Button"
-msgstr "Maustaste hinzufügen"
-
-#: src/prefs/controllers/interactionsPageController.js:579
-#: src/prefs/controllers/interactionsPageController.js:739
-#: src/prefs/controllers/interactionsPageController.js:871
-msgid "Mouse Button %s"
-msgstr "Maustaste %s"
-
-#: src/prefs/controllers/interactionsPageController.js:774
-msgid "Mouse button %s is already configured"
-msgstr "Maustaste %s ist bereits konfiguriert"
-
-#: assets/ui/prefs.ui:952
-msgid "Action Assignments"
-msgstr "Aktionszuweisungen"
-
-#: assets/ui/prefs.ui:953
-msgid "Configure each mouse action"
-msgstr "Jede Mausaktion konfigurieren"
-
-#: src/prefs/controllers/interactionsPageController.js:690
-msgid "Name"
-msgstr "Name"
-
-#: src/prefs/controllers/interactionsPageController.js:675
-msgid "Press an additional mouse button"
-msgstr "Drücke eine zusätzliche Maustaste"
-
-#: assets/ui/prefs.ui:1009
-msgid "Reset Mouse Actions"
-msgstr "Mausaktionen zurücksetzen"
-
-#: src/prefs/controllers/interactionsPageController.js:503
-msgid "Reset mouse actions?"
-msgstr "Mausaktionen zurücksetzen?"
-
-#: src/prefs/controllers/interactionsPageController.js:504
-msgid "Every mouse action will be restored to its default"
-msgstr "Alle Mausaktionen werden auf ihre Standardwerte zurückgesetzt"
-
-#: src/prefs/controllers/interactionsPageController.js:526
-msgid "Mouse actions reset"
-msgstr "Mausaktionen zurückgesetzt"
-
-#: assets/ui/prefs.ui:995
-msgid "Actions Overview"
-msgstr "Aktionsübersicht"
-
-#: assets/ui/prefs.ui:996
-msgid "View all assigned actions"
-msgstr "Alle zugewiesenen Aktionen anzeigen"
-
-#: src/prefs/controllers/interactionsPageController.js:836
-msgid "Clicks"
-msgstr "Klicks"
-
-#: src/prefs/controllers/interactionsPageController.js:838
-msgid "Scrolling"
-msgstr "Bildlauf"
-
-#: src/prefs/controllers/interactionsPageController.js:868
-msgid "Additional Buttons"
-msgstr "Zusätzliche Tasten"

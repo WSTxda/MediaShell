@@ -946,7 +946,7 @@
     <child>
       <object class="AdwPreferencesGroup">
         <property name="title" translatable="yes">Mouse Actions</property>
-        <property name="description" translatable="yes">Assign actions to clicks and scrolling on the top bar indicator</property>
+        <property name="description" translatable="yes">Assign mouse actions to the top bar indicator</property>
         <property name="header-suffix">
           <object class="GtkButton" id="btn-interactions-add-mouse-button">
             <property name="halign">2</property>
@@ -956,7 +956,7 @@
             </style>
             <child>
               <object class="AdwButtonContent">
-                <property name="label" translatable="yes">Add…</property>
+                <property name="label" translatable="yes">Add</property>
                 <property name="icon-name">list-add-symbolic</property>
               </object>
             </child>
@@ -969,7 +969,7 @@
             <property name="expanded">false</property>
             <child>
               <object class="AdwComboRow" id="cr-interactions-left-click">
-                <property name="title" translatable="yes">Left click / tap</property>
+                <property name="title" translatable="yes">Primary click</property>
                 <property name="model">model-input-actions</property>
               </object>
             </child>
@@ -981,13 +981,13 @@
             </child>
             <child>
               <object class="AdwComboRow" id="cr-interactions-right-click">
-                <property name="title" translatable="yes">Right click</property>
+                <property name="title" translatable="yes">Secondary click</property>
                 <property name="model">model-input-actions</property>
               </object>
             </child>
             <child>
               <object class="AdwComboRow" id="cr-interactions-double-click">
-                <property name="title" translatable="yes">Double click / tap</property>
+                <property name="title" translatable="yes">Double-click</property>
                 <property name="model">model-input-actions</property>
               </object>
             </child>
