@@ -348,6 +348,8 @@ class ScrollingLabel extends St.ScrollView {
 
     if (!reducedMotion && isLabelWider && this.isScrolling)
       this.initializeScrollAnimation();
+    else if (!reducedMotion)
+      this.label.clutterText.ellipsize = Pango.EllipsizeMode.END;
     if (this.isFixedWidth && this.labelWidth > 0) {
       this.labelBox.width = this.labelWidth;
       this.label.xAlign = Clutter.ActorAlign.CENTER;
