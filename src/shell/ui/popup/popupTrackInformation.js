@@ -7,24 +7,30 @@
  * PopupSurface delegates popup-specific track labels to this component so it
  * can keep popup metadata hierarchy while using the shared ordered metadata
  * model also used by the top bar. Missing fields are omitted before labels are created.
+ * Metadata labels raise the current player's app on primary click; custom
+ * text labels stay inert.
  */
 
 import Clutter from "gi://Clutter";
 import St from "gi://St";
 
+import { InputActions } from "../../../shared/input/types.js";
 import { MediaShellStyleClasses } from "../style.js";
 import { TrackInformationFields } from "../../../shared/ui/trackInformation.js";
 import { buildTrackInformationItems } from "../../media/track/presentation.js";
+import { installPrimaryClickAction } from "../input/pointerActions.js";
 import ScrollingLabel from "../components/scrollingLabel.js";
 
 /**
  * Renders configurable track information inside the popup.
  */
 export default class PopupTrackInformation {
-  constructor(popupSurface) {
+  constructor(popupSurface, inputActions) {
     this.popupSurface = popupSurface;
+    this.inputActions = inputActions;
     this.renderKey = null;
     this.trackInformationLabels = [];
+    this.pointerActionCleanups = [];
   }
 
   get settings() {
@@ -83,6 +89,7 @@ export default class PopupTrackInformation {
         this.resolveFieldStyleClass(item.field),
         width,
       );
+      if (!item.isCustomText) this.installRaiseAppAction(label);
       this.trackInformationLabels.push(label);
       this.trackInformationBox.add_child(label);
     }
@@ -139,7 +146,18 @@ export default class PopupTrackInformation {
     return MediaShellStyleClasses.POPUP_TRACK_INFORMATION_ALBUM;
   }
 
+  installRaiseAppAction(label) {
+    label.reactive = true;
+    this.pointerActionCleanups.push(
+      installPrimaryClickAction(label, () =>
+        this.inputActions.execute(InputActions.RAISE_APP),
+      ),
+    );
+  }
+
   clearLabels() {
+    for (const cleanup of this.pointerActionCleanups.splice(0).reverse())
+      cleanup();
     for (const label of this.trackInformationLabels) {
       label.get_parent()?.remove_child(label);
       label.destroy();
@@ -181,10 +199,11 @@ export default class PopupTrackInformation {
   }
 
   destroy() {
+    this.clearLabels();
     this.trackInformationBox?.destroy();
     this.trackInformationBox = null;
-    this.trackInformationLabels.length = 0;
     this.renderKey = null;
+    this.inputActions = null;
     this.popupSurface = null;
   }
 }

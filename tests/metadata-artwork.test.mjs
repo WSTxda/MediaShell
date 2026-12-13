@@ -24,6 +24,7 @@ import {
   normalizeMprisMetadata,
 } from "../src/shell/mpris/metadata.js";
 import {
+  buildTrackInformationItems,
   buildTrackInformationText,
   formatArtistNames,
   normalizeMetadataDisplayText,
@@ -104,6 +105,27 @@ test("metadata normalization produces one stable and display-safe domain shape",
           ),
           "Artist",
         );
+        const items = buildTrackInformationItems(
+          {
+            title: "Title",
+            artists: ["Artist"],
+            album: "Album",
+            albumArtists: ["Album Artist"],
+            genres: ["Genre"],
+            composer: "Composer",
+            contentCreated: "2026-01-01T00:00:00Z",
+            discNumber: 2,
+            trackNumber: 7,
+          },
+          Object.values(TrackInformationFields),
+        );
+        assert.deepEqual(
+          items.map(({ field, isCustomText }) => [field, isCustomText]),
+          Object.values(TrackInformationFields).map((field) => [field, false]),
+        );
+        assert.deepEqual(buildTrackInformationItems({}, [" \u2014 "]), [
+          { field: null, text: "\u2014", isCustomText: true },
+        ]);
       },
     ],
     [
