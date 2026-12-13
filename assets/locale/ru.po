@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MediaShell 3.0.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-19 02:00-0300\n"
+"POT-Creation-Date: 2026-12-13 22:46-0300\n"
 "PO-Revision-Date: 2026-07-29 13:14-0300\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -31,121 +31,122 @@ msgstr "Поддержать"
 msgid "Developed By"
 msgstr "Разработано"
 
-#: src/prefs/controllers/interactionsPageController.js:49
+#: src/prefs/controllers/interactionsPageController.js:67
 #: src/shell/media/playback/accessibility.js:41 assets/ui/prefs.ui:49
-#: assets/ui/prefs.ui:312 assets/ui/prefs.ui:667 assets/ui/prefs.ui:1287
+#: assets/ui/prefs.ui:312 assets/ui/prefs.ui:667 assets/ui/prefs.ui:1332
 msgid "Shuffle"
 msgstr "Случайно"
 
-#: src/prefs/controllers/interactionsPageController.js:53
+#: src/prefs/controllers/interactionsPageController.js:71
 #: src/shell/media/playback/accessibility.js:43 assets/ui/prefs.ui:59
-#: assets/ui/prefs.ui:322 assets/ui/prefs.ui:684 assets/ui/prefs.ui:1288
+#: assets/ui/prefs.ui:322 assets/ui/prefs.ui:684 assets/ui/prefs.ui:1333
 msgid "Seek Backward"
 msgstr "Перемотать назад"
 
-#: src/prefs/controllers/interactionsPageController.js:57
+#: src/prefs/controllers/interactionsPageController.js:75
 #: src/shell/media/playback/accessibility.js:45 assets/ui/prefs.ui:69
-#: assets/ui/prefs.ui:332 assets/ui/prefs.ui:701 assets/ui/prefs.ui:1289
+#: assets/ui/prefs.ui:332 assets/ui/prefs.ui:701 assets/ui/prefs.ui:1334
 msgid "Previous Track"
 msgstr "Предыдущая композиция"
 
-#: src/prefs/controllers/interactionsPageController.js:61
+#: src/prefs/controllers/interactionsPageController.js:79
 #: src/shell/media/playback/accessibility.js:50 assets/ui/prefs.ui:79
-#: assets/ui/prefs.ui:342 assets/ui/prefs.ui:718 assets/ui/prefs.ui:1290
+#: assets/ui/prefs.ui:342 assets/ui/prefs.ui:718 assets/ui/prefs.ui:1335
 msgid "Play / Pause"
 msgstr "Воспроизвести / Приостановить"
 
-#: src/prefs/controllers/interactionsPageController.js:65
+#: src/prefs/controllers/interactionsPageController.js:83
 #: src/shell/media/playback/accessibility.js:52 assets/ui/prefs.ui:89
-#: assets/ui/prefs.ui:352 assets/ui/prefs.ui:735 assets/ui/prefs.ui:1291
+#: assets/ui/prefs.ui:352 assets/ui/prefs.ui:735 assets/ui/prefs.ui:1336
 msgid "Next Track"
 msgstr "Следующая композиция"
 
-#: src/prefs/controllers/interactionsPageController.js:69
+#: src/prefs/controllers/interactionsPageController.js:87
 #: src/shell/media/playback/accessibility.js:54 assets/ui/prefs.ui:99
-#: assets/ui/prefs.ui:362 assets/ui/prefs.ui:752 assets/ui/prefs.ui:1292
+#: assets/ui/prefs.ui:362 assets/ui/prefs.ui:752 assets/ui/prefs.ui:1337
 msgid "Seek Forward"
 msgstr "Перемотать вперёд"
 
-#: src/prefs/controllers/interactionsPageController.js:72
+#: src/prefs/controllers/interactionsPageController.js:90
 #: src/shell/media/playback/accessibility.js:62 assets/ui/prefs.ui:109
-#: assets/ui/prefs.ui:372 assets/ui/prefs.ui:769 assets/ui/prefs.ui:1293
+#: assets/ui/prefs.ui:372 assets/ui/prefs.ui:769 assets/ui/prefs.ui:1338
 msgid "Repeat"
 msgstr "Повтор"
 
-#: src/prefs/controllers/interactionsPageController.js:73
+#: src/prefs/controllers/interactionsPageController.js:91
 #: src/shell/ui/popup/popupVolumeControl.js:136 assets/ui/prefs.ui:786
-#: assets/ui/prefs.ui:1294
+#: assets/ui/prefs.ui:1339
 msgid "Volume Up"
 msgstr "Увеличить громкость"
 
-#: src/prefs/controllers/interactionsPageController.js:74
-#: assets/ui/prefs.ui:803 assets/ui/prefs.ui:1295
+#: src/prefs/controllers/interactionsPageController.js:92
+#: assets/ui/prefs.ui:803 assets/ui/prefs.ui:1340
 msgid "Volume Down"
 msgstr "Уменьшить громкость"
 
-#: src/prefs/controllers/interactionsPageController.js:76
-#: assets/ui/prefs.ui:820 assets/ui/prefs.ui:1296
+#: src/prefs/controllers/interactionsPageController.js:94
+#: assets/ui/prefs.ui:820 assets/ui/prefs.ui:1341
 msgid "Switch Audio Output"
 msgstr "Переключить аудиовыход"
 
-#: src/prefs/controllers/interactionsPageController.js:79 assets/ui/prefs.ui:4
-#: assets/ui/prefs.ui:837 assets/ui/prefs.ui:1297
+#: src/prefs/controllers/interactionsPageController.js:97 assets/ui/prefs.ui:4
+#: assets/ui/prefs.ui:837 assets/ui/prefs.ui:1342
 msgid "Popup"
 msgstr "Всплывающее меню"
 
-#: src/prefs/controllers/interactionsPageController.js:81
-#: assets/ui/prefs.ui:854 assets/ui/prefs.ui:1298
+#: src/prefs/controllers/interactionsPageController.js:99
+#: assets/ui/prefs.ui:854 assets/ui/prefs.ui:1343
 msgid "Preferences"
 msgstr "Параметры"
 
-#: src/prefs/controllers/interactionsPageController.js:85
-#: assets/ui/prefs.ui:871 assets/ui/prefs.ui:1299
+#: src/prefs/controllers/interactionsPageController.js:103
+#: src/shell/ui/popup/popupTrackInformation.js:173 assets/ui/prefs.ui:871
+#: assets/ui/prefs.ui:1344
 msgid "Open App"
 msgstr "Открыть приложение"
 
-#: src/prefs/controllers/interactionsPageController.js:88
-#: assets/ui/prefs.ui:888 assets/ui/prefs.ui:1300
+#: src/prefs/controllers/interactionsPageController.js:106
+#: assets/ui/prefs.ui:888 assets/ui/prefs.ui:1345
 msgid "Quit App"
 msgstr "Завершить приложение"
 
-#: src/prefs/controllers/interactionsPageController.js:89
-#: assets/ui/prefs.ui:905 assets/ui/prefs.ui:1301
+#: src/prefs/controllers/interactionsPageController.js:107
+#: assets/ui/prefs.ui:905 assets/ui/prefs.ui:1346
 msgid "Switch App"
 msgstr "Переключить приложение"
 
-#: src/prefs/controllers/interactionsPageController.js:95
+#: src/prefs/controllers/interactionsPageController.js:113
 msgid "Playback"
 msgstr "Воспроизведение"
 
-#: src/prefs/controllers/interactionsPageController.js:96
+#: src/prefs/controllers/interactionsPageController.js:114
 msgid "Audio"
 msgstr "Звук"
 
-#: src/prefs/controllers/interactionsPageController.js:97
+#: src/prefs/controllers/interactionsPageController.js:115
 #: assets/ui/prefs.ui:250 assets/ui/prefs.ui:553
 msgid "Apps"
 msgstr "Приложения"
 
-#: src/prefs/controllers/interactionsPageController.js:98
+#: src/prefs/controllers/interactionsPageController.js:116
 msgid "Interface"
 msgstr "Интерфейс"
 
-#: src/prefs/controllers/interactionsPageController.js:140
-#: src/prefs/controllers/interactionsPageController.js:420
-#: src/prefs/controllers/othersPageController.js:327
-msgid "Reset"
-msgstr "Сбросить"
-
-#: src/prefs/controllers/interactionsPageController.js:189
-#: src/prefs/controllers/interactionsPageController.js:419
+#: src/prefs/controllers/interactionsPageController.js:135
+#: src/prefs/controllers/interactionsPageController.js:485
 #: src/prefs/controllers/othersPageController.js:238
 #: src/prefs/controllers/othersPageController.js:403
 #: src/prefs/widgets/blockedAppChooserDialog.js:67
 msgid "Cancel"
 msgstr "Отмена"
 
-#: src/prefs/controllers/interactionsPageController.js:191
+#: src/prefs/controllers/interactionsPageController.js:241
+#: src/prefs/controllers/interactionsPageController.js:486
+#: src/prefs/controllers/othersPageController.js:327
+msgid "Reset"
+msgstr "Сбросить"
+
+#: src/prefs/controllers/interactionsPageController.js:282
 #: assets/ui/prefs.ui:675 assets/ui/prefs.ui:692 assets/ui/prefs.ui:709
 #: assets/ui/prefs.ui:726 assets/ui/prefs.ui:743 assets/ui/prefs.ui:760
 #: assets/ui/prefs.ui:777 assets/ui/prefs.ui:794 assets/ui/prefs.ui:811
@@ -154,38 +155,102 @@ msgstr "Отмена"
 msgid "Set"
 msgstr "Задать"
 
-#: src/prefs/controllers/interactionsPageController.js:211
+#: src/prefs/controllers/interactionsPageController.js:286
 msgid "Press a shortcut"
 msgstr "Нажмите сочетание клавиш"
 
-#: src/prefs/controllers/interactionsPageController.js:219
-#: src/prefs/controllers/interactionsPageController.js:387
+#: src/prefs/controllers/interactionsPageController.js:293
+#: src/prefs/controllers/interactionsPageController.js:449
 msgid "Not set"
 msgstr "Не задано"
 
-#: src/prefs/controllers/interactionsPageController.js:344
+#: src/prefs/controllers/interactionsPageController.js:413
 #, javascript-format
 msgid "Shortcut already used by %s"
 msgstr "Сочетание уже используется для %s"
 
-#: src/prefs/controllers/interactionsPageController.js:364
+#: src/prefs/controllers/interactionsPageController.js:432
 #: assets/ui/prefs.ui:658
 msgid "Keyboard Shortcuts"
 msgstr "Сочетания клавиш"
 
-#: src/prefs/controllers/interactionsPageController.js:415
+#: src/prefs/controllers/interactionsPageController.js:472
 msgid "Reset keyboard shortcuts?"
 msgstr "Сбросить сочетания клавиш?"
 
-#: src/prefs/controllers/interactionsPageController.js:416
+#: src/prefs/controllers/interactionsPageController.js:473
 msgid "Every keyboard shortcut will be disabled"
 msgstr "Все сочетания клавиш будут отключены"
 
-#: src/prefs/controllers/interactionsPageController.js:439
+#: src/prefs/controllers/interactionsPageController.js:505
 msgid "Keyboard shortcuts reset"
 msgstr "Сочетания клавиш сброшены"
 
-#: src/prefs/controllers/othersPageController.js:170 assets/ui/prefs.ui:1096
+#: src/prefs/controllers/interactionsPageController.js:514
+msgid "Reset mouse actions?"
+msgstr "Сбросить действия мыши?"
+
+#: src/prefs/controllers/interactionsPageController.js:515
+msgid "Every mouse action will be restored to its default"
+msgstr "Все действия мыши будут восстановлены по умолчанию"
+
+#: src/prefs/controllers/interactionsPageController.js:526
+msgid "Mouse actions reset"
+msgstr "Действия мыши сброшены"
+
+#: src/prefs/controllers/interactionsPageController.js:592
+#: src/prefs/controllers/interactionsPageController.js:729
+#: src/prefs/controllers/interactionsPageController.js:863
+#, javascript-format
+msgid "Mouse Button %s"
+msgstr "Кнопка мыши %s"
+
+#: src/prefs/controllers/interactionsPageController.js:600
+#: src/prefs/widgets/blockedAppsGroup.js:136
+#: src/prefs/widgets/trackInformationContentRow.js:123
+msgid "Remove"
+msgstr "Удалить"
+
+#: src/prefs/controllers/interactionsPageController.js:653
+msgid "Add Mouse Button"
+msgstr "Добавить кнопку мыши"
+
+#: src/prefs/controllers/interactionsPageController.js:654
+#: assets/ui/blocked-apps.ui:17 assets/ui/prefs.ui:959
+msgid "Add"
+msgstr "Добавить"
+
+#: src/prefs/controllers/interactionsPageController.js:663
+msgid "Press an additional mouse button"
+msgstr "Нажмите дополнительную кнопку мыши"
+
+#: src/prefs/controllers/interactionsPageController.js:678
+msgid "Name"
+msgstr "Название"
+
+#: src/prefs/controllers/interactionsPageController.js:767
+#, javascript-format
+msgid "Mouse button %s is already configured"
+msgstr "Кнопка мыши %s уже настроена"
+
+#: src/prefs/controllers/interactionsPageController.js:826
+#: assets/ui/prefs.ui:948
+msgid "Mouse Actions"
+msgstr "Действия мыши"
+
+#: src/prefs/controllers/interactionsPageController.js:828
+msgid "Clicks"
+msgstr "Щелчки"
+
+#: src/prefs/controllers/interactionsPageController.js:830
+msgid "Scrolling"
+msgstr "Прокрутка"
+
+#: src/prefs/controllers/interactionsPageController.js:860
+msgid "Additional Buttons"
+msgstr "Дополнительные кнопки"
+
+#: src/prefs/controllers/othersPageController.js:170 assets/ui/prefs.ui:1141
 msgid "Export Settings"
 msgstr ""
 
@@ -197,7 +262,7 @@ msgstr ""
 msgid "Could not export settings"
 msgstr ""
 
-#: src/prefs/controllers/othersPageController.js:194 assets/ui/prefs.ui:1091
+#: src/prefs/controllers/othersPageController.js:194 assets/ui/prefs.ui:1136
 msgid "Import Settings"
 msgstr ""
 
@@ -241,7 +306,7 @@ msgstr "Очистить кэш?"
 msgid "Cached content will be downloaded again when needed"
 msgstr "Кэшированное содержимое будет загружено снова при необходимости"
 
-#: src/prefs/controllers/othersPageController.js:347 assets/ui/prefs.ui:1052
+#: src/prefs/controllers/othersPageController.js:347 assets/ui/prefs.ui:1097
 msgid "Clear Cache"
 msgstr "Очистить кэш"
 
@@ -292,11 +357,6 @@ msgstr "Приложения не найдены"
 #: src/prefs/widgets/blockedAppsGroup.js:106
 msgid "No apps are blocked"
 msgstr "Нет заблокированных приложений"
-
-#: src/prefs/widgets/blockedAppsGroup.js:136
-#: src/prefs/widgets/trackInformationContentRow.js:123
-msgid "Remove"
-msgstr "Удалить"
 
 #: src/prefs/widgets/trackInformationContentRow.js:25
 msgid "Title"
@@ -361,7 +421,7 @@ msgstr "Остановить"
 msgid "Playlist"
 msgstr "Список воспроизведения"
 
-#: src/shell/media/playback/accessibility.js:61 assets/ui/prefs.ui:1286
+#: src/shell/media/playback/accessibility.js:61 assets/ui/prefs.ui:1331
 msgid "None"
 msgstr "Нет"
 
@@ -374,7 +434,7 @@ msgstr "Скорость воспроизведения"
 msgid "Media"
 msgstr "Медиа"
 
-#: src/shell/ui/popup/popupPlayerSelectorButton.js:87
+#: src/shell/ui/popup/popupPlayerSelectorButton.js:89
 #: src/shell/ui/popup/popupPlayerSelectorList.js:236
 msgid "Unknown app"
 msgstr "Неизвестное приложение"
@@ -418,10 +478,6 @@ msgstr "Заблокированные приложения"
 #: assets/ui/blocked-apps.ui:7
 msgid "Blocked apps are ignored and hidden by the extension"
 msgstr "Заблокированные приложения игнорируются и скрываются расширением"
-
-#: assets/ui/blocked-apps.ui:17
-msgid "Add"
-msgstr "Добавить"
 
 #: assets/ui/prefs.ui:8 assets/ui/prefs.ui:265
 msgid "Layout"
@@ -718,7 +774,7 @@ msgstr "Обзор сочетаний"
 msgid "View all assigned shortcuts"
 msgstr "Просмотрите все назначенные сочетания"
 
-#: assets/ui/prefs.ui:929
+#: assets/ui/prefs.ui:929 assets/ui/prefs.ui:1016
 msgid "View"
 msgstr "Показать"
 
@@ -726,64 +782,79 @@ msgstr "Показать"
 msgid "Reset Keyboard Shortcuts"
 msgstr "Сбросить сочетания клавиш"
 
-#: assets/ui/prefs.ui:948
-msgid "Mouse Actions"
-msgstr "Действия мыши"
-
 #: assets/ui/prefs.ui:949
-msgid "Assign actions to clicks and scrolling on the top bar indicator"
-msgstr ""
-"Назначьте действия для щелчков и прокрутки на индикаторе верхней панели"
+msgid "Assign mouse actions to the top bar indicator"
+msgstr "Назначьте действия мыши для индикатора верхней панели"
 
-#: assets/ui/prefs.ui:952
-msgid "Left click / tap"
-msgstr "Левый щелчок / Касание"
+#: assets/ui/prefs.ui:967
+msgid "Action Assignments"
+msgstr "Назначения действий"
 
-#: assets/ui/prefs.ui:958
+#: assets/ui/prefs.ui:968
+msgid "Configure each mouse action"
+msgstr "Настройте каждое действие мыши"
+
+#: assets/ui/prefs.ui:972
+msgid "Primary click"
+msgstr "Основной щелчок"
+
+#: assets/ui/prefs.ui:978
 msgid "Middle click"
 msgstr "Средний щелчок"
 
-#: assets/ui/prefs.ui:964
-msgid "Right click"
-msgstr "Правый щелчок"
+#: assets/ui/prefs.ui:984
+msgid "Secondary click"
+msgstr "Вторичный щелчок"
 
-#: assets/ui/prefs.ui:970
-msgid "Double click / tap"
-msgstr "Двойной щелчок / Касание"
+#: assets/ui/prefs.ui:990
+msgid "Double-click"
+msgstr "Двойной щелчок"
 
-#: assets/ui/prefs.ui:976
+#: assets/ui/prefs.ui:996
 msgid "Scroll up"
 msgstr "Прокрутить вверх"
 
-#: assets/ui/prefs.ui:982
+#: assets/ui/prefs.ui:1002
 msgid "Scroll down"
 msgstr "Прокрутить вниз"
 
-#: assets/ui/prefs.ui:990
+#: assets/ui/prefs.ui:1010
+msgid "Actions Overview"
+msgstr "Обзор действий"
+
+#: assets/ui/prefs.ui:1011
+msgid "View all assigned actions"
+msgstr "Просмотреть все назначенные действия"
+
+#: assets/ui/prefs.ui:1024
+msgid "Reset Mouse Actions"
+msgstr "Сбросить действия мыши"
+
+#: assets/ui/prefs.ui:1035
 msgid "Others"
 msgstr "Прочее"
 
-#: assets/ui/prefs.ui:994
+#: assets/ui/prefs.ui:1039
 msgid "System"
 msgstr "Система"
 
-#: assets/ui/prefs.ui:995
+#: assets/ui/prefs.ui:1040
 msgid "Control how MediaShell integrates with GNOME"
 msgstr "Настройте интеграцию MediaShell с GNOME"
 
-#: assets/ui/prefs.ui:998
+#: assets/ui/prefs.ui:1043
 msgid "Media Controls"
 msgstr "Управление мультимедиа"
 
-#: assets/ui/prefs.ui:999
+#: assets/ui/prefs.ui:1044
 msgid "Customize system media controls"
 msgstr "Настройте системное управление мультимедиа"
 
-#: assets/ui/prefs.ui:1004
+#: assets/ui/prefs.ui:1049
 msgid "Private API Integration"
 msgstr "Интеграция через закрытый API"
 
-#: assets/ui/prefs.ui:1011
+#: assets/ui/prefs.ui:1056
 msgid ""
 "These options rely on private GNOME Shell APIs. GNOME Shell updates or "
 "distribution customizations may cause them to stop working."
@@ -792,19 +863,19 @@ msgstr ""
 "или изменения, внесённые дистрибутивом, могут привести к тому, что они "
 "перестанут работать."
 
-#: assets/ui/prefs.ui:1027
+#: assets/ui/prefs.ui:1072
 msgid "Hide Media Controls"
 msgstr "Скрыть управление мультимедиа"
 
-#: assets/ui/prefs.ui:1028
+#: assets/ui/prefs.ui:1073
 msgid "Hide media control banners from the notification center"
 msgstr "Скрыть баннеры управления мультимедиа из центра уведомлений"
 
-#: assets/ui/prefs.ui:1033
+#: assets/ui/prefs.ui:1078
 msgid "Enhance Media Controls"
 msgstr "Улучшить управление мультимедиа"
 
-#: assets/ui/prefs.ui:1034
+#: assets/ui/prefs.ui:1079
 msgid ""
 "Enhance media control banners in the notification center and on the lock "
 "screen"
@@ -812,58 +883,58 @@ msgstr ""
 "Улучшить баннеры управления мультимедиа в центре уведомлений и на экране "
 "блокировки"
 
-#: assets/ui/prefs.ui:1043
+#: assets/ui/prefs.ui:1088
 msgid "Cache"
 msgstr "Кэш"
 
-#: assets/ui/prefs.ui:1044
+#: assets/ui/prefs.ui:1089
 msgid "Store content on disk to load it faster"
 msgstr "Сохраняйте содержимое на диске для более быстрой загрузки"
 
-#: assets/ui/prefs.ui:1047
+#: assets/ui/prefs.ui:1092
 msgid "Store Album Art"
 msgstr "Сохранять обложки альбомов"
 
-#: assets/ui/prefs.ui:1056 assets/ui/prefs.ui:1060
+#: assets/ui/prefs.ui:1101 assets/ui/prefs.ui:1105
 msgid "Open Cache Directory"
 msgstr "Открыть каталог кэша"
 
-#: assets/ui/prefs.ui:1073
+#: assets/ui/prefs.ui:1118
 msgid "Clear"
 msgstr "Очистить"
 
-#: assets/ui/prefs.ui:1088
+#: assets/ui/prefs.ui:1133
 msgid "Extension Settings"
 msgstr "Настройки расширения"
 
-#: assets/ui/prefs.ui:1105
+#: assets/ui/prefs.ui:1150
 msgid "Reset All Settings"
 msgstr "Сбросить все параметры"
 
-#: assets/ui/prefs.ui:1130 assets/ui/prefs.ui:1211 assets/ui/prefs.ui:1279
+#: assets/ui/prefs.ui:1175 assets/ui/prefs.ui:1256 assets/ui/prefs.ui:1324
 msgid "Manual"
 msgstr "Ручной"
 
-#: assets/ui/prefs.ui:1139 assets/ui/prefs.ui:1220
+#: assets/ui/prefs.ui:1184 assets/ui/prefs.ui:1265
 msgid "Show the playback controls selected below."
 msgstr "Показывать выбранные ниже элементы управления воспроизведением."
 
-#: assets/ui/prefs.ui:1153 assets/ui/prefs.ui:1234 assets/ui/prefs.ui:1280
+#: assets/ui/prefs.ui:1198 assets/ui/prefs.ui:1279 assets/ui/prefs.ui:1325
 msgid "Adaptive"
 msgstr "Адаптивный"
 
-#: assets/ui/prefs.ui:1162 assets/ui/prefs.ui:1243
+#: assets/ui/prefs.ui:1207 assets/ui/prefs.ui:1288
 msgid ""
 "Show available playback controls, prioritizing the most appropriate ones."
 msgstr ""
 "Показывать доступные элементы управления воспроизведением, отдавая "
 "предпочтение наиболее подходящим."
 
-#: assets/ui/prefs.ui:1176 assets/ui/prefs.ui:1257 assets/ui/prefs.ui:1281
+#: assets/ui/prefs.ui:1221 assets/ui/prefs.ui:1302 assets/ui/prefs.ui:1326
 msgid "Full"
 msgstr "Полный"
 
-#: assets/ui/prefs.ui:1185 assets/ui/prefs.ui:1266
+#: assets/ui/prefs.ui:1230 assets/ui/prefs.ui:1311
 msgid "Show all playback controls available for the current app."
 msgstr ""
 "Показывать все элементы управления воспроизведением, доступные для текущего "

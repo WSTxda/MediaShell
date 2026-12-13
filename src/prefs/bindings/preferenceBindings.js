@@ -186,6 +186,39 @@ const PANEL_BINDINGS = Object.freeze([
   ],
 ]);
 
+export const MOUSE_ACTION_PREFERENCE_BINDINGS = Object.freeze([
+  [
+    SettingsKeys.INTERACTIONS_MOUSE_ACTION_LEFT,
+    "cr-interactions-left-click",
+    "input-action-selected",
+  ],
+  [
+    SettingsKeys.INTERACTIONS_MOUSE_ACTION_MIDDLE,
+    "cr-interactions-middle-click",
+    "input-action-selected",
+  ],
+  [
+    SettingsKeys.INTERACTIONS_MOUSE_ACTION_RIGHT,
+    "cr-interactions-right-click",
+    "input-action-selected",
+  ],
+  [
+    SettingsKeys.INTERACTIONS_MOUSE_ACTION_DOUBLE,
+    "cr-interactions-double-click",
+    "input-action-selected",
+  ],
+  [
+    SettingsKeys.INTERACTIONS_MOUSE_ACTION_SCROLL_UP,
+    "cr-interactions-scroll-up",
+    "input-action-selected",
+  ],
+  [
+    SettingsKeys.INTERACTIONS_MOUSE_ACTION_SCROLL_DOWN,
+    "cr-interactions-scroll-down",
+    "input-action-selected",
+  ],
+]);
+
 const INTERACTIONS_BINDINGS = Object.freeze([
   [
     SettingsKeys.INTERACTIONS_SHORTCUT_TOGGLE_SHUFFLE,
@@ -262,36 +295,7 @@ const INTERACTIONS_BINDINGS = Object.freeze([
     "sl-interactions-shortcut-switch-app",
     "accelerator",
   ],
-  [
-    SettingsKeys.INTERACTIONS_MOUSE_ACTION_LEFT,
-    "cr-interactions-left-click",
-    "input-action-selected",
-  ],
-  [
-    SettingsKeys.INTERACTIONS_MOUSE_ACTION_MIDDLE,
-    "cr-interactions-middle-click",
-    "input-action-selected",
-  ],
-  [
-    SettingsKeys.INTERACTIONS_MOUSE_ACTION_RIGHT,
-    "cr-interactions-right-click",
-    "input-action-selected",
-  ],
-  [
-    SettingsKeys.INTERACTIONS_MOUSE_ACTION_DOUBLE,
-    "cr-interactions-double-click",
-    "input-action-selected",
-  ],
-  [
-    SettingsKeys.INTERACTIONS_MOUSE_ACTION_SCROLL_UP,
-    "cr-interactions-scroll-up",
-    "input-action-selected",
-  ],
-  [
-    SettingsKeys.INTERACTIONS_MOUSE_ACTION_SCROLL_DOWN,
-    "cr-interactions-scroll-down",
-    "input-action-selected",
-  ],
+  ...MOUSE_ACTION_PREFERENCE_BINDINGS,
 ]);
 
 const OTHERS_BINDINGS = Object.freeze([

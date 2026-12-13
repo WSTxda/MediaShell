@@ -25,6 +25,7 @@ import {
   TOP_BAR_VISUALIZER_SPEED_CONSTRAINTS,
 } from "../../shared/settings/contract.js";
 import { normalizeInputAction } from "../../shared/input/normalization.js";
+import { normalizeAdditionalMouseButtonActions } from "../../shared/input/mouseButtons.js";
 import { InputActions } from "../../shared/input/types.js";
 import { normalizeTrackInformationContent } from "../../shared/ui/trackInformationContent.js";
 import {
@@ -290,6 +291,11 @@ const INTERACTIONS_DEFINITIONS = Object.freeze({
     SettingsKeys.INTERACTIONS_MOUSE_ACTION_SCROLL_DOWN,
     "get_enum",
     (value) => normalizeInputAction(value, InputActions.NONE),
+  ),
+  mouseExtraActions: defineSetting(
+    SettingsKeys.INTERACTIONS_MOUSE_EXTRA_ACTIONS,
+    "get_value",
+    (value) => normalizeAdditionalMouseButtonActions(value.recursiveUnpack()),
   ),
 });
 

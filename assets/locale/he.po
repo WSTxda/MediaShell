@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MediaShell 3.0.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-19 02:00-0300\n"
+"POT-Creation-Date: 2026-12-13 22:46-0300\n"
 "PO-Revision-Date: 2026-07-29 13:14-0300\n"
 "Language: he\n"
 "MIME-Version: 1.0\n"
@@ -29,121 +29,122 @@ msgstr "תרומה"
 msgid "Developed By"
 msgstr "פותח על ידי"
 
-#: src/prefs/controllers/interactionsPageController.js:49
+#: src/prefs/controllers/interactionsPageController.js:67
 #: src/shell/media/playback/accessibility.js:41 assets/ui/prefs.ui:49
-#: assets/ui/prefs.ui:312 assets/ui/prefs.ui:667 assets/ui/prefs.ui:1287
+#: assets/ui/prefs.ui:312 assets/ui/prefs.ui:667 assets/ui/prefs.ui:1332
 msgid "Shuffle"
 msgstr "ערבוב"
 
-#: src/prefs/controllers/interactionsPageController.js:53
+#: src/prefs/controllers/interactionsPageController.js:71
 #: src/shell/media/playback/accessibility.js:43 assets/ui/prefs.ui:59
-#: assets/ui/prefs.ui:322 assets/ui/prefs.ui:684 assets/ui/prefs.ui:1288
+#: assets/ui/prefs.ui:322 assets/ui/prefs.ui:684 assets/ui/prefs.ui:1333
 msgid "Seek Backward"
 msgstr "הרצה אחורה"
 
-#: src/prefs/controllers/interactionsPageController.js:57
+#: src/prefs/controllers/interactionsPageController.js:75
 #: src/shell/media/playback/accessibility.js:45 assets/ui/prefs.ui:69
-#: assets/ui/prefs.ui:332 assets/ui/prefs.ui:701 assets/ui/prefs.ui:1289
+#: assets/ui/prefs.ui:332 assets/ui/prefs.ui:701 assets/ui/prefs.ui:1334
 msgid "Previous Track"
 msgstr "הרצועה הקודמת"
 
-#: src/prefs/controllers/interactionsPageController.js:61
+#: src/prefs/controllers/interactionsPageController.js:79
 #: src/shell/media/playback/accessibility.js:50 assets/ui/prefs.ui:79
-#: assets/ui/prefs.ui:342 assets/ui/prefs.ui:718 assets/ui/prefs.ui:1290
+#: assets/ui/prefs.ui:342 assets/ui/prefs.ui:718 assets/ui/prefs.ui:1335
 msgid "Play / Pause"
 msgstr "נגינה / השהיה"
 
-#: src/prefs/controllers/interactionsPageController.js:65
+#: src/prefs/controllers/interactionsPageController.js:83
 #: src/shell/media/playback/accessibility.js:52 assets/ui/prefs.ui:89
-#: assets/ui/prefs.ui:352 assets/ui/prefs.ui:735 assets/ui/prefs.ui:1291
+#: assets/ui/prefs.ui:352 assets/ui/prefs.ui:735 assets/ui/prefs.ui:1336
 msgid "Next Track"
 msgstr "הרצועה הבאה"
 
-#: src/prefs/controllers/interactionsPageController.js:69
+#: src/prefs/controllers/interactionsPageController.js:87
 #: src/shell/media/playback/accessibility.js:54 assets/ui/prefs.ui:99
-#: assets/ui/prefs.ui:362 assets/ui/prefs.ui:752 assets/ui/prefs.ui:1292
+#: assets/ui/prefs.ui:362 assets/ui/prefs.ui:752 assets/ui/prefs.ui:1337
 msgid "Seek Forward"
 msgstr "הרצה קדימה"
 
-#: src/prefs/controllers/interactionsPageController.js:72
+#: src/prefs/controllers/interactionsPageController.js:90
 #: src/shell/media/playback/accessibility.js:62 assets/ui/prefs.ui:109
-#: assets/ui/prefs.ui:372 assets/ui/prefs.ui:769 assets/ui/prefs.ui:1293
+#: assets/ui/prefs.ui:372 assets/ui/prefs.ui:769 assets/ui/prefs.ui:1338
 msgid "Repeat"
 msgstr "חזרה"
 
-#: src/prefs/controllers/interactionsPageController.js:73
+#: src/prefs/controllers/interactionsPageController.js:91
 #: src/shell/ui/popup/popupVolumeControl.js:136 assets/ui/prefs.ui:786
-#: assets/ui/prefs.ui:1294
+#: assets/ui/prefs.ui:1339
 msgid "Volume Up"
 msgstr "הגברת עוצמת הקול"
 
-#: src/prefs/controllers/interactionsPageController.js:74
-#: assets/ui/prefs.ui:803 assets/ui/prefs.ui:1295
+#: src/prefs/controllers/interactionsPageController.js:92
+#: assets/ui/prefs.ui:803 assets/ui/prefs.ui:1340
 msgid "Volume Down"
 msgstr "הנמכת עוצמת הקול"
 
-#: src/prefs/controllers/interactionsPageController.js:76
-#: assets/ui/prefs.ui:820 assets/ui/prefs.ui:1296
+#: src/prefs/controllers/interactionsPageController.js:94
+#: assets/ui/prefs.ui:820 assets/ui/prefs.ui:1341
 msgid "Switch Audio Output"
 msgstr "החלפת פלט שמע"
 
-#: src/prefs/controllers/interactionsPageController.js:79 assets/ui/prefs.ui:4
-#: assets/ui/prefs.ui:837 assets/ui/prefs.ui:1297
+#: src/prefs/controllers/interactionsPageController.js:97 assets/ui/prefs.ui:4
+#: assets/ui/prefs.ui:837 assets/ui/prefs.ui:1342
 msgid "Popup"
 msgstr "חלונית קופצת"
 
-#: src/prefs/controllers/interactionsPageController.js:81
-#: assets/ui/prefs.ui:854 assets/ui/prefs.ui:1298
+#: src/prefs/controllers/interactionsPageController.js:99
+#: assets/ui/prefs.ui:854 assets/ui/prefs.ui:1343
 msgid "Preferences"
 msgstr "העדפות"
 
-#: src/prefs/controllers/interactionsPageController.js:85
-#: assets/ui/prefs.ui:871 assets/ui/prefs.ui:1299
+#: src/prefs/controllers/interactionsPageController.js:103
+#: src/shell/ui/popup/popupTrackInformation.js:173 assets/ui/prefs.ui:871
+#: assets/ui/prefs.ui:1344
 msgid "Open App"
 msgstr "פתיחת יישום"
 
-#: src/prefs/controllers/interactionsPageController.js:88
-#: assets/ui/prefs.ui:888 assets/ui/prefs.ui:1300
+#: src/prefs/controllers/interactionsPageController.js:106
+#: assets/ui/prefs.ui:888 assets/ui/prefs.ui:1345
 msgid "Quit App"
 msgstr "יציאה מהיישום"
 
-#: src/prefs/controllers/interactionsPageController.js:89
-#: assets/ui/prefs.ui:905 assets/ui/prefs.ui:1301
+#: src/prefs/controllers/interactionsPageController.js:107
+#: assets/ui/prefs.ui:905 assets/ui/prefs.ui:1346
 msgid "Switch App"
 msgstr "החלפת יישום"
 
-#: src/prefs/controllers/interactionsPageController.js:95
+#: src/prefs/controllers/interactionsPageController.js:113
 msgid "Playback"
 msgstr "נגינה"
 
-#: src/prefs/controllers/interactionsPageController.js:96
+#: src/prefs/controllers/interactionsPageController.js:114
 msgid "Audio"
 msgstr "שמע"
 
-#: src/prefs/controllers/interactionsPageController.js:97
+#: src/prefs/controllers/interactionsPageController.js:115
 #: assets/ui/prefs.ui:250 assets/ui/prefs.ui:553
 msgid "Apps"
 msgstr "יישומים"
 
-#: src/prefs/controllers/interactionsPageController.js:98
+#: src/prefs/controllers/interactionsPageController.js:116
 msgid "Interface"
 msgstr "ממשק"
 
-#: src/prefs/controllers/interactionsPageController.js:140
-#: src/prefs/controllers/interactionsPageController.js:420
-#: src/prefs/controllers/othersPageController.js:327
-msgid "Reset"
-msgstr "איפוס"
-
-#: src/prefs/controllers/interactionsPageController.js:189
-#: src/prefs/controllers/interactionsPageController.js:419
+#: src/prefs/controllers/interactionsPageController.js:135
+#: src/prefs/controllers/interactionsPageController.js:485
 #: src/prefs/controllers/othersPageController.js:238
 #: src/prefs/controllers/othersPageController.js:403
 #: src/prefs/widgets/blockedAppChooserDialog.js:67
 msgid "Cancel"
 msgstr "ביטול"
 
-#: src/prefs/controllers/interactionsPageController.js:191
+#: src/prefs/controllers/interactionsPageController.js:241
+#: src/prefs/controllers/interactionsPageController.js:486
+#: src/prefs/controllers/othersPageController.js:327
+msgid "Reset"
+msgstr "איפוס"
+
+#: src/prefs/controllers/interactionsPageController.js:282
 #: assets/ui/prefs.ui:675 assets/ui/prefs.ui:692 assets/ui/prefs.ui:709
 #: assets/ui/prefs.ui:726 assets/ui/prefs.ui:743 assets/ui/prefs.ui:760
 #: assets/ui/prefs.ui:777 assets/ui/prefs.ui:794 assets/ui/prefs.ui:811
@@ -152,38 +153,102 @@ msgstr "ביטול"
 msgid "Set"
 msgstr "הגדרה"
 
-#: src/prefs/controllers/interactionsPageController.js:211
+#: src/prefs/controllers/interactionsPageController.js:286
 msgid "Press a shortcut"
 msgstr "יש ללחוץ על קיצור מקשים"
 
-#: src/prefs/controllers/interactionsPageController.js:219
-#: src/prefs/controllers/interactionsPageController.js:387
+#: src/prefs/controllers/interactionsPageController.js:293
+#: src/prefs/controllers/interactionsPageController.js:449
 msgid "Not set"
 msgstr "לא הוגדר"
 
-#: src/prefs/controllers/interactionsPageController.js:344
+#: src/prefs/controllers/interactionsPageController.js:413
 #, javascript-format
 msgid "Shortcut already used by %s"
 msgstr "הקיצור כבר בשימוש על ידי %s"
 
-#: src/prefs/controllers/interactionsPageController.js:364
+#: src/prefs/controllers/interactionsPageController.js:432
 #: assets/ui/prefs.ui:658
 msgid "Keyboard Shortcuts"
 msgstr "קיצורי מקשים"
 
-#: src/prefs/controllers/interactionsPageController.js:415
+#: src/prefs/controllers/interactionsPageController.js:472
 msgid "Reset keyboard shortcuts?"
 msgstr "לאפס את קיצורי המקשים?"
 
-#: src/prefs/controllers/interactionsPageController.js:416
+#: src/prefs/controllers/interactionsPageController.js:473
 msgid "Every keyboard shortcut will be disabled"
 msgstr "כל קיצורי המקשים יושבתו"
 
-#: src/prefs/controllers/interactionsPageController.js:439
+#: src/prefs/controllers/interactionsPageController.js:505
 msgid "Keyboard shortcuts reset"
 msgstr "קיצורי המקשים אופסו"
 
-#: src/prefs/controllers/othersPageController.js:170 assets/ui/prefs.ui:1096
+#: src/prefs/controllers/interactionsPageController.js:514
+msgid "Reset mouse actions?"
+msgstr "לאפס את פעולות העכבר?"
+
+#: src/prefs/controllers/interactionsPageController.js:515
+msgid "Every mouse action will be restored to its default"
+msgstr "כל פעולות העכבר ישוחזרו לברירות המחדל"
+
+#: src/prefs/controllers/interactionsPageController.js:526
+msgid "Mouse actions reset"
+msgstr "פעולות העכבר אופסו"
+
+#: src/prefs/controllers/interactionsPageController.js:592
+#: src/prefs/controllers/interactionsPageController.js:729
+#: src/prefs/controllers/interactionsPageController.js:863
+#, javascript-format
+msgid "Mouse Button %s"
+msgstr "לחצן עכבר %s"
+
+#: src/prefs/controllers/interactionsPageController.js:600
+#: src/prefs/widgets/blockedAppsGroup.js:136
+#: src/prefs/widgets/trackInformationContentRow.js:123
+msgid "Remove"
+msgstr "הסרה"
+
+#: src/prefs/controllers/interactionsPageController.js:653
+msgid "Add Mouse Button"
+msgstr "הוספת לחצן עכבר"
+
+#: src/prefs/controllers/interactionsPageController.js:654
+#: assets/ui/blocked-apps.ui:17 assets/ui/prefs.ui:959
+msgid "Add"
+msgstr "הוספה"
+
+#: src/prefs/controllers/interactionsPageController.js:663
+msgid "Press an additional mouse button"
+msgstr "לחצו על לחצן עכבר נוסף"
+
+#: src/prefs/controllers/interactionsPageController.js:678
+msgid "Name"
+msgstr "שם"
+
+#: src/prefs/controllers/interactionsPageController.js:767
+#, javascript-format
+msgid "Mouse button %s is already configured"
+msgstr "לחצן העכבר %s כבר מוגדר"
+
+#: src/prefs/controllers/interactionsPageController.js:826
+#: assets/ui/prefs.ui:948
+msgid "Mouse Actions"
+msgstr "פעולות עכבר"
+
+#: src/prefs/controllers/interactionsPageController.js:828
+msgid "Clicks"
+msgstr "לחיצות"
+
+#: src/prefs/controllers/interactionsPageController.js:830
+msgid "Scrolling"
+msgstr "גלילה"
+
+#: src/prefs/controllers/interactionsPageController.js:860
+msgid "Additional Buttons"
+msgstr "לחצנים נוספים"
+
+#: src/prefs/controllers/othersPageController.js:170 assets/ui/prefs.ui:1141
 msgid "Export Settings"
 msgstr ""
 
@@ -195,7 +260,7 @@ msgstr ""
 msgid "Could not export settings"
 msgstr ""
 
-#: src/prefs/controllers/othersPageController.js:194 assets/ui/prefs.ui:1091
+#: src/prefs/controllers/othersPageController.js:194 assets/ui/prefs.ui:1136
 msgid "Import Settings"
 msgstr ""
 
@@ -239,7 +304,7 @@ msgstr "לנקות את המטמון?"
 msgid "Cached content will be downloaded again when needed"
 msgstr "התוכן השמור במטמון יורד שוב בעת הצורך"
 
-#: src/prefs/controllers/othersPageController.js:347 assets/ui/prefs.ui:1052
+#: src/prefs/controllers/othersPageController.js:347 assets/ui/prefs.ui:1097
 msgid "Clear Cache"
 msgstr "ניקוי המטמון"
 
@@ -291,11 +356,6 @@ msgstr "לא נמצאו יישומים"
 #: src/prefs/widgets/blockedAppsGroup.js:106
 msgid "No apps are blocked"
 msgstr "אין יישומים חסומים"
-
-#: src/prefs/widgets/blockedAppsGroup.js:136
-#: src/prefs/widgets/trackInformationContentRow.js:123
-msgid "Remove"
-msgstr "הסרה"
 
 #: src/prefs/widgets/trackInformationContentRow.js:25
 msgid "Title"
@@ -360,7 +420,7 @@ msgstr "עצירה"
 msgid "Playlist"
 msgstr "רשימת השמעה"
 
-#: src/shell/media/playback/accessibility.js:61 assets/ui/prefs.ui:1286
+#: src/shell/media/playback/accessibility.js:61 assets/ui/prefs.ui:1331
 msgid "None"
 msgstr "ללא"
 
@@ -373,7 +433,7 @@ msgstr "מהירות השמעה"
 msgid "Media"
 msgstr "מדיה"
 
-#: src/shell/ui/popup/popupPlayerSelectorButton.js:87
+#: src/shell/ui/popup/popupPlayerSelectorButton.js:89
 #: src/shell/ui/popup/popupPlayerSelectorList.js:236
 msgid "Unknown app"
 msgstr "יישום לא ידוע"
@@ -417,10 +477,6 @@ msgstr "יישומים חסומים"
 #: assets/ui/blocked-apps.ui:7
 msgid "Blocked apps are ignored and hidden by the extension"
 msgstr "ההרחבה מתעלמת מיישומים חסומים ומסתירה אותם"
-
-#: assets/ui/blocked-apps.ui:17
-msgid "Add"
-msgstr "הוספה"
 
 #: assets/ui/prefs.ui:8 assets/ui/prefs.ui:265
 msgid "Layout"
@@ -711,7 +767,7 @@ msgstr "סקירת קיצורים"
 msgid "View all assigned shortcuts"
 msgstr "הציגו את כל קיצורי המקשים שהוקצו"
 
-#: assets/ui/prefs.ui:929
+#: assets/ui/prefs.ui:929 assets/ui/prefs.ui:1016
 msgid "View"
 msgstr "הצגה"
 
@@ -719,63 +775,79 @@ msgstr "הצגה"
 msgid "Reset Keyboard Shortcuts"
 msgstr "איפוס קיצורי מקשים"
 
-#: assets/ui/prefs.ui:948
-msgid "Mouse Actions"
-msgstr "פעולות עכבר"
-
 #: assets/ui/prefs.ui:949
-msgid "Assign actions to clicks and scrolling on the top bar indicator"
-msgstr "הקצו פעולות ללחיצות ולגלילה על מחוון הסרגל העליון"
+msgid "Assign mouse actions to the top bar indicator"
+msgstr "הקצו פעולות עכבר למחוון הסרגל העליון"
 
-#: assets/ui/prefs.ui:952
-msgid "Left click / tap"
-msgstr "לחיצה שמאלית / הקשה"
+#: assets/ui/prefs.ui:967
+msgid "Action Assignments"
+msgstr "הקצאות פעולות"
 
-#: assets/ui/prefs.ui:958
+#: assets/ui/prefs.ui:968
+msgid "Configure each mouse action"
+msgstr "הגדרת כל פעולת עכבר"
+
+#: assets/ui/prefs.ui:972
+msgid "Primary click"
+msgstr "לחיצה ראשית"
+
+#: assets/ui/prefs.ui:978
 msgid "Middle click"
 msgstr "לחיצה אמצעית"
 
-#: assets/ui/prefs.ui:964
-msgid "Right click"
-msgstr "לחיצה ימנית"
+#: assets/ui/prefs.ui:984
+msgid "Secondary click"
+msgstr "לחיצה משנית"
 
-#: assets/ui/prefs.ui:970
-msgid "Double click / tap"
-msgstr "לחיצה כפולה / הקשה"
+#: assets/ui/prefs.ui:990
+msgid "Double-click"
+msgstr "לחיצה כפולה"
 
-#: assets/ui/prefs.ui:976
+#: assets/ui/prefs.ui:996
 msgid "Scroll up"
 msgstr "גלילה מעלה"
 
-#: assets/ui/prefs.ui:982
+#: assets/ui/prefs.ui:1002
 msgid "Scroll down"
 msgstr "גלילה מטה"
 
-#: assets/ui/prefs.ui:990
+#: assets/ui/prefs.ui:1010
+msgid "Actions Overview"
+msgstr "סקירת פעולות"
+
+#: assets/ui/prefs.ui:1011
+msgid "View all assigned actions"
+msgstr "הצגת כל הפעולות שהוקצו"
+
+#: assets/ui/prefs.ui:1024
+msgid "Reset Mouse Actions"
+msgstr "איפוס פעולות העכבר"
+
+#: assets/ui/prefs.ui:1035
 msgid "Others"
 msgstr "אחר"
 
-#: assets/ui/prefs.ui:994
+#: assets/ui/prefs.ui:1039
 msgid "System"
 msgstr "מערכת"
 
-#: assets/ui/prefs.ui:995
+#: assets/ui/prefs.ui:1040
 msgid "Control how MediaShell integrates with GNOME"
 msgstr "קבעו כיצד MediaShell משתלב עם GNOME"
 
-#: assets/ui/prefs.ui:998
+#: assets/ui/prefs.ui:1043
 msgid "Media Controls"
 msgstr "פקדי מדיה"
 
-#: assets/ui/prefs.ui:999
+#: assets/ui/prefs.ui:1044
 msgid "Customize system media controls"
 msgstr "התאימו את פקדי המדיה של המערכת"
 
-#: assets/ui/prefs.ui:1004
+#: assets/ui/prefs.ui:1049
 msgid "Private API Integration"
 msgstr "שילוב באמצעות API פרטי"
 
-#: assets/ui/prefs.ui:1011
+#: assets/ui/prefs.ui:1056
 msgid ""
 "These options rely on private GNOME Shell APIs. GNOME Shell updates or "
 "distribution customizations may cause them to stop working."
@@ -783,74 +855,74 @@ msgstr ""
 "אפשרויות אלה מסתמכות על ממשקי API פרטיים של GNOME Shell. עדכוני GNOME Shell "
 "או התאמות של ההפצה עלולים לגרום להן להפסיק לפעול."
 
-#: assets/ui/prefs.ui:1027
+#: assets/ui/prefs.ui:1072
 msgid "Hide Media Controls"
 msgstr "הסתרת פקדי המדיה"
 
-#: assets/ui/prefs.ui:1028
+#: assets/ui/prefs.ui:1073
 msgid "Hide media control banners from the notification center"
 msgstr "הסתרת כרזות פקדי המדיה ממרכז ההתראות"
 
-#: assets/ui/prefs.ui:1033
+#: assets/ui/prefs.ui:1078
 msgid "Enhance Media Controls"
 msgstr "שיפור פקדי המדיה"
 
-#: assets/ui/prefs.ui:1034
+#: assets/ui/prefs.ui:1079
 msgid ""
 "Enhance media control banners in the notification center and on the lock "
 "screen"
 msgstr "שיפור כרזות פקדי המדיה במרכז ההתראות ובמסך הנעילה"
 
-#: assets/ui/prefs.ui:1043
+#: assets/ui/prefs.ui:1088
 msgid "Cache"
 msgstr "מטמון"
 
-#: assets/ui/prefs.ui:1044
+#: assets/ui/prefs.ui:1089
 msgid "Store content on disk to load it faster"
 msgstr "יש לשמור תוכן בדיסק כדי לטעון אותו מהר יותר"
 
-#: assets/ui/prefs.ui:1047
+#: assets/ui/prefs.ui:1092
 msgid "Store Album Art"
 msgstr "שמירת עטיפות אלבומים"
 
-#: assets/ui/prefs.ui:1056 assets/ui/prefs.ui:1060
+#: assets/ui/prefs.ui:1101 assets/ui/prefs.ui:1105
 msgid "Open Cache Directory"
 msgstr "פתיחת תיקיית המטמון"
 
-#: assets/ui/prefs.ui:1073
+#: assets/ui/prefs.ui:1118
 msgid "Clear"
 msgstr "ניקוי"
 
-#: assets/ui/prefs.ui:1088
+#: assets/ui/prefs.ui:1133
 msgid "Extension Settings"
 msgstr "הגדרות ההרחבה"
 
-#: assets/ui/prefs.ui:1105
+#: assets/ui/prefs.ui:1150
 msgid "Reset All Settings"
 msgstr "איפוס כל ההגדרות"
 
-#: assets/ui/prefs.ui:1130 assets/ui/prefs.ui:1211 assets/ui/prefs.ui:1279
+#: assets/ui/prefs.ui:1175 assets/ui/prefs.ui:1256 assets/ui/prefs.ui:1324
 msgid "Manual"
 msgstr "ידני"
 
-#: assets/ui/prefs.ui:1139 assets/ui/prefs.ui:1220
+#: assets/ui/prefs.ui:1184 assets/ui/prefs.ui:1265
 msgid "Show the playback controls selected below."
 msgstr "הצגת פקדי הנגינה שנבחרו למטה."
 
-#: assets/ui/prefs.ui:1153 assets/ui/prefs.ui:1234 assets/ui/prefs.ui:1280
+#: assets/ui/prefs.ui:1198 assets/ui/prefs.ui:1279 assets/ui/prefs.ui:1325
 msgid "Adaptive"
 msgstr "מסתגל"
 
-#: assets/ui/prefs.ui:1162 assets/ui/prefs.ui:1243
+#: assets/ui/prefs.ui:1207 assets/ui/prefs.ui:1288
 msgid ""
 "Show available playback controls, prioritizing the most appropriate ones."
 msgstr "הצגת פקדי הנגינה הזמינים, תוך העדפת המתאימים ביותר."
 
-#: assets/ui/prefs.ui:1176 assets/ui/prefs.ui:1257 assets/ui/prefs.ui:1281
+#: assets/ui/prefs.ui:1221 assets/ui/prefs.ui:1302 assets/ui/prefs.ui:1326
 msgid "Full"
 msgstr "מלא"
 
-#: assets/ui/prefs.ui:1185 assets/ui/prefs.ui:1266
+#: assets/ui/prefs.ui:1230 assets/ui/prefs.ui:1311
 msgid "Show all playback controls available for the current app."
 msgstr "הצגת כל פקדי הנגינה הזמינים ליישום הנוכחי."
 
