@@ -183,7 +183,6 @@ export default class InteractionsPageController {
     this.additionalMouseButtonRows = new Map();
     this.renderedAdditionalMouseButtons = null;
     this.activeMouseButtonCapture = null;
-    this.resetMouseActionsConfirmationDialog = null;
   }
 
   init() {
@@ -468,14 +467,20 @@ export default class InteractionsPageController {
   }
 
   presentResetShortcutsConfirmation(parent = this.preferencesWindow) {
+    this.presentResetConfirmation(
+      parent,
+      _("Reset keyboard shortcuts?"),
+      _("Every keyboard shortcut will be disabled"),
+      () => this.resetKeyboardShortcuts(),
+    );
+  }
+
+  presentResetConfirmation(parent, heading, body, reset) {
     if (!this.preferencesWindow) return;
 
     this.resetConfirmationDialog?.force_close();
 
-    const dialog = new Adw.AlertDialog({
-      heading: _("Reset keyboard shortcuts?"),
-      body: _("Every keyboard shortcut will be disabled"),
-    });
+    const dialog = new Adw.AlertDialog({ heading, body });
     this.resetConfirmationDialog = dialog;
     dialog.add_response("cancel", _("Cancel"));
     dialog.add_response("reset", _("Reset"));
@@ -485,7 +490,7 @@ export default class InteractionsPageController {
     dialog.connect("response", (_dialog, response) => {
       if (this.resetConfirmationDialog !== dialog) return;
       this.resetConfirmationDialog = null;
-      if (response === "reset") this.resetKeyboardShortcuts();
+      if (response === "reset") reset();
     });
     dialog.present(parent);
   }
@@ -504,26 +509,12 @@ export default class InteractionsPageController {
   }
 
   presentResetMouseActionsConfirmation(parent = this.preferencesWindow) {
-    if (!this.preferencesWindow) return;
-
-    this.resetMouseActionsConfirmationDialog?.force_close();
-
-    const dialog = new Adw.AlertDialog({
-      heading: _("Reset mouse actions?"),
-      body: _("Every mouse action will be restored to its default"),
-    });
-    this.resetMouseActionsConfirmationDialog = dialog;
-    dialog.add_response("cancel", _("Cancel"));
-    dialog.add_response("reset", _("Reset"));
-    dialog.set_response_appearance("reset", Adw.ResponseAppearance.DESTRUCTIVE);
-    dialog.default_response = "cancel";
-    dialog.close_response = "cancel";
-    dialog.connect("response", (_dialog, response) => {
-      if (this.resetMouseActionsConfirmationDialog !== dialog) return;
-      this.resetMouseActionsConfirmationDialog = null;
-      if (response === "reset") this.resetMouseActions();
-    });
-    dialog.present(parent);
+    this.presentResetConfirmation(
+      parent,
+      _("Reset mouse actions?"),
+      _("Every mouse action will be restored to its default"),
+      () => this.resetMouseActions(),
+    );
   }
 
   resetMouseActions() {
@@ -911,11 +902,6 @@ export default class InteractionsPageController {
     const resetConfirmationDialog = this.resetConfirmationDialog;
     this.resetConfirmationDialog = null;
     resetConfirmationDialog?.force_close();
-
-    const resetMouseActionsConfirmationDialog =
-      this.resetMouseActionsConfirmationDialog;
-    this.resetMouseActionsConfirmationDialog = null;
-    resetMouseActionsConfirmationDialog?.force_close();
 
     disconnectOwnedSignals(this.ownedSignalConnections);
     this.overviewShortcutLabels.clear();
