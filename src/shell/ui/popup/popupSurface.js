@@ -65,6 +65,7 @@ export default class PopupSurface {
     this.popupItem = new PopupMenu.PopupBaseMenuItem({
       style_class: MediaShellStyleClasses.POPUP_BOX,
       activate: false,
+      can_focus: false,
     });
     this.popupItem.set_orientation(Clutter.Orientation.VERTICAL);
     this.popupItem.remove_style_class_name(NativeStyleClasses.POPUP_MENU_ITEM);
