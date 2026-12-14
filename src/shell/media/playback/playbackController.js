@@ -24,6 +24,7 @@ import {
   normalizeMprisOperationResult,
 } from "../../mpris/operationResult.js";
 import { resolveNextPlaybackRate } from "../../mpris/playbackRate.js";
+import { resolvePlayPauseAction } from "./controlState.js";
 
 export const PlaybackCommandPhases = Object.freeze({
   STARTED: "started",
@@ -121,13 +122,17 @@ export async function executeSetPosition(
 }
 
 export async function executePlaybackControlAction(player, action) {
-  const seekOffset = resolveSeekOffsetMicroseconds(action);
+  const effectiveAction =
+    action === PlaybackControlActions.PLAY_PAUSE && player
+      ? resolvePlayPauseAction(player)
+      : action;
+  const seekOffset = resolveSeekOffsetMicroseconds(effectiveAction);
   if (seekOffset !== null)
     return executePlayerOperation(player, "seek", (target) =>
       target.seek(seekOffset),
     );
 
-  if (action === PlaybackControlActions.CYCLE_SPEED) {
+  if (effectiveAction === PlaybackControlActions.CYCLE_SPEED) {
     const nextRate = resolveNextPlaybackRate(
       player?.rate,
       player?.minimumRate,
@@ -140,13 +145,13 @@ export async function executePlaybackControlAction(player, action) {
         );
   }
 
-  if (!Object.hasOwn(PLAYER_OPERATION_BY_ACTION, action))
+  if (!Object.hasOwn(PLAYER_OPERATION_BY_ACTION, effectiveAction))
     return mprisOperationUnsupported(MprisOperationReasons.UNKNOWN_ACTION);
 
   return executePlayerOperation(
     player,
-    action,
-    PLAYER_OPERATION_BY_ACTION[action],
+    effectiveAction,
+    PLAYER_OPERATION_BY_ACTION[effectiveAction],
   );
 }
 

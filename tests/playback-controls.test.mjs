@@ -28,6 +28,7 @@ import {
 import { POPUP_WIDTH_CONSTRAINTS } from "../src/shared/settings/contract.js";
 import { InputActions } from "../src/shared/input/types.js";
 import InputActionDispatcher from "../src/shell/input/actionDispatcher.js";
+import PlaybackController from "../src/shell/media/playback/playbackController.js";
 import { LoopStatus, PlaybackStatus } from "../src/shell/mpris/protocol.js";
 import {
   PopupPlaybackControlRegions,
@@ -446,6 +447,58 @@ test("surface policies and popup layout stay consistent", async () => {
       },
     ],
   ]);
+});
+
+test("input Play/Pause dispatch uses supported MPRIS methods", async () => {
+  const cases = [
+    ["paused without CanPause", PlaybackStatus.PAUSED, false, "play"],
+    ["stopped without CanPause", PlaybackStatus.STOPPED, false, "play"],
+    ["playing with CanPause", PlaybackStatus.PLAYING, true, "pause"],
+    ["playing without CanPause", PlaybackStatus.PLAYING, false, "stop"],
+  ];
+
+  for (const [label, playbackStatus, canPause, expectedCall] of cases) {
+    const calls = [];
+    const activePlayer = {
+      playbackStatus,
+      canPause,
+      canControl: true,
+      canPlay: true,
+      async play() {
+        calls.push("play");
+      },
+      async pause() {
+        calls.push("pause");
+      },
+      async stop() {
+        calls.push("stop");
+      },
+      async playPause() {
+        calls.push("playPause");
+      },
+    };
+    const playback = new PlaybackController(() => activePlayer);
+    const dispatcher = new InputActionDispatcher({
+      mediaRuntime: { playback },
+    });
+    const inputPlaybackActions = [];
+    const commandActions = [];
+    dispatcher.onAction(({ phase, action }) => {
+      if (phase === "started") inputPlaybackActions.push(action.playbackAction);
+    });
+    playback.onCommand(({ phase, command }) => {
+      if (phase === "started") commandActions.push(command.action);
+    });
+
+    const result = await dispatcher.execute(InputActions.PLAY_PAUSE);
+
+    assert.equal(result.status, "success", label);
+    assert.deepEqual(calls, [expectedCall], label);
+    assert.deepEqual(inputPlaybackActions, [PlaybackControlActions.PLAY_PAUSE]);
+    assert.deepEqual(commandActions, [PlaybackControlActions.PLAY_PAUSE]);
+    dispatcher.destroy();
+    playback.destroy();
+  }
 });
 
 test("input actions expose only executable 3.x actions", async () => {
