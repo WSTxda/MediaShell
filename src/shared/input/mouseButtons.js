@@ -3,7 +3,7 @@
  * @module shared.input.mouseButtons
  *
  * Defines shared utilities for additional mouse button bindings, including
- * validation, normalization, and conversion to configured input actions.
+ * ID validation, stored binding normalization, and action extraction.
  */
 
 import { normalizeInputAction } from "./normalization.js";
@@ -11,11 +11,12 @@ import { InputActions } from "./types.js";
 
 export const ADDITIONAL_MOUSE_BUTTON_SETTING_TYPE = "a{s(su)}";
 
-// Buttons 1-3 are primary, middle and secondary. GTK and Mutter both number
-// extra pointer buttons after the legacy 4-7 scroll slots, so a button ID
-// captured in Preferences matches the one Clutter reports in the Shell.
-const MIN_ADDITIONAL_MOUSE_BUTTON = 4;
-const MAX_MOUSE_BUTTON = 0xffffffff;
+// Buttons 1-3 are primary, middle and secondary; 4-7 are the legacy scroll
+// slots. GTK and Clutter both number additional buttons after those slots, so
+// a button captured in Preferences matches the one reported by the Shell.
+// Wayland only reports 8-12; X11 passes through button numbers up to 255.
+const MIN_ADDITIONAL_MOUSE_BUTTON = 8;
+const MAX_MOUSE_BUTTON = 255;
 
 export function isAdditionalMouseButton(button) {
   return (
