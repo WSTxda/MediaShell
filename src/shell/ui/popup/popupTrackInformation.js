@@ -6,19 +6,20 @@
  *
  * PopupSurface delegates popup-specific track labels to this component so it
  * can keep popup metadata hierarchy while using the shared ordered metadata
- * model also used by the top bar. Missing fields are omitted before labels are created.
- * Metadata labels raise the current player's app on primary click; custom
- * text labels stay inert.
+ * model also used by the top bar. Missing fields are omitted before labels are
+ * created. The metadata block raises the current player's app on primary click
+ * and is exposed as a single focusable button; custom text labels stay inert.
  */
 
 import Clutter from "gi://Clutter";
 import St from "gi://St";
 
+import { gettext as _ } from "resource:///org/gnome/shell/extensions/extension.js";
+
 import { InputActions } from "../../../shared/input/types.js";
 import { MediaShellStyleClasses } from "../style.js";
 import { TrackInformationFields } from "../../../shared/ui/trackInformation.js";
 import { buildTrackInformationItems } from "../../media/track/presentation.js";
-import { installPrimaryClickAction } from "../input/pointerActions.js";
 import ScrollingLabel from "../components/scrollingLabel.js";
 
 /**
@@ -29,8 +30,11 @@ export default class PopupTrackInformation {
     this.popupSurface = popupSurface;
     this.inputActions = inputActions;
     this.renderKey = null;
+    this.trackInformationButton = null;
+    this.trackInformationBox = null;
     this.trackInformationLabels = [];
-    this.pointerActionCleanups = [];
+    this.raiseAppSignalId = null;
+    this.raiseAppEnabled = false;
   }
 
   get settings() {
@@ -49,7 +53,7 @@ export default class PopupTrackInformation {
     return this.popupSurface.playbackControls.actor;
   }
   get actor() {
-    return this.trackInformationBox;
+    return this.trackInformationButton;
   }
 
   buildFixedWidthStyle(width) {
@@ -82,6 +86,7 @@ export default class PopupTrackInformation {
     this.renderKey = renderKey;
     this.ensureContainer(width);
     this.clearLabels();
+    this.syncRaiseAppEnabled(items.some((item) => !item.isCustomText));
 
     for (const item of items) {
       const label = this.createLabel(
@@ -89,28 +94,43 @@ export default class PopupTrackInformation {
         this.resolveFieldStyleClass(item.field),
         width,
       );
-      if (!item.isCustomText) this.installRaiseAppAction(label);
       this.trackInformationLabels.push(label);
       this.trackInformationBox.add_child(label);
     }
 
     if (this.trackInformationLabels.length === 0) {
-      this.trackInformationBox
+      this.trackInformationButton
         .get_parent()
-        ?.remove_child(this.trackInformationBox);
+        ?.remove_child(this.trackInformationButton);
       return;
     }
     this.attach();
   }
 
   ensureContainer(width) {
-    if (!this.trackInformationBox) {
+    if (!this.trackInformationButton) {
       this.trackInformationBox = new St.BoxLayout({
         orientation: Clutter.Orientation.VERTICAL,
         styleClass: MediaShellStyleClasses.POPUP_TRACK_INFORMATION,
       });
+      this.trackInformationButton = new St.Button({
+        child: this.trackInformationBox,
+        xExpand: true,
+        xAlign: Clutter.ActorAlign.FILL,
+        trackHover: false,
+      });
+      this.raiseAppSignalId = this.trackInformationButton.connect(
+        "clicked",
+        () => {
+          if (this.raiseAppEnabled)
+            this.inputActions.execute(InputActions.RAISE_APP);
+        },
+      );
     }
+
     const widthStyle = this.buildFixedWidthStyle(width);
+    this.trackInformationButton.width = width;
+    this.trackInformationButton.style = widthStyle;
     this.trackInformationBox.width = width;
     this.trackInformationBox.style = widthStyle;
     this.trackInformationBox.xExpand = true;
@@ -146,18 +166,15 @@ export default class PopupTrackInformation {
     return MediaShellStyleClasses.POPUP_TRACK_INFORMATION_ALBUM;
   }
 
-  installRaiseAppAction(label) {
-    label.reactive = true;
-    this.pointerActionCleanups.push(
-      installPrimaryClickAction(label, () =>
-        this.inputActions.execute(InputActions.RAISE_APP),
-      ),
-    );
+  syncRaiseAppEnabled(enabled) {
+    const button = this.trackInformationButton;
+    this.raiseAppEnabled = enabled;
+    button.reactive = enabled;
+    button.canFocus = enabled;
+    button.accessible_name = enabled ? _("Open App") : null;
   }
 
   clearLabels() {
-    for (const cleanup of this.pointerActionCleanups.splice(0).reverse())
-      cleanup();
     for (const label of this.trackInformationLabels) {
       label.get_parent()?.remove_child(label);
       label.destroy();
@@ -166,43 +183,49 @@ export default class PopupTrackInformation {
   }
 
   attach() {
+    const button = this.trackInformationButton;
     if (
-      !this.trackInformationBox ||
+      !button ||
       this.trackInformationBox.get_children().length === 0 ||
-      this.trackInformationBox.get_parent()
+      button.get_parent()
     )
       return;
 
     if (this.progressBarActor?.get_parent() === this.popupItem) {
-      this.popupItem.insert_child_below(
-        this.trackInformationBox,
-        this.progressBarActor,
-      );
+      this.popupItem.insert_child_below(button, this.progressBarActor);
     } else if (this.playbackControlsActor?.get_parent() === this.popupItem) {
-      this.popupItem.insert_child_below(
-        this.trackInformationBox,
-        this.playbackControlsActor,
-      );
+      this.popupItem.insert_child_below(button, this.playbackControlsActor);
     } else {
-      this.popupItem.add_child(this.trackInformationBox);
+      this.popupItem.add_child(button);
     }
   }
 
   remove() {
     this.clearLabels();
-    this.trackInformationBox
-      ?.get_parent()
-      ?.remove_child(this.trackInformationBox);
-    this.trackInformationBox?.destroy();
-    this.trackInformationBox = null;
+    this.destroyContainer();
     this.renderKey = null;
+  }
+
+  destroyContainer() {
+    if (!this.trackInformationButton) return;
+
+    if (this.raiseAppSignalId !== null) {
+      this.trackInformationButton.disconnect(this.raiseAppSignalId);
+      this.raiseAppSignalId = null;
+    }
+    this.trackInformationButton
+      .get_parent()
+      ?.remove_child(this.trackInformationButton);
+    this.trackInformationButton.destroy();
+    this.trackInformationButton = null;
+    this.trackInformationBox = null;
   }
 
   destroy() {
     this.clearLabels();
-    this.trackInformationBox?.destroy();
-    this.trackInformationBox = null;
+    this.destroyContainer();
     this.renderKey = null;
+    this.raiseAppEnabled = false;
     this.inputActions = null;
     this.popupSurface = null;
   }
