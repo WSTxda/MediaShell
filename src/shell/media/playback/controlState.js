@@ -38,32 +38,37 @@ function createControlState(
   };
 }
 
+/**
+ * Resolves the logical control without calling MPRIS PlayPause when CanPause
+ * is false.
+ */
+export function resolvePlayPauseAction(player) {
+  if (player.playbackStatus !== PlaybackStatus.PLAYING)
+    return PlaybackControlActions.PLAY;
+  if (player.canControl && !player.canPause) return PlaybackControlActions.STOP;
+  return PlaybackControlActions.PAUSE;
+}
+
 function resolvePlayPauseState(player) {
   const control = PlaybackControlDefinitions.PLAY_PAUSE;
+  const action = resolvePlayPauseAction(player);
 
-  if (player.playbackStatus !== PlaybackStatus.PLAYING) {
+  if (action === PlaybackControlActions.PLAY)
     return createControlState(
       control,
       control.icons.PLAY,
       player.canPlay && player.canControl,
-      PlaybackControlActions.PLAY,
+      action,
     );
-  }
 
-  if (player.canControl && !player.canPause) {
-    return createControlState(
-      control,
-      control.icons.STOP,
-      true,
-      PlaybackControlActions.STOP,
-    );
-  }
+  if (action === PlaybackControlActions.STOP)
+    return createControlState(control, control.icons.STOP, true, action);
 
   return createControlState(
     control,
     control.icons.PAUSE,
     player.canPause && player.canControl,
-    PlaybackControlActions.PAUSE,
+    action,
   );
 }
 

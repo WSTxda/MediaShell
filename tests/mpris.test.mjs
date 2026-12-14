@@ -87,19 +87,33 @@ test("MPRIS operations return explicit results through one executor", async () =
       },
     ],
     [
-      "delegation",
+      "capability-safe delegation",
       async () => {
         const expected = mprisOperationFailed(
           MprisOperationReasons.DBUS_ERROR,
           "org.test.Rejected",
         );
+        let calledOperation = null;
         assert.equal(
           await executePlaybackControlAction(
-            { playPause: async () => expected },
+            {
+              playbackStatus: PlaybackStatus.PLAYING,
+              canControl: true,
+              canPause: false,
+              async stop() {
+                calledOperation = "stop";
+                return expected;
+              },
+              async playPause() {
+                calledOperation = "play-pause";
+                return mprisOperationSucceeded();
+              },
+            },
             PlaybackControlActions.PLAY_PAUSE,
           ),
           expected,
         );
+        assert.equal(calledOperation, "stop");
         assert.deepEqual(
           await executePlaybackControlAction(
             null,
