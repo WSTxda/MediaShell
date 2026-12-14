@@ -10,7 +10,9 @@ import test from "node:test";
 
 import {
   isAdditionalMouseButton,
+  normalizeAdditionalMouseButtonActions,
   normalizeAdditionalMouseButtonBindings,
+  serializeAdditionalMouseButtonBindings,
 } from "../src/shared/input/mouseButtons.js";
 import { InputActions } from "../src/shared/input/types.js";
 
@@ -59,4 +61,36 @@ test("stored mouse bindings normalize IDs, names, and unsupported actions", () =
     255: { name: "Last Button", action: InputActions.PLAY_PAUSE },
   });
   assert.deepEqual(normalizeAdditionalMouseButtonBindings(bindings), bindings);
+});
+
+test("saving visible mouse bindings preserves unsupported stored IDs", () => {
+  const storedBindings = {
+    4: ["Legacy Scroll", InputActions.NEXT_TRACK],
+    8: ["Old Name", InputActions.PLAY_PAUSE],
+    256: ["Outside Current Range", InputActions.NEXT_TRACK],
+    0xffffffff: ["Largest Stored ID", InputActions.PREVIOUS_TRACK],
+  };
+  const serialized = serializeAdditionalMouseButtonBindings(
+    {
+      8: { name: "Renamed", action: InputActions.NEXT_TRACK },
+      12: { name: "New Binding", action: InputActions.PLAY_PAUSE },
+    },
+    storedBindings,
+  );
+
+  assert.deepEqual(serialized, {
+    4: ["Legacy Scroll", InputActions.NEXT_TRACK],
+    8: ["Renamed", InputActions.NEXT_TRACK],
+    12: ["New Binding", InputActions.PLAY_PAUSE],
+    256: ["Outside Current Range", InputActions.NEXT_TRACK],
+    0xffffffff: ["Largest Stored ID", InputActions.PREVIOUS_TRACK],
+  });
+  assert.deepEqual(normalizeAdditionalMouseButtonBindings(serialized), {
+    8: { name: "Renamed", action: InputActions.NEXT_TRACK },
+    12: { name: "New Binding", action: InputActions.PLAY_PAUSE },
+  });
+  assert.deepEqual(normalizeAdditionalMouseButtonActions(serialized), {
+    8: InputActions.NEXT_TRACK,
+    12: InputActions.PLAY_PAUSE,
+  });
 });

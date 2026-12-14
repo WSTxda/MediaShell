@@ -25,6 +25,7 @@ import {
   ADDITIONAL_MOUSE_BUTTON_SETTING_TYPE,
   isAdditionalMouseButton,
   normalizeAdditionalMouseButtonBindings,
+  serializeAdditionalMouseButtonBindings,
 } from "../../shared/input/mouseButtons.js";
 import { normalizeInputAction } from "../../shared/input/normalization.js";
 import { InputActions } from "../../shared/input/types.js";
@@ -538,12 +539,11 @@ export default class InteractionsPageController {
   }
 
   writeAdditionalMouseButtonBindings(bindings) {
-    const normalized = normalizeAdditionalMouseButtonBindings(bindings);
-    const storedBindings = Object.fromEntries(
-      Object.entries(normalized).map(([button, { name, action }]) => [
-        button,
-        [name, action],
-      ]),
+    const storedBindings = serializeAdditionalMouseButtonBindings(
+      bindings,
+      this.settings
+        .get_value(SettingsKeys.INTERACTIONS_MOUSE_EXTRA_ACTIONS)
+        .recursiveUnpack(),
     );
     this.settings.set_value(
       SettingsKeys.INTERACTIONS_MOUSE_EXTRA_ACTIONS,
