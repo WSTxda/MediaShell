@@ -11,10 +11,10 @@ import { InputActions } from "./types.js";
 
 export const ADDITIONAL_MOUSE_BUTTON_SETTING_TYPE = "a{s(su)}";
 
-// Buttons 1-3 are primary, middle and secondary; 4-7 are the legacy scroll
-// slots. GTK and Clutter both number additional buttons after those slots, so
-// a button captured in Preferences matches the one reported by the Shell.
-// Wayland only reports 8-12; X11 passes through button numbers up to 255.
+// Buttons 1-3 are primary, middle and secondary; 4-7 are legacy scroll slots.
+// Mutter's native backend discards mapped pointer IDs above 12; X11's core
+// button value is CARD8. MediaShell activates IDs 8-255 and preserves other
+// stored IDs without displaying or activating them.
 const MIN_ADDITIONAL_MOUSE_BUTTON = 8;
 const MAX_MOUSE_BUTTON = 255;
 
@@ -57,6 +57,23 @@ export function normalizeAdditionalMouseButtonBindings(bindings) {
   }
 
   return normalized;
+}
+
+/**
+ * Preserves stored IDs this editor cannot edit when serializing visible bindings.
+ */
+export function serializeAdditionalMouseButtonBindings(
+  bindings,
+  storedBindings = {},
+) {
+  const preservedEntries = Object.entries(storedBindings ?? {}).filter(
+    ([rawButton]) => !isAdditionalMouseButton(Number(rawButton)),
+  );
+  const editableEntries = Object.entries(
+    normalizeAdditionalMouseButtonBindings(bindings),
+  ).map(([button, { name, action }]) => [button, [name, action]]);
+
+  return Object.fromEntries([...preservedEntries, ...editableEntries]);
 }
 
 export function normalizeAdditionalMouseButtonActions(bindings) {
