@@ -365,16 +365,22 @@ export class SettingsScope {
     this.signalIds = [];
     this.subscribers = new Map();
 
-    for (const [property, definition] of Object.entries(definitions)) {
-      const signalId = settings.connect(`changed::${definition.key}`, () => {
-        const value = this.#read(definition);
-        this[property] = value;
-        this.#notify(property, value);
-      });
-      this.signalIds.push(signalId);
-      // Connect first so a concurrent preferences write cannot be missed
-      // between the initial read and subscription setup.
-      this[property] = this.#read(definition);
+    try {
+      for (const [property, definition] of Object.entries(definitions)) {
+        const signalId = settings.connect(`changed::${definition.key}`, () => {
+          const value = this.#read(definition);
+          this[property] = value;
+          this.#notify(property, value);
+        });
+        this.signalIds.push(signalId);
+        // Connect first so a concurrent preferences write cannot be missed
+        // between the initial read and subscription setup.
+        this[property] = this.#read(definition);
+      }
+    } catch (error) {
+      // The owner never receives a half-built scope, so release it here.
+      this.destroy();
+      throw error;
     }
   }
 
