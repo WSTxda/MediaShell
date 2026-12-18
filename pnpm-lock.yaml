@@ -8,14 +8,14 @@ importers:
   .:
     devDependencies:
       acorn:
-        specifier: ^8.19.0
-        version: 8.19.0
+        specifier: ^8.19.2
+        version: 8.19.2
       acorn-walk:
         specifier: ^8.3.5
         version: 8.3.5
       prettier:
-        specifier: ^3.10.1
-        version: 3.10.1
+        specifier: ^3.10.3
+        version: 3.10.3
 
 packages:
   acorn-walk@8.3.5:
@@ -25,18 +25,18 @@ packages:
       }
     engines: { node: ">=0.4.0" }
 
-  acorn@8.19.0:
+  acorn@8.19.2:
     resolution:
       {
-        integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==,
+        integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==,
       }
     engines: { node: ">=0.4.0" }
     hasBin: true
 
-  prettier@3.10.1:
+  prettier@3.10.3:
     resolution:
       {
-        integrity: sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==,
+        integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==,
       }
     engines: { node: ">=14" }
     hasBin: true
@@ -44,8 +44,8 @@ packages:
 snapshots:
   acorn-walk@8.3.5:
     dependencies:
-      acorn: 8.19.0
+      acorn: 8.19.2
 
-  acorn@8.19.0: {}
+  acorn@8.19.2: {}
 
-  prettier@3.10.1: {}
+  prettier@3.10.3: {}
