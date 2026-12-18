@@ -98,10 +98,12 @@ async function executePlayerOperation(player, operationName, operation) {
 
 /** Converts a directional seek action into its fixed signed microsecond offset. */
 export function resolveSeekOffsetMicroseconds(action) {
-  const direction = SEEK_DIRECTION_BY_ACTION[action];
-  return direction
-    ? direction * RELATIVE_SEEK_SECONDS * MICROSECONDS_PER_SECOND
-    : null;
+  if (!Object.hasOwn(SEEK_DIRECTION_BY_ACTION, action)) return null;
+  return (
+    SEEK_DIRECTION_BY_ACTION[action] *
+    RELATIVE_SEEK_SECONDS *
+    MICROSECONDS_PER_SECOND
+  );
 }
 
 /**
