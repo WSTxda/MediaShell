@@ -1,0 +1,607 @@
+{
+  "contract": "Append-only baseline of persisted GSettings data. A stored value on a user's machine depends on every key, type, default, range, and enum value below, so removing or changing one needs explicit maintainer approval and a migration plan. Adding keys or enum values needs no edit here.",
+  "schema": {
+    "id": "org.gnome.shell.extensions.mediashell",
+    "path": "/org/gnome/shell/extensions/mediashell/"
+  },
+  "keys": {
+    "popup-width": {
+      "type": "u",
+      "enum": null,
+      "default": 250,
+      "range": {
+        "min": 250,
+        "max": 500
+      }
+    },
+    "popup-artwork-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "popup-artwork-corner-radius-percent": {
+      "type": "u",
+      "enum": null,
+      "default": 20,
+      "range": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    "popup-track-information-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "popup-track-information-content": {
+      "type": "as",
+      "enum": null,
+      "default": ["title", "artist", "album"],
+      "range": null
+    },
+    "popup-progress-bar-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "popup-playback-controls-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "popup-playback-controls-mode": {
+      "type": null,
+      "enum": "org.gnome.shell.extensions.mediashell.playback-control-modes",
+      "default": "manual",
+      "range": null
+    },
+    "popup-playback-controls-shuffle-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "popup-playback-controls-seek-backward-show": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "popup-playback-controls-previous-track-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "popup-playback-controls-play-pause-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "popup-playback-controls-next-track-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "popup-playback-controls-seek-forward-show": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "popup-playback-controls-repeat-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "popup-playback-controls-speed-show": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "popup-volume-control-show": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "popup-track-information-scroll-enabled": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "popup-track-information-scroll-speed": {
+      "type": "u",
+      "enum": null,
+      "default": 4,
+      "range": {
+        "min": 1,
+        "max": 10
+      }
+    },
+    "popup-track-information-scroll-pause-seconds": {
+      "type": "u",
+      "enum": null,
+      "default": 1,
+      "range": {
+        "min": 0,
+        "max": 10
+      }
+    },
+    "popup-player-selector-app-icon-use-color": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "top-bar-track-information-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "top-bar-track-information-width": {
+      "type": "u",
+      "enum": null,
+      "default": 200,
+      "range": {
+        "min": 0,
+        "max": 1000
+      }
+    },
+    "top-bar-track-information-fixed-width": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "top-bar-track-information-scroll-enabled": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "top-bar-track-information-scroll-speed": {
+      "type": "u",
+      "enum": null,
+      "default": 4,
+      "range": {
+        "min": 1,
+        "max": 10
+      }
+    },
+    "top-bar-track-information-scroll-pause-seconds": {
+      "type": "u",
+      "enum": null,
+      "default": 1,
+      "range": {
+        "min": 0,
+        "max": 10
+      }
+    },
+    "top-bar-track-information-content": {
+      "type": "as",
+      "enum": null,
+      "default": ["title", "\u2022", "artist"],
+      "range": null
+    },
+    "top-bar-app-icon-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "top-bar-app-icon-use-color": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "top-bar-artwork-show": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "top-bar-artwork-corner-radius-percent": {
+      "type": "u",
+      "enum": null,
+      "default": 40,
+      "range": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    "top-bar-visualizer-show": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "top-bar-visualizer-style": {
+      "type": null,
+      "enum": "org.gnome.shell.extensions.mediashell.visualizer-styles",
+      "default": "beats",
+      "range": null
+    },
+    "top-bar-visualizer-speed": {
+      "type": "u",
+      "enum": null,
+      "default": 4,
+      "range": {
+        "min": 1,
+        "max": 8
+      }
+    },
+    "top-bar-playback-controls-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "top-bar-playback-controls-mode": {
+      "type": null,
+      "enum": "org.gnome.shell.extensions.mediashell.playback-control-modes",
+      "default": "manual",
+      "range": null
+    },
+    "top-bar-playback-controls-shuffle-show": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "top-bar-playback-controls-seek-backward-show": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "top-bar-playback-controls-previous-track-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "top-bar-playback-controls-play-pause-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "top-bar-playback-controls-next-track-show": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "top-bar-playback-controls-seek-forward-show": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "top-bar-playback-controls-repeat-show": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "top-bar-element-order": {
+      "type": "as",
+      "enum": null,
+      "default": [
+        "app-icon",
+        "artwork",
+        "track-information",
+        "visualizer",
+        "playback-controls"
+      ],
+      "range": null
+    },
+    "panel-position": {
+      "type": null,
+      "enum": "org.gnome.shell.extensions.mediashell.panel-positions",
+      "default": "center",
+      "range": null
+    },
+    "panel-index": {
+      "type": "u",
+      "enum": null,
+      "default": 0,
+      "range": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    "panel-track-change-toast-show": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "interactions-shortcut-toggle-shuffle": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-previous-track": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-play-pause": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-next-track": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-toggle-loop": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-seek-backward": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-seek-forward": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-volume-up": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-volume-down": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-switch-audio-output": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-toggle-popup": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-open-preferences": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-raise-app": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-quit-app": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-shortcut-switch-app": {
+      "type": "as",
+      "enum": null,
+      "default": [""],
+      "range": null
+    },
+    "interactions-mouse-action-left": {
+      "type": null,
+      "enum": "org.gnome.shell.extensions.mediashell.input-actions",
+      "default": "toggle-popup",
+      "range": null
+    },
+    "interactions-mouse-action-middle": {
+      "type": null,
+      "enum": "org.gnome.shell.extensions.mediashell.input-actions",
+      "default": "open-preferences",
+      "range": null
+    },
+    "interactions-mouse-action-right": {
+      "type": null,
+      "enum": "org.gnome.shell.extensions.mediashell.input-actions",
+      "default": "play-pause",
+      "range": null
+    },
+    "interactions-mouse-action-double": {
+      "type": null,
+      "enum": "org.gnome.shell.extensions.mediashell.input-actions",
+      "default": "raise-app",
+      "range": null
+    },
+    "interactions-mouse-action-scroll-up": {
+      "type": null,
+      "enum": "org.gnome.shell.extensions.mediashell.input-actions",
+      "default": "volume-up",
+      "range": null
+    },
+    "interactions-mouse-action-scroll-down": {
+      "type": null,
+      "enum": "org.gnome.shell.extensions.mediashell.input-actions",
+      "default": "volume-down",
+      "range": null
+    },
+    "interactions-mouse-extra-actions": {
+      "type": "a{s(su)}",
+      "enum": null,
+      "default": "{}",
+      "range": null
+    },
+    "native-controls-hide": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "native-controls-enhance": {
+      "type": "b",
+      "enum": null,
+      "default": false,
+      "range": null
+    },
+    "media-artwork-cache-enabled": {
+      "type": "b",
+      "enum": null,
+      "default": true,
+      "range": null
+    },
+    "media-blocked-apps": {
+      "type": "as",
+      "enum": null,
+      "default": [],
+      "range": null
+    }
+  },
+  "enums": {
+    "org.gnome.shell.extensions.mediashell.input-actions": [
+      {
+        "nick": "none",
+        "value": 0
+      },
+      {
+        "nick": "toggle-shuffle",
+        "value": 1
+      },
+      {
+        "nick": "previous-track",
+        "value": 2
+      },
+      {
+        "nick": "play-pause",
+        "value": 3
+      },
+      {
+        "nick": "next-track",
+        "value": 4
+      },
+      {
+        "nick": "toggle-loop",
+        "value": 5
+      },
+      {
+        "nick": "volume-up",
+        "value": 6
+      },
+      {
+        "nick": "volume-down",
+        "value": 7
+      },
+      {
+        "nick": "toggle-popup",
+        "value": 8
+      },
+      {
+        "nick": "open-preferences",
+        "value": 9
+      },
+      {
+        "nick": "raise-app",
+        "value": 10
+      },
+      {
+        "nick": "quit-app",
+        "value": 11
+      },
+      {
+        "nick": "switch-app",
+        "value": 12
+      },
+      {
+        "nick": "seek-backward",
+        "value": 13
+      },
+      {
+        "nick": "seek-forward",
+        "value": 14
+      },
+      {
+        "nick": "switch-audio-output",
+        "value": 18
+      }
+    ],
+    "org.gnome.shell.extensions.mediashell.playback-control-modes": [
+      {
+        "nick": "manual",
+        "value": 0
+      },
+      {
+        "nick": "adaptive",
+        "value": 1
+      },
+      {
+        "nick": "full",
+        "value": 2
+      }
+    ],
+    "org.gnome.shell.extensions.mediashell.panel-positions": [
+      {
+        "nick": "left",
+        "value": 0
+      },
+      {
+        "nick": "center",
+        "value": 1
+      },
+      {
+        "nick": "right",
+        "value": 2
+      }
+    ],
+    "org.gnome.shell.extensions.mediashell.visualizer-styles": [
+      {
+        "nick": "beats",
+        "value": 0
+      },
+      {
+        "nick": "pulse",
+        "value": 1
+      },
+      {
+        "nick": "classic",
+        "value": 2
+      },
+      {
+        "nick": "spectrum",
+        "value": 3
+      },
+      {
+        "nick": "vinyl",
+        "value": 4
+      }
+    ]
+  }
+}
