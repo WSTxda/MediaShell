@@ -132,24 +132,44 @@ function sourceLayer(file) {
   return null;
 }
 
+const SHELL_ONLY_LIBRARIES = new Set(["St", "Clutter", "Shell", "Meta"]);
+const PREFERENCES_ONLY_LIBRARIES = new Set(["Gtk", "Adw", "Gdk"]);
+const LEGACY_GJS_IMPORT_NAMESPACES = new Set(["ui", "misc", "gi"]);
+
+/** Returns the library name of a `gi://Name?version=x` specifier, else null. */
+function giLibraryName(specifier) {
+  if (!specifier.startsWith("gi://")) return null;
+  const library = specifier.slice("gi://".length);
+  const queryStart = library.indexOf("?");
+  return queryStart < 0 ? library : library.slice(0, queryStart);
+}
+
 function isShellOnlyImport(specifier) {
   return (
     specifier.startsWith("resource:///org/gnome/shell/ui/") ||
-    /^gi:\/\/(?:St|Clutter|Shell|Meta)(?:\?|$)/.test(specifier)
+    SHELL_ONLY_LIBRARIES.has(giLibraryName(specifier))
   );
 }
 
 function isPreferencesOnlyImport(specifier) {
   return (
-    /^gi:\/\/(?:Gtk|Adw|Gdk)(?:\?|$)/.test(specifier) ||
+    PREFERENCES_ONLY_LIBRARIES.has(giLibraryName(specifier)) ||
     specifier.includes("/extensions/prefs.js")
   );
+}
+
+function isLegacyGjsImportPath(path) {
+  const [root, namespace] = (path ?? "").split(".");
+  return root === "imports" && LEGACY_GJS_IMPORT_NAMESPACES.has(namespace);
 }
 
 /** Validates an external import against a process layer. */
 export function validateExternalImport(layer, specifier) {
   const errors = [];
-  if (layer === "shared" && /^(?:gi|resource):/.test(specifier))
+  if (
+    layer === "shared" &&
+    (specifier.startsWith("gi:") || specifier.startsWith("resource:"))
+  )
     errors.push(`shared code imports GNOME runtime API ${specifier}`);
   if (layer === "prefs" && isShellOnlyImport(specifier))
     errors.push(`preferences code imports Shell-only API ${specifier}`);
@@ -192,6 +212,37 @@ export function validatePrivateShellImport(file, specifier) {
 export async function checkJavaScriptSyntax() {
   const records = await loadRecords();
   console.log(`JavaScript parsing passed for ${records.size} modules.`);
+}
+
+/**
+ * Reports every circular relative import in a dependency graph.
+ *
+ * @param {Map<string, string[]>} dependencyGraph - Module path to dependency paths.
+ * @returns {string[]} One `circular relative import: a -> b -> a` error per cycle.
+ */
+export function findCircularImports(dependencyGraph) {
+  const errors = [];
+  const visiting = new Set();
+  const visited = new Set();
+  function visit(file, stack = []) {
+    if (visiting.has(file)) {
+      const cycleStart = stack.indexOf(file);
+      errors.push(
+        `circular relative import: ${[...stack.slice(cycleStart), file].join(" -> ")}`,
+      );
+      return;
+    }
+    if (visited.has(file)) return;
+    visiting.add(file);
+    stack.push(file);
+    for (const dependency of dependencyGraph.get(file) ?? [])
+      visit(dependency, stack);
+    stack.pop();
+    visiting.delete(file);
+    visited.add(file);
+  }
+  for (const file of dependencyGraph.keys()) visit(file);
+  return errors;
 }
 
 export async function checkImportsAndBoundaries() {
@@ -256,26 +307,7 @@ export async function checkImportsAndBoundaries() {
     }
   }
 
-  const visiting = new Set();
-  const visited = new Set();
-  function visit(file, stack = []) {
-    if (visiting.has(file)) {
-      const cycleStart = stack.indexOf(file);
-      errors.push(
-        `circular relative import: ${[...stack.slice(cycleStart), file].join(" -> ")}`,
-      );
-      return;
-    }
-    if (visited.has(file)) return;
-    visiting.add(file);
-    stack.push(file);
-    for (const dependency of dependencyGraph.get(file) ?? [])
-      visit(dependency, stack);
-    stack.pop();
-    visiting.delete(file);
-    visited.add(file);
-  }
-  for (const file of dependencyGraph.keys()) visit(file);
+  errors.push(...findCircularImports(dependencyGraph));
 
   fail("Import and process-boundary validation", errors);
   console.log(
@@ -304,49 +336,60 @@ function objectPropertyName(property) {
   return null;
 }
 
+/**
+ * Reports stable, removed, or explicitly unsupported runtime APIs in one module.
+ *
+ * @param {{file: string, ast: object}} record - Parsed source module.
+ * @returns {string[]} `file:line: message` errors.
+ */
+export function validateRuntimeApiUsage(record) {
+  const errors = [];
+  simple(record.ast, {
+    NewExpression(node) {
+      if (!memberPath(node.callee)?.startsWith("St.")) return;
+      const properties =
+        node.arguments[0]?.type === "ObjectExpression"
+          ? node.arguments[0].properties
+          : [];
+      if (
+        properties.some(
+          (property) => objectPropertyName(property) === "vertical",
+        )
+      )
+        errors.push(
+          `${record.file}:${lineOf(node)}: St actors use orientation instead of the deprecated vertical property`,
+        );
+    },
+    CallExpression(node) {
+      const path = memberPath(node.callee);
+      if (path?.endsWith(".run_dispose"))
+        errors.push(
+          `${record.file}:${lineOf(node)}: manual run_dispose() is not allowed`,
+        );
+    },
+    MemberExpression(node) {
+      const path = memberPath(node);
+      if (["Clutter.ClickAction", "Clutter.TapAction"].includes(path))
+        errors.push(
+          `${record.file}:${lineOf(node)}: removed Clutter action class ${path}`,
+        );
+      if (isLegacyGjsImportPath(path))
+        errors.push(
+          `${record.file}:${lineOf(node)}: legacy GJS imports are not allowed`,
+        );
+    },
+  });
+  return errors;
+}
+
 /** Checks only stable, removed, or explicitly unsupported runtime APIs. */
 export async function checkRuntimeApiUsage() {
   const records = await loadRecords();
   const errors = [];
 
-  for (const record of records.values()) {
-    if (!record.file.startsWith("src/")) continue;
-    simple(record.ast, {
-      NewExpression(node) {
-        if (!memberPath(node.callee)?.startsWith("St.")) return;
-        const properties =
-          node.arguments[0]?.type === "ObjectExpression"
-            ? node.arguments[0].properties
-            : [];
-        if (
-          properties.some(
-            (property) => objectPropertyName(property) === "vertical",
-          )
-        )
-          errors.push(
-            `${record.file}:${lineOf(node)}: St actors use orientation instead of the deprecated vertical property`,
-          );
-      },
-      CallExpression(node) {
-        const path = memberPath(node.callee);
-        if (path?.endsWith(".run_dispose"))
-          errors.push(
-            `${record.file}:${lineOf(node)}: manual run_dispose() is not allowed`,
-          );
-      },
-      MemberExpression(node) {
-        const path = memberPath(node);
-        if (["Clutter.ClickAction", "Clutter.TapAction"].includes(path))
-          errors.push(
-            `${record.file}:${lineOf(node)}: removed Clutter action class ${path}`,
-          );
-        if (/^imports\.(?:ui|misc|gi)(?:\.|$)/.test(path ?? ""))
-          errors.push(
-            `${record.file}:${lineOf(node)}: legacy GJS imports are not allowed`,
-          );
-      },
-    });
-  }
+  for (const record of records.values())
+    if (record.file.startsWith("src/"))
+      errors.push(...validateRuntimeApiUsage(record));
 
   fail("Runtime API validation", errors);
   console.log("Stable GNOME runtime API constraints passed.");
