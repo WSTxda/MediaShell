@@ -52,6 +52,23 @@ function isFunctionNode(node) {
   return FUNCTION_TYPES.has(node?.type);
 }
 
+/** Reports whether `node --test` would discover a file by its path. */
+function isNodeTestPath(path) {
+  const parts = path.split("/");
+  const name = parts.at(-1);
+  const dot = name.lastIndexOf(".");
+  if (![".js", ".mjs", ".cjs"].includes(name.slice(dot))) return false;
+  const stem = name.slice(0, dot);
+  return (
+    parts.slice(0, -1).includes("test") ||
+    stem === "test" ||
+    stem.startsWith("test-") ||
+    stem.endsWith(".test") ||
+    stem.endsWith("-test") ||
+    stem.endsWith("_test")
+  );
+}
+
 function isLiteralOnly(node) {
   switch (node?.type) {
     case "Literal":
@@ -511,6 +528,29 @@ test("the test hub stays within budget, assertion-driven, and policy-compliant",
         );
         assert.deepEqual(unexpected, []);
         assert.ok(testRecords.length > 0);
+      },
+    ],
+    [
+      "no test file hides outside tests/",
+      async () => {
+        const stray = (await collect(".", () => true)).filter(
+          (path) => !path.startsWith("tests/") && isNodeTestPath(path),
+        );
+        assert.deepEqual(stray, []);
+        assert.deepEqual(
+          [
+            "scripts/dev/x.test.mjs",
+            "src/test/x.js",
+            "a/b-test.js",
+            "a/c_test.cjs",
+            "a/test-d.mjs",
+            "a/test.js",
+            "a/testing.js",
+            "a/x.test.json",
+            "a/latest.mjs",
+          ].map(isNodeTestPath),
+          [true, true, true, true, true, true, false, false, false],
+        );
       },
     ],
     [

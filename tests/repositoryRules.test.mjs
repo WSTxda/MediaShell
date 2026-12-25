@@ -71,6 +71,8 @@ const DOCUMENTED_SOURCE_EXTENSIONS = [
   ".css",
 ];
 const BLOCKING_GLOBALS = new Set(["log", "logError", "print", "printerr"]);
+const SOURCE_ACQUISITIONS = ["GLib.timeout_add", "GLib.idle_add"];
+const SOURCE_REMOVAL = "GLib.Source.remove";
 const CAPABILITY_MEMBERS = new Set([
   "Gio.Subprocess",
   "Gio.SubprocessLauncher",
@@ -206,7 +208,7 @@ function findConventionViolations(records, sourceEntries, documentedEntries) {
   return violations.sort();
 }
 
-function describeRuntimeViolations(record) {
+function describeRuntimeViolations(record, schemaId) {
   const { file, source, ast } = record;
   const { referenceBindings } = analyzeScopes(ast);
   const violations = [];
@@ -216,10 +218,15 @@ function describeRuntimeViolations(record) {
       text: `${file}:${node.loc.start.line}: ${message}`,
     });
   const isGlobal = (identifier) => !referenceBindings.has(identifier);
+  let firstAcquisition = null;
+  let removals = 0;
 
   full(ast, (node) => {
     if (node.type === "CallExpression") {
       const path = memberPath(node.callee);
+      if (SOURCE_ACQUISITIONS.some((prefix) => path?.startsWith(prefix)))
+        firstAcquisition ??= node;
+      if (path === SOURCE_REMOVAL) removals++;
       if (
         file !== LOGGER_MODULE &&
         path?.startsWith("console.") &&
@@ -252,6 +259,11 @@ function describeRuntimeViolations(record) {
       const path = memberPath(node);
       if (CAPABILITY_MEMBERS.has(path))
         report(node, `${path} needs maintainer approval`);
+    } else if (node.type === "Literal" && node.value === schemaId) {
+      report(
+        node,
+        "the schema id lives in metadata.json; use this.getSettings() instead of repeating it",
+      );
     } else if (
       node.type === "ImportDeclaration" &&
       node.source.value === "gi://Soup" &&
@@ -286,6 +298,11 @@ function describeRuntimeViolations(record) {
         report(node, "super.destroy() must be the last statement of destroy()");
     }
   });
+  if (firstAcquisition && removals === 0)
+    report(
+      firstAcquisition,
+      `a main-loop source is acquired but this module never calls ${SOURCE_REMOVAL}()`,
+    );
   return violations
     .sort((a, b) => a.line - b.line || a.text.localeCompare(b.text))
     .map(({ text }) => text);
@@ -489,14 +506,27 @@ test("runtime code obeys the project's lifecycle, logging, and capability rules"
   const shipped = [...(await getJavaScriptRecords()).values()].filter(
     ({ file }) => file.startsWith("src/"),
   );
+  const schemaId = JSON.parse(await read("src/metadata.json"))[
+    "settings-schema"
+  ];
+  const fixtureSchemaId = "org.gnome.shell.extensions.demo";
   const fixture = (file, source) =>
-    describeRuntimeViolations(parseJavaScriptModule(file, source));
+    describeRuntimeViolations(
+      parseJavaScriptModule(file, source),
+      fixtureSchemaId,
+    );
 
   await runCases([
     [
       "checkout",
       () => {
-        assert.deepEqual(shipped.flatMap(describeRuntimeViolations), []);
+        assert.ok(schemaId.length > 0);
+        assert.deepEqual(
+          shipped.flatMap((record) =>
+            describeRuntimeViolations(record, schemaId),
+          ),
+          [],
+        );
       },
     ],
     [
@@ -516,6 +546,11 @@ test("runtime code obeys the project's lifecycle, logging, and capability rules"
               export class Widget extends Base {
                 destroy() { this.child = null; super.destroy(); }
               }
+              export function arm(owner) {
+                owner.sourceId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => false);
+                return () => GLib.Source.remove(owner.sourceId);
+              }
+              export const PREFIX = "org.gnome.shell.extensions.demo.gresource";
             `,
           ),
           [],
@@ -539,6 +574,8 @@ test("runtime code obeys the project's lifecycle, logging, and capability rules"
               export class Widget extends Base {
                 destroy() { super.destroy(); this.child = null; }
               }
+              const schema = "org.gnome.shell.extensions.demo";
+              GLib.timeout_add(GLib.PRIORITY_DEFAULT, 10, () => true);
             `,
           ),
           [
@@ -550,6 +587,8 @@ test("runtime code obeys the project's lifecycle, logging, and capability rules"
             "src/shell/fixture.js:7: Gio.Subprocess needs maintainer approval",
             "src/shell/fixture.js:8: empty catch needs a comment that justifies the policy",
             "src/shell/fixture.js:10: super.destroy() must be the last statement of destroy()",
+            "src/shell/fixture.js:12: the schema id lives in metadata.json; use this.getSettings() instead of repeating it",
+            "src/shell/fixture.js:13: a main-loop source is acquired but this module never calls GLib.Source.remove()",
           ],
         );
       },
