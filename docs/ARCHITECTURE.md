@@ -12,7 +12,7 @@ MediaShell is organized around process boundaries and resource ownership. This d
 | `src/shell/`         | GNOME Shell runtime, MPRIS, media capabilities, integrations, and Shell UI.     |
 | `src/prefs/`         | GTK4/Libadwaita preferences UI and controllers.                                 |
 | `src/metadata.json`  | GNOME Shell extension metadata.                                                 |
-| `assets/`            | Schemas, resources, translations, and bundled assets.                           |
+| `assets/`            | Schemas, D-Bus definitions, resources, translations, and bundled assets.        |
 | `scripts/`, `tests/` | Development, validation, packaging, and behavioral/contract checks.             |
 
 `src/shared/` does not import Shell, GTK, Libadwaita, or other process-specific APIs. Shell and Preferences do not import each other; GSettings, compiled resources, and shared contracts are their common boundary.
@@ -29,19 +29,46 @@ The canonical media runtime survives session-profile changes such as lock/unlock
 
 `MediaRuntime` is the capability boundary shared by Shell consumers. It composes MPRIS discovery and selection with playback, artwork, desktop identity, and application actions so UI surfaces do not create their own protocol or media services.
 
-```text
-MPRIS / D-Bus
-    ↓
-MprisPlayerRegistry
-    ↓
-MediaRuntime
-    ├── playback
-    ├── artwork
-    ├── identity
-    └── application
-         ↓
-Shell consumers
+```mermaid
+flowchart TB
+    Shell["GNOME Shell"]
+    Controller["ExtensionController"]
+    MPRIS["MPRIS / D-Bus"]
+    Runtime["MediaRuntime"]
+    Input["InputActionDispatcher"]
+    Indicator["MediaShellIndicator"]
+    Popup["Popup"]
+    TopBar["Top Bar"]
+    Audio["Audio output"]
+    Native["Native controls"]
+    OSD["OSD"]
+    Private["Private GNOME APIs"]
+
+    Shell --> Controller
+    MPRIS --> Runtime
+
+    Controller --> Runtime
+    Controller --> Input
+    Controller --> Indicator
+    Controller --> Audio
+    Controller --> Native
+    Controller --> OSD
+
+    Input --> Runtime
+    Input --> Audio
+    Runtime --> Indicator
+    Runtime --> Native
+    Runtime --> OSD
+
+    Indicator --> Popup
+    Indicator --> TopBar
+    Indicator -. pointer actions .-> Input
+
+    Native --> Private
+    OSD --> Private
 ```
+
+The flow shows the durable ownership and integration boundaries inside the extension. `MediaRuntime` contains the MPRIS, playback, artwork, identity, and application capabilities used by Shell consumers. Native controls use the private GNOME boundary for Hide and Enhance; OSD and Panel Menu use their own private adapters. The diagram omits individual source files so internal moves do not require updates.
 
 A capability may depend on another capability, but presentation code must not become authoritative for media state.
 
@@ -76,6 +103,11 @@ Preferences uses GTK4/Libadwaita and GtkBuilder resources. Schema keys, resource
 ## Private GNOME Shell APIs
 
 Private Shell access is isolated under `src/shell/private/gnome/` and reached through public MediaShell integration boundaries. Private integrations must be capability-checked, reversible, and fail safely when a supported Shell version does not provide the expected internal contract.
+
+`NativeControlsIntegration` selects the private native-controls adapter for the active session profile. Its `Hide` path manages GNOME's native notification-center presentation, while `Enhance` binds MediaShell artwork and playback capabilities to supported GNOME notification surfaces, including the user session and the lock-screen profile. Enhance also owns the private notification-banner binding and grouping behavior used by the notification center.
+
+> [!WARNING]
+> Private GNOME Shell APIs are compatibility hotspots. Static checks can verify the boundary and contracts, but they cannot prove the internal Shell objects still behave as expected on every supported GNOME version; affected versions require live validation when available.
 
 Private API details must not leak into MPRIS, shared media capabilities, or general surface ownership.
 
