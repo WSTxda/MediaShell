@@ -652,7 +652,7 @@ export default class InteractionsPageController {
     const { dialog, captureBox, confirmButton } = createInputCaptureDialog(
       _("Add Mouse Button"),
       _("Add"),
-      320,
+      280,
     );
     const captureArea = new Gtk.Box({
       orientation: Gtk.Orientation.VERTICAL,
