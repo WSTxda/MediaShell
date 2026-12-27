@@ -69,7 +69,8 @@ export function validateExtensionMetadata(metadata, packageJson) {
       (value) =>
         typeof value === "string" &&
         value.length > 0 &&
-        [...value].every((character) => character >= "0" && character <= "9"),
+        [...value].every((character) => character >= "0" && character <= "9") &&
+        value === String(Number(value)),
     );
   const versionsAreAscending =
     versionsAreIntegers &&

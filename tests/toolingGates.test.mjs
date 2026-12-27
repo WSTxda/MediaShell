@@ -206,6 +206,16 @@ test("source, package, and declarative validators accept valid input and reject 
             "metadata session-modes must enable only user and unlock-dialog",
           ],
         );
+        assert.deepEqual(
+          validateExtensionMetadata(
+            {
+              ...metadata,
+              "shell-version": ["048", "49"],
+            },
+            packageJson,
+          ),
+          ["metadata shell-version must be strictly ascending integers"],
+        );
       },
     ],
     [
