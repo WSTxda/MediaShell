@@ -10,6 +10,7 @@ import { normalizeInputAction } from "./normalization.js";
 import { InputActions } from "./types.js";
 
 export const ADDITIONAL_MOUSE_BUTTON_SETTING_TYPE = "a{s(su)}";
+export const MAX_MOUSE_BUTTON_NAME_LENGTH = 64;
 
 // Buttons 1-3 are primary, middle and secondary; 4-7 are legacy scroll slots.
 // Mutter's native backend discards mapped pointer IDs above 12; X11's core
@@ -26,17 +27,23 @@ export function isAdditionalMouseButton(button) {
   );
 }
 
+function normalizeAdditionalMouseButtonName(name) {
+  return Array.from(String(name ?? "").trim())
+    .slice(0, MAX_MOUSE_BUTTON_NAME_LENGTH)
+    .join("");
+}
+
 function normalizeAdditionalMouseButtonBinding(binding) {
   if (Array.isArray(binding)) {
     return {
-      name: String(binding[0] ?? "").trim(),
+      name: normalizeAdditionalMouseButtonName(binding[0]),
       action: normalizeInputAction(Number(binding[1]), InputActions.NONE),
     };
   }
 
   if (binding && typeof binding === "object") {
     return {
-      name: String(binding.name ?? "").trim(),
+      name: normalizeAdditionalMouseButtonName(binding.name),
       action: normalizeInputAction(Number(binding.action), InputActions.NONE),
     };
   }

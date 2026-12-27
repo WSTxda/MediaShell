@@ -746,6 +746,18 @@ test("persisted input data is repaired without losing what the editor cannot sho
           ),
           { 8: { name: "Kept", action: InputActions.PLAY_PAUSE } },
         );
+        const longAscii = "a".repeat(65);
+        const longUnicode = "🎵".repeat(65);
+        assert.deepEqual(
+          normalizeAdditionalMouseButtonBindings({
+            8: [`  ${longAscii}  `, InputActions.PLAY_PAUSE],
+            9: { name: longUnicode, action: InputActions.NEXT_TRACK },
+          }),
+          {
+            8: { name: "a".repeat(64), action: InputActions.PLAY_PAUSE },
+            9: { name: "🎵".repeat(64), action: InputActions.NEXT_TRACK },
+          },
+        );
         assert.equal(Object.getPrototypeOf(normalized), Object.prototype);
       },
     ],
