@@ -23,6 +23,7 @@ import {
 } from "../../shared/input/actions.js";
 import {
   ADDITIONAL_MOUSE_BUTTON_SETTING_TYPE,
+  MAX_MOUSE_BUTTON_NAME_LENGTH,
   isAdditionalMouseButton,
   normalizeAdditionalMouseButtonBindings,
   serializeAdditionalMouseButtonBindings,
@@ -47,8 +48,6 @@ import {
   isValidAccelerator,
   isValidBinding,
 } from "../input/shortcutValidation.js";
-
-const MAX_MOUSE_BUTTON_NAME_LENGTH = 64;
 
 const SHORTCUT_SECTION_ORDER = Object.freeze([
   "playback",
@@ -159,7 +158,7 @@ function createInputCaptureDialog(title, confirmLabel, contentHeight) {
   toolbarView.set_content(captureBox);
   dialog.set_child(toolbarView);
 
-  return { dialog, captureBox, confirmButton };
+  return { dialog, captureBox, cancelButton, confirmButton };
 }
 
 /**
@@ -278,11 +277,12 @@ export default class InteractionsPageController {
 
     this.dismissActiveShortcutEditor();
 
-    const { dialog, captureBox, confirmButton } = createInputCaptureDialog(
-      this.actionCopy[definition.id].title,
-      _("Set"),
-      240,
-    );
+    const { dialog, captureBox, cancelButton, confirmButton } =
+      createInputCaptureDialog(
+        this.actionCopy[definition.id].title,
+        _("Set"),
+        240,
+      );
     const promptLabel = new Gtk.Label({
       label: _("Press a shortcut"),
       halign: Gtk.Align.CENTER,
@@ -323,6 +323,7 @@ export default class InteractionsPageController {
       shortcutLabel,
       inputStack,
       keyController,
+      cancelButton,
       confirmButton,
       pendingAccelerator: null,
       keyPressedSignalId: 0,
@@ -366,7 +367,22 @@ export default class InteractionsPageController {
 
     if (!mask && keyval === Gdk.KEY_Escape) return Gdk.EVENT_PROPAGATE;
 
-    if (!mask && (keyval === Gdk.KEY_Return || keyval === Gdk.KEY_KP_Enter)) {
+    // Preserve bidirectional keyboard focus traversal to Cancel/Set.
+    const isFocusTraversalKey =
+      (keyval === Gdk.KEY_Tab || keyval === Gdk.KEY_ISO_Left_Tab) &&
+      (mask === 0 || mask === Gdk.ModifierType.SHIFT_MASK);
+    if (isFocusTraversalKey) return Gdk.EVENT_PROPAGATE;
+
+    const isButtonFocused =
+      session.cancelButton.has_focus || session.confirmButton.has_focus;
+    if (
+      !mask &&
+      (keyval === Gdk.KEY_Return ||
+        keyval === Gdk.KEY_KP_Enter ||
+        keyval === Gdk.KEY_space)
+    ) {
+      if (isButtonFocused) return Gdk.EVENT_PROPAGATE;
+      if (keyval === Gdk.KEY_space) return Gdk.EVENT_STOP;
       if (session.pendingAccelerator !== null) this.saveShortcut(session);
       return Gdk.EVENT_STOP;
     }
@@ -421,6 +437,7 @@ export default class InteractionsPageController {
     }
 
     this.settings.set_strv(session.definition.shortcutKey, [shortcut]);
+    this.cleanupShortcutEditorSession(session);
     session.dialog.close();
   }
 
@@ -617,7 +634,11 @@ export default class InteractionsPageController {
         const selectedAction =
           MOUSE_ACTION_VALUES[row.selected] ?? InputActions.NONE;
         const currentBindings = this.readAdditionalMouseButtonBindings();
-        if (currentBindings[buttonId]?.action === selectedAction) return;
+        if (
+          !(buttonId in currentBindings) ||
+          currentBindings[buttonId].action === selectedAction
+        )
+          return;
 
         currentBindings[buttonId] = {
           ...currentBindings[buttonId],
@@ -657,6 +678,8 @@ export default class InteractionsPageController {
     const captureArea = new Gtk.Box({
       orientation: Gtk.Orientation.VERTICAL,
       spacing: 20,
+      hexpand: true,
+      vexpand: true,
       focusable: true,
     });
     const promptLabel = new Gtk.Label({
@@ -676,7 +699,7 @@ export default class InteractionsPageController {
     });
     const nameEntry = new Adw.EntryRow({
       title: _("Name"),
-      activates_default: true,
+      activates_default: false,
       max_length: MAX_MOUSE_BUTTON_NAME_LENGTH,
     });
     nameGroup.add(nameEntry);
@@ -700,6 +723,7 @@ export default class InteractionsPageController {
       confirmButton,
       buttonGesture,
       buttonPressedSignalId: 0,
+      entryActivatedSignalId: 0,
       buttonId: null,
       cleanedUp: false,
     };
@@ -708,17 +732,20 @@ export default class InteractionsPageController {
     confirmButton.connect("clicked", () =>
       this.saveMouseButtonBinding(session),
     );
+    session.entryActivatedSignalId = nameEntry.connect("entry-activated", () =>
+      this.saveMouseButtonBinding(session),
+    );
     session.buttonPressedSignalId = buttonGesture.connect("pressed", () => {
-      if (
-        this.activeMouseButtonCapture !== session ||
-        session.buttonId !== null
-      )
-        return;
+      if (this.activeMouseButtonCapture !== session) return;
 
       const button = buttonGesture.get_current_button();
       if (!isAdditionalMouseButton(button)) return;
 
+      buttonGesture.set_state(Gtk.EventSequenceState.CLAIMED);
+
       const buttonId = String(button);
+      if (session.buttonId === buttonId) return;
+
       const bindings = this.readAdditionalMouseButtonBindings();
       if (buttonId in bindings) {
         this.rejectDuplicateMouseButton(session, buttonId);
@@ -755,6 +782,7 @@ export default class InteractionsPageController {
     };
     this.writeAdditionalMouseButtonBindings(bindings);
     this.mouseActionsExpander.expanded = true;
+    this.cleanupMouseButtonCaptureSession(session);
     session.dialog.close();
   }
 
@@ -775,6 +803,10 @@ export default class InteractionsPageController {
     session.cleanedUp = true;
     session.buttonGesture.disconnect(session.buttonPressedSignalId);
     session.captureArea.remove_controller(session.buttonGesture);
+    if (session.entryActivatedSignalId) {
+      session.nameEntry.disconnect(session.entryActivatedSignalId);
+      session.entryActivatedSignalId = 0;
+    }
     if (this.activeMouseButtonCapture === session)
       this.activeMouseButtonCapture = null;
   }
