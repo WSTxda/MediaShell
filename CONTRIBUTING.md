@@ -47,6 +47,16 @@ Review the resulting catalogs and preserve existing translations, plural forms, 
 
 ## Commits and pull requests
 
-Keep commits coherent and reviewable. A pull request should explain what changed, why it belongs at that integration point, compatibility implications, automated checks run, and relevant live scenarios tested.
+Keep commits coherent and reviewable. A pull request should explain what changed, why, compatibility implications, checks run, and relevant live scenarios tested.
 
-Do not include generated noise or diagnostic output that is unrelated to the change.
+### Commit messages
+
+Use:
+
+```text
+<type>(<scope>): <imperative description>
+```
+
+Use the narrowest stable owner as the scope, not the edited path. Scopes such as `prefs`, `popup`, `topbar`, `mpris`, `playback`, `settings`, `shared`, `shell`, `dev`, `tests`, and `docs` are examples, not a fixed list. Choose another stable architectural or functional owner when it is more precise. Do not use generic scopes such as `ui`, `interactions`, or component names.
+
+Keep one logical change per commit and fold incidental formatting or generated changes into it. When cleaning history, squash commits that belong to the same change, but keep meaningful architecture and release milestones. Rewrite history only when the maintainer explicitly asks for it.
