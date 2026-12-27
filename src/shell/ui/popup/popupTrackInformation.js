@@ -86,7 +86,10 @@ export default class PopupTrackInformation {
     this.renderKey = renderKey;
     this.ensureContainer(width);
     this.clearLabels();
-    this.syncRaiseAppEnabled(items.some((item) => !item.isCustomText));
+    this.syncRaiseAppEnabled(
+      items.some((item) => !item.isCustomText),
+      items,
+    );
 
     for (const item of items) {
       const label = this.createLabel(
@@ -122,8 +125,10 @@ export default class PopupTrackInformation {
       this.raiseAppSignalId = this.trackInformationButton.connect(
         "clicked",
         () => {
-          if (this.raiseAppEnabled)
-            this.inputActions.execute(InputActions.RAISE_APP);
+          if (!this.raiseAppEnabled) return;
+          const menu = this.popupSurface?.menu;
+          this.inputActions?.execute(InputActions.RAISE_APP);
+          menu?.close();
         },
       );
     }
@@ -166,12 +171,23 @@ export default class PopupTrackInformation {
     return MediaShellStyleClasses.POPUP_TRACK_INFORMATION_ALBUM;
   }
 
-  syncRaiseAppEnabled(enabled) {
+  buildAccessibleName(items) {
+    const metadataText = items
+      .map((item) => item.text)
+      .filter(Boolean)
+      .join(", ");
+    const actionLabel = _("Open App");
+    return metadataText ? `${metadataText} — ${actionLabel}` : actionLabel;
+  }
+
+  syncRaiseAppEnabled(enabled, items = []) {
     const button = this.trackInformationButton;
     this.raiseAppEnabled = enabled;
     button.reactive = enabled;
     button.canFocus = enabled;
-    button.accessible_name = enabled ? _("Open App") : null;
+    button.set_accessible_name(
+      enabled ? this.buildAccessibleName(items) : null,
+    );
   }
 
   clearLabels() {
