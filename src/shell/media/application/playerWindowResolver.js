@@ -2,13 +2,13 @@
  * @file playerWindowResolver.js
  * @module shell.media.application.playerWindowResolver
  *
- * Resolves an MPRIS Chromium-PWA endpoint to a currently running Shell window.
+ * Resolves an MPRIS player to an exact Shell application/window when possible.
  *
- * Exact Shell.App association is preferred. A bounded asynchronous D-Bus PID
- * lookup is only a fallback when Shell has not associated the PWA window yet.
- * PID narrows the candidate set but never establishes identity by itself: the
- * final match still requires the same structural PWA app ID used by MediaShell's
- * desktop identity resolver. Owner generations reject stale asynchronous work.
+ * Exact desktop-entry application identity is preferred for normal applications.
+ * Chromium-PWA identity may add a bounded asynchronous D-Bus PID lookup when
+ * Shell has not associated the PWA window yet. PID narrows the candidate set but
+ * never establishes PWA identity by itself. Owner generations reject stale
+ * asynchronous work.
  */
 
 import Gio from "gi://Gio";
@@ -132,7 +132,7 @@ function isSameShellApp(left, right) {
   return Boolean(leftId && rightId && leftId === rightId);
 }
 
-/** Resolves exact PWA windows without changing player or application identity. */
+/** Resolves exact application windows without changing player identity. */
 export default class PlayerWindowResolver {
   constructor({ desktopAppResolver, createBusDaemonProxy } = {}) {
     if (!desktopAppResolver)
@@ -258,27 +258,54 @@ export default class PlayerWindowResolver {
   async resolve(player) {
     if (!player || player.isDestroyed || this.isDestroyed) return null;
 
-    const pwaAppId = resolveChromiumPwaAppId(createPlayerMediaIdentity(player));
-    if (!pwaAppId) return null;
-
     const observedOwner = player.nameOwner;
     const observedOwnerGeneration = player.ownerGeneration;
     const lifecycleGeneration = this.lifecycleGeneration;
     if (!observedOwner) return null;
 
-    const exactShellApp = this.desktopAppResolver.resolveShellApp(
-      player.identity,
+    const mediaIdentity = createPlayerMediaIdentity(player);
+    const pwaAppId = resolveChromiumPwaAppId(mediaIdentity);
+    const lifecycleShellApp = this.desktopAppResolver.resolveLifecycleShellApp(
       player.desktopEntry,
-      player.busName,
     );
-    const exactWindows = readShellAppWindows(exactShellApp);
+
+    let shellApp = lifecycleShellApp;
+    if (pwaAppId) {
+      const resolvedShellApp = this.desktopAppResolver.resolveShellApp(
+        player.identity,
+        player.desktopEntry,
+        player.busName,
+      );
+      const desktopEntryPwaAppId = resolveChromiumPwaAppId({
+        desktopEntry: player.desktopEntry,
+      });
+      shellApp =
+        resolvedShellApp ??
+        (desktopEntryPwaAppId === pwaAppId ? lifecycleShellApp : null);
+    }
+
+    const exactWindows = readShellAppWindows(shellApp);
     if (exactWindows.length > 0)
       return Object.freeze({
         window: exactWindows[0],
-        shellApp: exactShellApp,
+        shellApp,
         pwaAppId,
         evidence: PlayerWindowEvidence.SHELL_APP,
+        nameOwner: observedOwner,
+        ownerGeneration: observedOwnerGeneration,
       });
+
+    if (!pwaAppId) {
+      if (!shellApp) return null;
+      return Object.freeze({
+        window: null,
+        shellApp,
+        pwaAppId: null,
+        evidence: PlayerWindowEvidence.SHELL_APP,
+        nameOwner: observedOwner,
+        ownerGeneration: observedOwnerGeneration,
+      });
+    }
 
     const pid = await this.resolveUnixProcessId(observedOwner);
     if (
@@ -291,7 +318,24 @@ export default class PlayerWindowResolver {
     )
       return null;
 
-    return this.findPidWindow(pid, pwaAppId, exactShellApp);
+    const pidResolution = this.findPidWindow(pid, pwaAppId, shellApp);
+    if (pidResolution)
+      return Object.freeze({
+        ...pidResolution,
+        nameOwner: observedOwner,
+        ownerGeneration: observedOwnerGeneration,
+      });
+
+    if (!shellApp) return null;
+
+    return Object.freeze({
+      window: null,
+      shellApp,
+      pwaAppId,
+      evidence: PlayerWindowEvidence.SHELL_APP,
+      nameOwner: observedOwner,
+      ownerGeneration: observedOwnerGeneration,
+    });
   }
 
   destroy() {

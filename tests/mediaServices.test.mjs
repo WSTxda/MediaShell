@@ -2,14 +2,17 @@
  * @file mediaServices.test.mjs
  * @module tests.mediaServices
  *
- * Covers the media services that act on untrusted identity and artwork input:
- * artwork request identity and cache eviction, and the conservative resolution
- * of which installed app or PWA window owns a player. Ambiguity must resolve to
- * "unknown", never to a guess that depends on enumeration order.
+ * Covers media services that act on untrusted identity and artwork input, plus
+ * the conservative resolution of which installed app or PWA window owns a
+ * player and the user-activation contract used when opening that application.
+ * Ambiguity must resolve to "unknown", never to a guess that depends on
+ * enumeration order.
  */
 
 import assert from "node:assert/strict";
 import test from "node:test";
+
+import { full } from "acorn-walk";
 
 import {
   buildBrowserIdentityAliases,
@@ -49,7 +52,11 @@ import {
   readDesktopAppIcon,
 } from "../src/shell/media/identity/appInfo.js";
 import { createMprisTrack } from "../src/shell/mpris/metadata.js";
+import InputActionDispatcher from "../src/shell/input/actionDispatcher.js";
+import { InputActions } from "../src/shared/input/types.js";
 import { MprisMetadataKeys } from "../src/shell/mpris/protocol.js";
+import { parseJavaScriptModule } from "../scripts/dev/javascript.mjs";
+import { read } from "../scripts/dev/files.mjs";
 import { runCases } from "./cases.mjs";
 
 const PWA_ID = "cinhimbnkkaeohfgghhklpknlkffjgod";
@@ -841,6 +848,64 @@ test("app and PWA identity resolves conservatively and never depends on enumerat
           }),
           PlayerWindowEvidence.WINDOW_CLASS,
         );
+      },
+    ],
+    [
+      "application launch keeps GNOME's workspace and timestamp contract",
+      async () => {
+        const source = await read(
+          "src/shell/media/application/applicationController.js",
+        );
+        const { ast } = parseJavaScriptModule(
+          "src/shell/media/application/applicationController.js",
+          source,
+        );
+        const activateCalls = [];
+        const roundtripCalls = [];
+        const directShellAppActivations = [];
+        full(ast, (node) => {
+          if (
+            node.type === "CallExpression" &&
+            node.callee.type === "MemberExpression" &&
+            !node.callee.computed &&
+            node.callee.property.type === "Identifier"
+          ) {
+            const method = node.callee.property.name;
+            if (method === "activate_full") activateCalls.push(node);
+            if (method === "get_current_time_roundtrip")
+              roundtripCalls.push(node);
+            if (
+              method === "activate" &&
+              node.callee.object.type === "Identifier" &&
+              node.callee.object.name === "shellApp"
+            )
+              directShellAppActivations.push(node);
+          }
+        });
+
+        assert.equal(
+          activateCalls.length,
+          1,
+          "application activation must have one activate_full call",
+        );
+        assert.equal(
+          roundtripCalls.length,
+          1,
+          "activation timestamp must come from Mutter's roundtrip clock",
+        );
+        assert.equal(
+          directShellAppActivations.length,
+          0,
+          "Shell.App activation must use activate_full with the captured timestamp",
+        );
+
+        const [workspace, timestamp] = activateCalls[0].arguments;
+        assert.equal(workspace.type, "UnaryExpression");
+        assert.equal(workspace.operator, "-");
+        assert.equal(workspace.argument.type, "Literal");
+        assert.equal(workspace.argument.value, 1);
+        assert.equal(timestamp.type, "Identifier");
+        assert.equal(timestamp.name, "timestamp");
       },
     ],
     [

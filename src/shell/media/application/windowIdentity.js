@@ -2,7 +2,7 @@
  * @file windowIdentity.js
  * @module shell.media.application.windowIdentity
  *
- * Pure Chromium-PWA window identity policy for the Shell application domain.
+ * Window identity policy for the Shell application domain.
  *
  * Runtime window enumeration stays in PlayerWindowResolver. These helpers only
  * compare stable PWA app IDs already exposed by desktop/window metadata; titles,
@@ -12,7 +12,7 @@
 import { extractChromiumPwaAppIds } from "../../../shared/identity/browser.js";
 
 export const PlayerWindowEvidence = Object.freeze({
-  SHELL_APP: "pwa-shell-app",
+  SHELL_APP: "shell-app",
   TRACKED_APP: "pwa-tracked-app",
   WINDOW_CLASS: "pwa-window-class",
   GTK_APPLICATION_ID: "pwa-gtk-application-id",

@@ -86,7 +86,7 @@ Playback commands use the shared playback capability rather than calling MPRIS p
 
 Artwork acquisition and persistent caching are shared capabilities. Surface artwork components own only presentation state, request generations, geometry, and actor lifecycle.
 
-Desktop identity resolves an MPRIS endpoint to installed application identity for presentation and supported application actions. Window resolution is conservative: exact application/PWA evidence may improve Raise behavior, while ambiguous cases fall back to the normal MPRIS action instead of redefining player identity.
+Desktop identity resolves an MPRIS endpoint to installed application identity for presentation and supported application actions. Application actions prefer an exact resolved Shell window; when no window exists, a user-originated action may activate the exact Shell application with GNOME's activation context before falling back to MPRIS Raise. Ambiguous identity still falls back to the normal MPRIS action instead of redefining player identity.
 
 ## Shell UI
 

@@ -5,8 +5,13 @@
  * Owns MediaShell actions directed at the desktop application behind MPRIS.
  *
  * PlaybackController remains the canonical MPRIS Raise/Quit boundary. This
- * controller only adds an exact local PWA-window activation path before Raise;
- * unresolved, stale, or failed local resolution delegates to MPRIS unchanged.
+ * controller first activates an exact local application window; when no window
+ * exists, a stopped exact Shell application is launched before delegating
+ * unresolved or running-without-window cases to MPRIS.
+ *
+ * The activation timestamp is requested from the compositor before any
+ * asynchronous lookup: deferred input (double-click delay) has no current event,
+ * and a later timestamp could override newer user interaction.
  */
 
 import Shell from "gi://Shell";
@@ -50,32 +55,59 @@ export default class ApplicationController {
     return this.getActivePlayer?.() ?? null;
   }
 
-  resolveWindow(player = this.activePlayer) {
+  resolveApplication(player = this.activePlayer) {
     return this.windowResolver?.resolve(player) ?? Promise.resolve(null);
   }
 
-  activateResolvedWindow(resolution) {
-    const window = resolution?.window ?? null;
-    if (!window) return false;
+  isResolutionCurrent(player, resolution) {
+    return (
+      Boolean(player) &&
+      Boolean(resolution) &&
+      player.nameOwner === resolution.nameOwner &&
+      player.ownerGeneration === resolution.ownerGeneration
+    );
+  }
 
-    const timestamp = Shell.Global.get().get_current_time();
-    if (resolution.shellApp?.activate_window)
-      resolution.shellApp.activate_window(window, timestamp);
-    else window.activate(timestamp);
-    return true;
+  activateResolvedApplication(player, resolution, timestamp) {
+    if (!this.isResolutionCurrent(player, resolution)) return false;
+
+    const window = resolution.window ?? null;
+
+    if (window) {
+      if (resolution.shellApp)
+        resolution.shellApp.activate_window(window, timestamp);
+      else window.activate(timestamp);
+      return true;
+    }
+
+    const shellApp = resolution.shellApp;
+    if (!shellApp) return false;
+
+    const state = shellApp.get_state();
+    if (state === Shell.AppState.STOPPED) {
+      shellApp.activate_full(-1, timestamp);
+      return true;
+    }
+
+    return state === Shell.AppState.STARTING;
   }
 
   async raise(player = this.activePlayer) {
     if (!player) return this.playbackController.raise(player);
 
+    const timestamp = Shell.Global.get().display.get_current_time_roundtrip();
+
     try {
-      const resolution = await this.resolveWindow(player);
-      if (resolution && this.activateResolvedWindow(resolution))
+      const resolution = await this.resolveApplication(player);
+      if (
+        resolution &&
+        this.activateResolvedApplication(player, resolution, timestamp)
+      )
         return mprisOperationSucceeded();
     } catch (error) {
       logger.debugOnce(
         `raise-window:${error?.name ?? "Error"}`,
-        "Local PWA window activation failed; using MPRIS Raise",
+        "Local application activation failed; using MPRIS Raise",
         error,
       );
     }
