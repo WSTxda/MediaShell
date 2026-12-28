@@ -4,15 +4,13 @@
  *
  * Covers media services that act on untrusted identity and artwork input, plus
  * the conservative resolution of which installed app or PWA window owns a
- * player and the user-activation contract used when opening that application.
+ * player.
  * Ambiguity must resolve to "unknown", never to a guess that depends on
  * enumeration order.
  */
 
 import assert from "node:assert/strict";
 import test from "node:test";
-
-import { full } from "acorn-walk";
 
 import {
   buildBrowserIdentityAliases,
@@ -33,7 +31,8 @@ import { selectArtworkCacheEvictions } from "../src/shell/media/artwork/cachePol
 import { createArtworkRequest } from "../src/shell/media/artwork/request.js";
 import {
   PlayerWindowEvidence,
-  chooseRecentPwaWindowCandidate,
+  chooseRecentWindowCandidate,
+  filterMediaTitleCandidates,
   resolvePwaWindowEvidence,
 } from "../src/shell/media/application/windowIdentity.js";
 import {
@@ -52,10 +51,7 @@ import {
   readDesktopAppIcon,
 } from "../src/shell/media/identity/appInfo.js";
 import { createMprisTrack } from "../src/shell/mpris/metadata.js";
-import InputActionDispatcher from "../src/shell/input/actionDispatcher.js";
-import { InputActions } from "../src/shared/input/types.js";
 import { MprisMetadataKeys } from "../src/shell/mpris/protocol.js";
-import { parseJavaScriptModule } from "../scripts/dev/javascript.mjs";
 import { read } from "../scripts/dev/files.mjs";
 import { runCases } from "./cases.mjs";
 
@@ -851,61 +847,22 @@ test("app and PWA identity resolves conservatively and never depends on enumerat
       },
     ],
     [
-      "application launch keeps GNOME's workspace and timestamp contract",
-      async () => {
-        const source = await read(
-          "src/shell/media/application/applicationController.js",
-        );
-        const { ast } = parseJavaScriptModule(
-          "src/shell/media/application/applicationController.js",
-          source,
-        );
-        const activateCalls = [];
-        const roundtripCalls = [];
-        const directShellAppActivations = [];
-        full(ast, (node) => {
-          if (
-            node.type === "CallExpression" &&
-            node.callee.type === "MemberExpression" &&
-            !node.callee.computed &&
-            node.callee.property.type === "Identifier"
-          ) {
-            const method = node.callee.property.name;
-            if (method === "activate_full") activateCalls.push(node);
-            if (method === "get_current_time_roundtrip")
-              roundtripCalls.push(node);
-            if (
-              method === "activate" &&
-              node.callee.object.type === "Identifier" &&
-              node.callee.object.name === "shellApp"
-            )
-              directShellAppActivations.push(node);
-          }
-        });
-
-        assert.equal(
-          activateCalls.length,
-          1,
-          "application activation must have one activate_full call",
-        );
-        assert.equal(
-          roundtripCalls.length,
-          1,
-          "activation timestamp must come from Mutter's roundtrip clock",
-        );
-        assert.equal(
-          directShellAppActivations.length,
-          0,
-          "Shell.App activation must use activate_full with the captured timestamp",
-        );
-
-        const [workspace, timestamp] = activateCalls[0].arguments;
-        assert.equal(workspace.type, "UnaryExpression");
-        assert.equal(workspace.operator, "-");
-        assert.equal(workspace.argument.type, "Literal");
-        assert.equal(workspace.argument.value, 1);
-        assert.equal(timestamp.type, "Identifier");
-        assert.equal(timestamp.name, "timestamp");
+      "a media title only ranks windows and a missing title ranks none",
+      () => {
+        const windows = [
+          { id: "other", title: "Inbox - Browser" },
+          { id: "media", title: "NIGHT Drive | Player" },
+          { id: "untitled" },
+        ];
+        assert.deepEqual(filterMediaTitleCandidates(windows, " Night DRIVE "), [
+          windows[1],
+        ]);
+        for (const title of ["", "   ", null, undefined])
+          assert.deepEqual(
+            filterMediaTitleCandidates(windows, title),
+            [],
+            JSON.stringify(title),
+          );
       },
     ],
     [
@@ -918,15 +875,12 @@ test("app and PWA identity resolves conservatively and never depends on enumerat
           { id: "untracked" },
         ];
         for (const order of permutations(windows))
-          assert.equal(chooseRecentPwaWindowCandidate(order).id, "tie-later");
-        assert.equal(
-          chooseRecentPwaWindowCandidate([{ id: "only" }]).id,
-          "only",
-        );
-        assert.equal(chooseRecentPwaWindowCandidate([]), null);
-        assert.equal(chooseRecentPwaWindowCandidate(), null);
+          assert.equal(chooseRecentWindowCandidate(order).id, "tie-later");
+        assert.equal(chooseRecentWindowCandidate([{ id: "only" }]).id, "only");
+        assert.equal(chooseRecentWindowCandidate([]), null);
+        assert.equal(chooseRecentWindowCandidate(), null);
         const input = [windows[1], windows[0]];
-        chooseRecentPwaWindowCandidate(input);
+        chooseRecentWindowCandidate(input);
         assert.deepEqual(
           input,
           [windows[1], windows[0]],

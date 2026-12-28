@@ -4,15 +4,18 @@
  *
  * Window identity policy for the Shell application domain.
  *
- * Runtime window enumeration stays in PlayerWindowResolver. These helpers only
- * compare stable PWA app IDs already exposed by desktop/window metadata; titles,
- * browser brands, media-service names, and process IDs are never identity proof.
+ * Runtime window enumeration stays in PlayerWindowResolver. PWA identity only
+ * compares stable app IDs exposed by desktop/window metadata; titles, browser
+ * brands, media-service names, and process IDs are never identity proof. A media
+ * title may only rank windows of the player's process or application.
  */
 
 import { extractChromiumPwaAppIds } from "../../../shared/identity/browser.js";
 
 export const PlayerWindowEvidence = Object.freeze({
   SHELL_APP: "shell-app",
+  PROCESS_ID: "process-id",
+  APP_IDENTITY: "app-identity",
   TRACKED_APP: "pwa-tracked-app",
   WINDOW_CLASS: "pwa-window-class",
   GTK_APPLICATION_ID: "pwa-gtk-application-id",
@@ -66,8 +69,21 @@ export function resolvePwaWindowEvidence(targetPwaAppId, descriptor = {}) {
   return null;
 }
 
-/** Chooses the most recently used window only after identity is already exact. */
-export function chooseRecentPwaWindowCandidate(candidates = []) {
+/** Keeps the candidates whose window title shows the current media title. */
+export function filterMediaTitleCandidates(candidates = [], mediaTitle = "") {
+  const needle = String(mediaTitle ?? "")
+    .trim()
+    .toLowerCase();
+  if (!needle) return [];
+  return candidates.filter((candidate) =>
+    String(candidate.title ?? "")
+      .toLowerCase()
+      .includes(needle),
+  );
+}
+
+/** Chooses the most recently used window among already accepted candidates. */
+export function chooseRecentWindowCandidate(candidates = []) {
   return (
     [...candidates].sort(
       (left, right) =>

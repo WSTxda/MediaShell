@@ -4,11 +4,13 @@
  *
  * Resolves an MPRIS player to an exact Shell application/window when possible.
  *
- * Exact desktop-entry application identity is preferred for normal applications.
- * Chromium-PWA identity may add a bounded asynchronous D-Bus PID lookup when
- * Shell has not associated the PWA window yet. PID narrows the candidate set but
- * never establishes PWA identity by itself. Owner generations reject stale
- * asynchronous work.
+ * Exact desktop-entry application identity is preferred. When the endpoint does
+ * not identify a window (Chromium browsers and their PWAs publish no
+ * DesktopEntry), a bounded asynchronous D-Bus PID lookup finds the windows of
+ * the player process, and the current media title ranks them. The application
+ * resolved from MPRIS Identity is the last resort and is never launched.
+ * For an identified Chromium PWA, PID only narrows the candidate set and never
+ * establishes PWA identity. Owner generations reject stale asynchronous work.
  */
 
 import Gio from "gi://Gio";
@@ -19,13 +21,15 @@ import { resolveChromiumPwaAppId } from "../../../shared/identity/browser.js";
 import { createLogger } from "../../../shared/logging/logger.js";
 import { isCancellationError } from "../../platform/gioErrors.js";
 import { DBusDaemonMethods } from "../../mpris/dbus.js";
+import { createMprisTrack } from "../../mpris/metadata.js";
 import {
   readAppStringSafely,
   readDesktopAppDescriptor,
 } from "../identity/appInfo.js";
 import {
   PlayerWindowEvidence,
-  chooseRecentPwaWindowCandidate,
+  chooseRecentWindowCandidate,
+  filterMediaTitleCandidates,
   resolvePwaWindowEvidence,
 } from "./windowIdentity.js";
 
@@ -132,7 +136,30 @@ function isSameShellApp(left, right) {
   return Boolean(leftId && rightId && leftId === rightId);
 }
 
-/** Resolves exact application windows without changing player identity. */
+function createWindowCandidate(window, shellApp, evidence) {
+  return {
+    window,
+    shellApp,
+    evidence,
+    title: readWindowStringSafely(window, "get_title"),
+    userTime: readWindowNumberSafely(window, "get_user_time"),
+    stableSequence: readWindowNumberSafely(window, "get_stable_sequence"),
+  };
+}
+
+function chooseMediaTitleCandidate(candidates, mediaTitle) {
+  return chooseRecentWindowCandidate(
+    filterMediaTitleCandidates(candidates, mediaTitle),
+  );
+}
+
+function createShellAppCandidates(shellApp, evidence) {
+  return readShellAppWindows(shellApp).map((window) =>
+    createWindowCandidate(window, shellApp, evidence),
+  );
+}
+
+/** Resolves application windows without changing player identity. */
 export default class PlayerWindowResolver {
   constructor({ desktopAppResolver, createBusDaemonProxy } = {}) {
     if (!desktopAppResolver)
@@ -213,6 +240,25 @@ export default class PlayerWindowResolver {
     }
   }
 
+  findProcessCandidates(pid) {
+    const candidates = [];
+    for (const actor of this.shellGlobal?.get_window_actors?.() ?? []) {
+      const window = readMetaWindow(actor);
+      if (!window || readWindowNumberSafely(window, "get_pid") !== pid)
+        continue;
+      // Menus, tooltips, and other auxiliary surfaces share the process.
+      if (window.is_skip_taskbar?.()) continue;
+      candidates.push(
+        createWindowCandidate(
+          window,
+          readTrackedApp(this.windowTracker, window),
+          PlayerWindowEvidence.PROCESS_ID,
+        ),
+      );
+    }
+    return candidates;
+  }
+
   findPidWindow(pid, pwaAppId, exactShellApp = null) {
     const candidates = [];
     for (const actor of this.shellGlobal?.get_window_actors?.() ?? []) {
@@ -235,16 +281,10 @@ export default class PlayerWindowResolver {
       }
 
       if (!evidence) continue;
-      candidates.push({
-        window,
-        shellApp: matchedShellApp,
-        evidence,
-        userTime: readWindowNumberSafely(window, "get_user_time"),
-        stableSequence: readWindowNumberSafely(window, "get_stable_sequence"),
-      });
+      candidates.push(createWindowCandidate(window, matchedShellApp, evidence));
     }
 
-    const candidate = chooseRecentPwaWindowCandidate(candidates);
+    const candidate = chooseRecentWindowCandidate(candidates);
     return candidate
       ? Object.freeze({
           window: candidate.window,
@@ -284,32 +324,28 @@ export default class PlayerWindowResolver {
         (desktopEntryPwaAppId === pwaAppId ? lifecycleShellApp : null);
     }
 
-    const exactWindows = readShellAppWindows(shellApp);
-    if (exactWindows.length > 0)
-      return Object.freeze({
-        window: exactWindows[0],
-        shellApp,
-        pwaAppId,
-        evidence: PlayerWindowEvidence.SHELL_APP,
+    const mediaTitle = createMprisTrack(player.metadata).title;
+    const exactCandidates = createShellAppCandidates(
+      shellApp,
+      PlayerWindowEvidence.SHELL_APP,
+    );
+    const createResolution = (candidate) =>
+      Object.freeze({
+        window: candidate?.window ?? null,
+        shellApp: candidate ? candidate.shellApp : shellApp,
+        pwaAppId: pwaAppId || null,
+        evidence: candidate?.evidence ?? PlayerWindowEvidence.SHELL_APP,
         nameOwner: observedOwner,
         ownerGeneration: observedOwnerGeneration,
       });
 
-    if (!pwaAppId) {
-      if (!shellApp) return null;
-      return Object.freeze({
-        window: null,
-        shellApp,
-        pwaAppId: null,
-        evidence: PlayerWindowEvidence.SHELL_APP,
-        nameOwner: observedOwner,
-        ownerGeneration: observedOwnerGeneration,
-      });
-    }
+    const immediate = pwaAppId
+      ? exactCandidates[0]
+      : chooseMediaTitleCandidate(exactCandidates, mediaTitle);
+    if (immediate) return createResolution(immediate);
 
     const pid = await this.resolveUnixProcessId(observedOwner);
     if (
-      !pid ||
       this.isDestroyed ||
       lifecycleGeneration !== this.lifecycleGeneration ||
       player.isDestroyed ||
@@ -318,24 +354,33 @@ export default class PlayerWindowResolver {
     )
       return null;
 
-    const pidResolution = this.findPidWindow(pid, pwaAppId, shellApp);
-    if (pidResolution)
-      return Object.freeze({
-        ...pidResolution,
-        nameOwner: observedOwner,
-        ownerGeneration: observedOwnerGeneration,
-      });
+    if (pwaAppId) {
+      if (!pid) return null;
+      const pidResolution = this.findPidWindow(pid, pwaAppId, shellApp);
+      if (pidResolution) return createResolution(pidResolution);
+      return shellApp ? createResolution(null) : null;
+    }
 
-    if (!shellApp) return null;
+    const processCandidates = pid ? this.findProcessCandidates(pid) : [];
+    const processWindow =
+      chooseMediaTitleCandidate(processCandidates, mediaTitle) ??
+      exactCandidates[0] ??
+      chooseRecentWindowCandidate(processCandidates);
+    if (processWindow) return createResolution(processWindow);
+    if (shellApp) return createResolution(null);
 
-    return Object.freeze({
-      window: null,
-      shellApp,
-      pwaAppId,
-      evidence: PlayerWindowEvidence.SHELL_APP,
-      nameOwner: observedOwner,
-      ownerGeneration: observedOwnerGeneration,
-    });
+    const identityCandidates = createShellAppCandidates(
+      this.desktopAppResolver.resolveShellApp(
+        player.identity,
+        player.desktopEntry,
+        player.busName,
+      ),
+      PlayerWindowEvidence.APP_IDENTITY,
+    );
+    const identityWindow =
+      chooseMediaTitleCandidate(identityCandidates, mediaTitle) ??
+      identityCandidates[0];
+    return identityWindow ? createResolution(identityWindow) : null;
   }
 
   destroy() {

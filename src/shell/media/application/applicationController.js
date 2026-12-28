@@ -5,7 +5,7 @@
  * Owns MediaShell actions directed at the desktop application behind MPRIS.
  *
  * PlaybackController remains the canonical MPRIS Raise/Quit boundary. This
- * controller first activates an exact local application window; when no window
+ * controller first activates the player's local window; when no window
  * exists, a stopped exact Shell application is launched before delegating
  * unresolved or running-without-window cases to MPRIS.
  *
