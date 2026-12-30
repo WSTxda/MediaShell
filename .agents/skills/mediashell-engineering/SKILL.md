@@ -1,6 +1,6 @@
 ---
 name: mediashell-engineering
-description: Mandatory engineering, architecture, research, GNOME design, lifecycle, EGO, testing, and review policy for every MediaShell task.
+description: Mandatory engineering, architecture, research, GNOME design, lifecycle, EGO, testing, documentation, and review policy for every MediaShell task.
 ---
 
 # MediaShell Engineering
@@ -11,13 +11,16 @@ Mandatory for every task. `AGENTS.md` is the entry point; this file is the singl
 
 Work from the current checkout, not memory: read the docs, implementation, callers, tests, schemas/resources, and scripts that define the real contract. Never invent paths, APIs, commands, versions, behavior, or results. Separate fact, inference, proposal, and maintainer decision. Report unverified runtime behavior as `NOT TESTED`.
 
-Prefer enforcement to prose: tool-checked rules are listed once in §8, and a newly checkable rule becomes a check (§9), not more text.
+The maintainer values longevity over volume: a good change is small, explainable, and leaves no more to maintain than it needs. Prefer enforcement to prose: tool-checked rules are listed once in §8, and a newly checkable rule becomes a check (§9), not more text.
 
 ## 1. Worktree, scope, and evidence
 
 - Before editing, confirm root, branch, and Git status. Preserve staged, unstaged, and untracked work; never reset, clean, stash, or format unrelated changes. Never stage, commit, push, publish, or release without authorization.
 - Reduce the request to observable behavior, acceptance criteria, non-goals, failure states, affected surfaces, and compatibility. Ask one focused question only when ambiguity could change architecture, persistence, security, compatibility, or visible behavior; otherwise state the narrow assumption and proceed.
 - Make the smallest coherent change: no bundled refactor, formatting, rename, move, or redesign. Keep unfamiliar safeguards until understood. When moving internal code, update every caller atomically and leave no aliases.
+- Do not add what was not asked for: options, fallbacks, abstractions, notices, comments, or documentation. Propose them in the report, and report defects found along the way instead of silently fixing them.
+- Disagree openly, with evidence, when a request would break a contract, duplicate a capability, or cost more to maintain than it is worth, and offer the smaller option.
+- Before finishing, reread the diff line by line, remove what the request does not need, and state the lines added and removed per area.
 - Trace behavior from entry point through owner, collaborators, consumers, effects, and teardown. Find the existing capability, path, test, contract check, and cleanup first; do not skip a caller, failure path, or cleanup path.
 - For structural, cross-surface, async, settings, dependency, or private-API work, write a short integration map first: owner, integration point, data/state flow, contracts, cleanup and stale-result risks, tests, live scenarios.
 - Existing code shows what the project does, not that an API use is valid or a planned feature exists.
@@ -82,8 +85,8 @@ Use the project's gettext path for user-visible JavaScript and GtkBuilder string
 Use the current [EGO Review Guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html) and [Best Practices](https://gjs.guide/extensions/review-guidelines/best-practices.html), re-checking the pages rather than treating this list as exhaustive. They are separate authorities: label mandatory rules and recommendations accurately. Tool-checked metadata, schema, and package rules are in §8; the rest is review-only:
 
 - `shell-version` lists stable releases and at most one development release, with no future-support claims. Verify the `<schema-id>.gschema.xml` filename and that the schema ships in the ZIP; use `this.getSettings()` from the entry point.
-- If `unlock-dialog` is declared: verify EGO's necessity criterion, disconnect every keyboard-event signal in that mode, keep a `disable()` comment explaining it, never selectively disable the extension, and trace every affected signal path and the transition. The checkout declares it for optional native-control enhancement; treat eligibility as an open distribution review item and never claim compliance or change metadata silently.
-- License: check the actual grant against EGO's compatibility requirements before distribution or reuse and preserve attribution. The checkout carries GPL v3 text and labels Preferences GPL 3.0 while EGO cites GPL-3.0-or-later as a compatible example; verify the exact grant, never infer it from a shorthand label, and never change it silently.
+- If `unlock-dialog` is declared: verify EGO's necessity criterion, disconnect every keyboard-event signal in that mode, keep a `disable()` comment explaining it, never selectively disable the extension, and trace every affected signal path and the transition. Treat eligibility as a distribution review item; never claim compliance or change metadata silently.
+- License: check the actual grant against EGO's compatibility requirements before distribution or reuse and preserve attribution. Verify the exact grant, never infer it from a shorthand label, and never change it silently.
 - AI notice: follow the current Best Practices temporary personal-use notice. Only the maintainer removes it, manually, before EGO submission and after accepting maintenance. Never keep it as a permanent header, strip it automatically, misstate authorship, or treat AI use as prohibited; the submitter must justify and maintain the code.
 - Verify the package inventory against the build script: no executable binaries or libraries, no external scripts where GJS suffices, readable unminified code, low-volume logs. Check subprocess and privilege rules when relevant, and EGO's declaration and user-interaction requirements before any clipboard access.
 - Shell icons use `St.Icon` or icon-name properties, never emoji; Preferences use `Gtk.Image`.
@@ -106,18 +109,30 @@ Review-only, because no tool catches them: dead or commented-out code and placeh
 
 ## 9. Tests and validation
 
-Tests are risk controls, not a coverage target. Before adding or changing one, state the behavior, contract, or repository rule it protects, the defect it catches, and why the chosen layer can observe it. Never test private details or trivial accessors, or repeat a stronger owner-level assertion. If no admissible test exists, add none and say why.
+Tests are risk controls, not a coverage target. New tests are welcome when they meet the quality bar below; most changes need none. Before adding or changing one, state the behavior, contract, or repository rule it protects, the defect it catches, and why the chosen layer can observe it. Never test private details or trivial accessors, or repeat a stronger owner-level assertion. If no admissible test exists, add none and say why.
+
+### Quality bar for anything new
+
+A new test or case is admitted only when all of these hold:
+
+- it catches a realistic defect that the current hub misses, shown by breaking the code and watching only the intended check fail;
+- it exercises behavior through the real module and survives a harmless rename, reorder, or rewording;
+- its expectations come from an independent source, and it is deterministic;
+- it has one subject with a title that names it; never pack unrelated checks into one test to save budget;
+- it is as short as the behavior allows, reusing the doubles the owner already has.
+
+The budget is room for excellent tests, never a reason to write one. A case count or line count that grows without new protected behavior is a defect.
 
 ### Test hub rules
 
-`tests/` is a fixed-budget hub enforced by `tests/hubPolicy.test.mjs`. Never weaken, bypass, or work around it.
+`tests/` is a budgeted hub enforced by `tests/hubPolicy.test.mjs`. Never weaken, bypass, or work around it.
 
-1. **Budget and ownership.** At most 21 top-level tests (`TEST_BUDGET`), written as plain top-level `test()` calls inside `tests/`. Never raise the budget or add a test file, support module, or fixture without explicit maintainer request. Extend the owner with a labeled case (`runCases` runs every case and reports all failures). Add a top-level test only when no owner exists, and merge or delete a weaker one in the same change.
+1. **Budget and ownership.** At most 25 top-level tests (`TEST_BUDGET`), a ceiling and never a quota, written as plain top-level `test()` calls inside `tests/`. Never raise the budget or add a test file, support module, or fixture without an explicit maintainer request. Extend the owner with a labeled case (`runCases` runs every case and reports all failures). Add a top-level test only when no owner exists; at the budget, merge or delete a weaker one in the same change.
 2. **Admission and strength.** Every case protects a named user-visible behavior, persisted data, or repository rule and must fail for a real defect: unloadable build, wrong command or state, malformed or hostile input, stale or leaked lifecycle, or governance violation. Otherwise delete it. Prefer invariants and generated matrices to samples (permutations, bounds, every enum or capability combination, idempotence, round trips, layer agreement, both sides of an equivalence), and cover boundary, unavailable, malformed, and failure cases that affect the contract. Assert whole values and complete diagnostics, never fragments or counts, and name the input, state, or fixture in failures.
 3. **Independent oracle, no change detectors.** Derive expectations from another source of truth, never from the production constant or helper under test, and assert exact boundaries. A function's literal output is behavior and may be asserted; a source constant, default, order, label, or enum equal to a literal is a change detector and may not. Persisted or published contracts live in `tests/fixtures/` as append-only baselines, editable only by an approved contract change. A test that stays green when the protected behavior changes is not coverage.
 4. **Real seams.** Pure policy uses deterministic Node tests, declarative contracts use parsed schema, resource, and manifest data, and packaged output uses archive inspection. None of these proves rendering, accessibility, real D-Bus, input hardware, or GObject lifecycle: report it as `NOT TESTED`, never simulate GNOME lifecycle with fake mocks, and never substitute source-pattern tests for runtime proof. Run the real module against doubles that implement exactly the consumed contract; never mock the code under test; keep fixtures minimal and representative.
 5. **Source parsing.** Infer source structure, ownership, or architecture only from the AST (`tests/sourceModel.mjs`, `scripts/dev/javascript.mjs`) and parsed manifests and schemas, never from regex, substring, or `split` heuristics. Regex is legitimate for a textual contract with no structured parser, and substring or `split` parsing for Markdown and text formats. Prove every parser and checker with a valid and a narrowly corrupted fixture and assert the complete rule-specific diagnostic, never a count, fragment, or unrelated error.
-6. **Conformance and integrity.** A newly checkable governance rule goes into the owning test and into §8, not into prose: links and identifiers in `tests/sourceIntegrity.test.mjs`; naming, headers, layout, lifecycle, capabilities, documentation, and package in `tests/repositoryRules.test.mjs`; settings and translations in `tests/persistedContracts.test.mjs`. Change an allowlist or baseline only with explicit maintainer approval. A failing test means the code is wrong until evidence shows otherwise: fix the code, or stop and report the evidence. Never edit, skip, narrow, or delete a test, check, baseline, or allowlist to make a change pass.
+6. **Conformance and integrity.** A newly checkable governance rule goes into the owning test and into §8, not into prose: links and identifiers in `tests/sourceIntegrity.test.mjs`; naming, headers, layout, lifecycle, capabilities, documentation, and package in `tests/repositoryRules.test.mjs`; settings and translations in `tests/persistedContracts.test.mjs`. Change an allowlist or baseline only with explicit maintainer approval. A failing test means the code is wrong until evidence shows otherwise: fix the code, or stop and report the evidence. Never edit, skip, narrow, or delete a test, check, baseline, or allowlist to make a change pass. When the maintainer requests a behavior change, update only the expectations that describe it, keep the rest of the protection, and name them in the report.
 
 Before finishing a change that touched tests, run `node --test` and the full gate, confirm each new or edited assertion fails when the protected behavior is deliberately broken, and report added and removed cases, the defect each catches, and the final count against the budget. For async or lifecycle work, test replacement, cancellation, disable/re-enable, and destruction while work is pending.
 
@@ -136,6 +151,17 @@ Before finishing, verify: the change matches the request, uses the correct owner
 
 Report concisely in English unless asked otherwise: what changed and why it belongs to that owner; key design, API, and contract decisions; exact commands and observed results; live scenarios tested and `NOT TESTED`; remaining risks or approvals. Never claim a task is fully tested, HIG/EGO compliant, safe, or complete without evidence.
 
-## 11. Governance integrity
+## 11. Documentation
 
-`AGENTS.md` is the repository entry point; this file is the detailed mandatory policy and single source of truth. Do not duplicate rule lists between them. Do not modify, weaken, or delete governance files during ordinary code work. Governance changes require an explicit maintainer request and must preserve agent discovery, the single source of truth, and the fixed test budget.
+Documentation describes what stays true: purpose, boundaries, ownership, contracts, workflow, and obligations. Code and tests describe behavior.
+
+- A routine fix, feature, rename, or version bump should need no documentation edit. When it would, make the sentence more general instead of chasing the code.
+- Edit when a boundary, rule, workflow, obligation, or external contract changes, or when asked.
+- One rule has one home; link to it instead of restating it.
+- Leave out file inventories, counts, step-by-step behavior, and status notes.
+- Keep it rich: explain purpose and reasons. Never shorten for size alone; remove only duplication, stale detail, or what misleads.
+- The README presents the app to users: inviting, plain, short feature bullets, no internals.
+
+## 12. Governance integrity
+
+`AGENTS.md` is the repository entry point; this file is the detailed mandatory policy and single source of truth. Do not duplicate rule lists between them. Do not modify, weaken, or delete governance files during ordinary code work. Governance changes require an explicit maintainer request and must preserve agent discovery, the single source of truth, and the test budget.

@@ -19,31 +19,18 @@ Do not remove or replace unfamiliar safeguards until their purpose is understood
 - Share implementation only when ownership, side effects, teardown, and expected evolution are genuinely shared.
 - Keep MPRIS/D-Bus semantics at the protocol boundary and keep private GNOME Shell access behind its integration boundary.
 - Keep functional changes and unrelated cleanup separate.
+- Submit only code you can explain and maintain, whatever tools helped write it.
 - Update documentation only when a durable boundary, supported workflow, contributor obligation, or externally meaningful contract changes.
 
-## Validation
+## Tests
 
-Install the locked dependencies and run the development gate:
+Add or change a test when it protects behavior that would otherwise break unnoticed. Improve the test that already owns that behavior before adding one, and never weaken a test to make a change pass. A useful test fails for a real defect and survives a harmless refactor; one that only mirrors the source does neither. The hub has a fixed budget, described in the [engineering skill](.agents/skills/mediashell-engineering/SKILL.md).
 
-```bash
-pnpm install
-pnpm check
-```
+## Validation and translations
 
-Run `pnpm build:debug` when runtime source, schemas, resources, translations, or packaging are affected. Release candidates use `pnpm build:release`.
+Run the [validation gates](docs/DEVELOPMENT.md#validation) that match the change. Automated checks do not replace live GNOME testing: exercise the changed behavior on the relevant supported Shell versions and real MPRIS endpoints, especially for UI lifecycle or private Shell API changes.
 
-Automated checks do not replace live GNOME testing. Exercise the changed behavior on the relevant supported Shell versions and real MPRIS endpoints, especially for UI lifecycle or private Shell API changes.
-
-## Translations
-
-User-visible JavaScript and GtkBuilder strings must use the project gettext path. After changing translatable text:
-
-```bash
-pnpm translations
-pnpm check
-```
-
-Review the resulting catalogs and preserve existing translations, plural forms, placeholders, source references, and translator comments.
+User-visible text must be translatable; follow [Translations](docs/DEVELOPMENT.md#translations).
 
 ## Commits and pull requests
 

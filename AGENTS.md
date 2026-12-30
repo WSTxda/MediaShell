@@ -17,7 +17,7 @@ These instructions apply to every task in this repository, including investigati
 - Do not invent APIs, paths, commands, versions, test results, repository conventions, or implementation history.
 - Treat code, project documentation, official API documentation, protocol specifications, GNOME HIG, and EGO requirements as distinct sources with distinct authority.
 - Do not commit, push, publish, release, or modify these governance files unless explicitly requested.
-- Treat `tests/` as a fixed 21-test hub: follow the skill's admission, independent-oracle, source-parsing, and fixture rules. Do not add test files, support modules, or fixtures without maintainer approval.
+- Treat `tests/` as a budgeted test hub: new tests are welcome only when they meet the skill's quality bar, and the budget is never a quota. Do not add test files, support modules, or fixtures without maintainer approval.
 - Never weaken assertions, policy checks, baselines, or allowlists to make a change pass, and report every matrix failure; one case must not conceal another.
 - Report GNOME/GObject, D-Bus, UI, and other unavailable runtime behavior honestly as NOT TESTED. Do not simulate GNOME lifecycle with fake mocks.
 

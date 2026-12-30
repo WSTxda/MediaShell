@@ -37,19 +37,20 @@ pnpm env:doctor
 
 `pnpm check:shexli` requires an existing built package and a working `shexli` executable; it does not build the package. `pnpm check:all` runs a frozen dependency install and registry audits as part of its checks. `pnpm format` writes across the configured repository scope, so do not use it for a focused change; invoke Prettier only on the explicitly changed paths, then run `pnpm check`.
 
-Build profiles overwrite the canonical package under `dist/builds/`. The build script also removes legacy output directories and packages under `dist/`, then cleans its staging/packing directories; release validation cleans its release-work directories. Inspect these paths first if they may contain user artifacts. `build:debug`, `build:force`, and `build:release` accept `--install`, which also installs the extension into the user's GNOME environment. A local `build:release` creates and validates a package; it does not publish it. `pnpm ext:upload` performs the external EGO upload and requires explicit authorization.
+Builds overwrite the package in `dist/builds/` and clean old output and staging directories under `dist/`, so move anything you want to keep. The build commands accept `--install`, which also installs into your GNOME environment. A local release build validates a package and does not publish it; `pnpm ext:upload` does, and needs explicit authorization.
 
 ## Source conventions
 
 - JavaScript files use lower camel case; classes and imported class/module values use PascalCase.
 - Keep code with the domain that owns it. Do not introduce generic `utils`, `services`, or `constants` buckets when ownership is more specific.
-- `src/shared/` remains toolkit-independent; Shell and Preferences remain separate processes.
-- The creator of a signal, timeout, cancellable, cache, actor, or private override owns its cleanup.
+- Keep constants consistent: shared values live with their owner's constants, single-use values may stay inline, and process-local objects are not constants.
+- Keep parallel implementations symmetrical: equivalent functions, such as Top Bar and Popup controls, hold the same position and order.
+- Use one name for one concept across code, comments, and documentation.
 - Prefer asynchronous APIs for I/O and D-Bus operations that can block the Shell main loop.
-- Reject stale asynchronous results after owner, endpoint, actor, or lifecycle replacement.
 - Preserve protocol spelling at MPRIS/D-Bus boundaries and normalize external values before downstream use.
-- Keep Popup and Top Bar presentation independent unless the full ownership and teardown contract is genuinely shared.
 - Comments should explain non-obvious protocol, lifecycle, compatibility, or ownership reasons rather than narrating code.
+
+Process boundaries, ownership, cleanup, and stale results are defined in [Architecture](ARCHITECTURE.md).
 
 ## Working in core areas
 
@@ -105,14 +106,14 @@ dconf watch /org/gnome/shell/extensions/mediashell/
 
 ## Translations
 
-After changing user-visible strings:
+User-visible JavaScript and GtkBuilder strings use the project gettext path. After changing them:
 
 ```bash
 pnpm translations
 pnpm check
 ```
 
-Review the `.pot` and `.po` changes rather than replacing existing reviewed translations with placeholders.
+Review the `.pot` and `.po` diff. Preserve existing translations, plural forms, placeholders, source references, and translator comments rather than replacing reviewed text with placeholders.
 
 ## References
 

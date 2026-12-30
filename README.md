@@ -80,7 +80,7 @@ MediaShell is a GNOME Shell extension for controlling MPRIS media from the top b
 
 - Switch between media apps currently available through MPRIS.
 - Pin the selected media app for the current Shell session.
-- Open or quit a media app when its MPRIS implementation supports the action.
+- Open the playing app, even from the popup, or quit it when supported.
 - Block media apps you do not want MediaShell to display without affecting their MPRIS service.
 
 #### Album art

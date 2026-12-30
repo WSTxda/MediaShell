@@ -72,6 +72,16 @@ The flow shows the durable ownership and integration boundaries inside the exten
 
 A capability may depend on another capability, but presentation code must not become authoritative for media state.
 
+## Sources of truth
+
+| Question                     | Authority                                                 |
+| ---------------------------- | --------------------------------------------------------- |
+| Does a player exist?         | Ownership of its `org.mpris.MediaPlayer2.*` D-Bus name.   |
+| What can it do right now?    | Its declared capabilities and confirmed properties.       |
+| What is playing?             | MPRIS metadata, normalized once at the protocol boundary. |
+| Which application is it?     | Desktop identity, resolved conservatively.                |
+| What did the user configure? | The GSettings schema.                                     |
+
 ## MPRIS and D-Bus
 
 Ownership of `org.mpris.MediaPlayer2.*` names on the session bus is authoritative for player lifetime. `MprisPlayer` owns the proxies and confirmed state of one endpoint; the registry owns endpoint discovery, lifetime, filtering, and active-player selection.
@@ -86,7 +96,7 @@ Playback commands use the shared playback capability rather than calling MPRIS p
 
 Artwork acquisition and persistent caching are shared capabilities. Surface artwork components own only presentation state, request generations, geometry, and actor lifecycle.
 
-Desktop identity resolves an MPRIS endpoint to installed application identity for presentation and supported application actions. Application actions prefer an exact resolved Shell window; when no window exists, a user-originated action may activate the exact Shell application with GNOME's activation context before falling back to MPRIS Raise. Ambiguous identity still falls back to the normal MPRIS action instead of redefining player identity.
+Desktop identity resolves an MPRIS endpoint to installed application identity for presentation and application actions. Resolution prefers exact structural evidence and stays conservative when the endpoint cannot be mapped. Window and application actions may use further context to reach the player, but that context never establishes identity or player lifetime.
 
 ## Shell UI
 
@@ -104,7 +114,7 @@ Preferences uses GTK4/Libadwaita and GtkBuilder resources. Schema keys, resource
 
 Private Shell access is isolated under `src/shell/private/gnome/` and reached through public MediaShell integration boundaries. Private integrations must be capability-checked, reversible, and fail safely when a supported Shell version does not provide the expected internal contract.
 
-`NativeControlsIntegration` selects the private native-controls adapter for the active session profile. Its `Hide` path manages GNOME's native notification-center presentation, while `Enhance` binds MediaShell artwork and playback capabilities to supported GNOME notification surfaces, including the user session and the lock-screen profile. Enhance also owns the private notification-banner binding and grouping behavior used by the notification center.
+`NativeControlsIntegration` selects the private native-controls adapter for the active session profile, including the lock screen. Hiding and enhancing GNOME's native controls are separate paths, each owning the bindings it creates.
 
 > [!WARNING]
 > Private GNOME Shell APIs are compatibility hotspots. Static checks can verify the boundary and contracts, but they cannot prove the internal Shell objects still behave as expected on every supported GNOME version; affected versions require live validation when available.
