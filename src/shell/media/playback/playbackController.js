@@ -124,8 +124,10 @@ export async function executeSetPosition(
 }
 
 export async function executePlaybackControlAction(player, action) {
+  // MPRIS PlayPause toggles inside the player, so repeated input cannot act on a
+  // stale cached status. It requires CanPause; otherwise resolve the action here.
   const effectiveAction =
-    action === PlaybackControlActions.PLAY_PAUSE && player
+    action === PlaybackControlActions.PLAY_PAUSE && player && !player.canPause
       ? resolvePlayPauseAction(player)
       : action;
   const seekOffset = resolveSeekOffsetMicroseconds(effectiveAction);

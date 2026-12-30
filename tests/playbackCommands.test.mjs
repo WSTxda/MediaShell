@@ -106,7 +106,7 @@ test("playback commands reach the MPRIS endpoint exactly as the controls promise
 
   await runCases([
     [
-      "the displayed play/pause action is the executed call in every player state",
+      "play/pause toggles in the player, or follows the shown control without CanPause",
       async () => {
         let combinations = 0;
         for (const playbackStatus of Object.values(PlaybackStatus))
@@ -127,7 +127,11 @@ test("playback commands reach the MPRIS endpoint exactly as the controls promise
                 await controller.execute(PlaybackControlActions.PLAY_PAUSE);
                 assert.deepEqual(
                   callNames(endpoint),
-                  [CALL_BY_UI_ACTION[shown.action]],
+                  [
+                    canPause
+                      ? "endpoint.playPause"
+                      : CALL_BY_UI_ACTION[shown.action],
+                  ],
                   JSON.stringify({
                     playbackStatus,
                     canControl,
@@ -157,7 +161,7 @@ test("playback commands reach the MPRIS endpoint exactly as the controls promise
           [
             "playing with CanPause",
             { playbackStatus: PlaybackStatus.PLAYING, canPause: true },
-            "endpoint.pause",
+            "endpoint.playPause",
           ],
           [
             "playing without CanPause",
@@ -193,7 +197,7 @@ test("playback commands reach the MPRIS endpoint exactly as the controls promise
           [PlaybackControlActions.PREVIOUS]: [["endpoint.previous"]],
           [PlaybackControlActions.PLAY]: [["endpoint.play"]],
           [PlaybackControlActions.PAUSE]: [["endpoint.pause"]],
-          [PlaybackControlActions.PLAY_PAUSE]: [["endpoint.play"]],
+          [PlaybackControlActions.PLAY_PAUSE]: [["endpoint.playPause"]],
           [PlaybackControlActions.STOP]: [["endpoint.stop"]],
           [PlaybackControlActions.NEXT]: [["endpoint.next"]],
           [PlaybackControlActions.TOGGLE_REPEAT]: [
@@ -513,7 +517,7 @@ test("input actions route to exactly one owner and complete with an observable r
   const ownerByAction = {
     TOGGLE_SHUFFLE: "endpoint.setShuffle",
     PREVIOUS_TRACK: "endpoint.previous",
-    PLAY_PAUSE: "endpoint.play",
+    PLAY_PAUSE: "endpoint.playPause",
     NEXT_TRACK: "endpoint.next",
     TOGGLE_LOOP: "endpoint.setLoopStatus",
     VOLUME_UP: "endpoint.setVolume",
